@@ -1,0 +1,4 @@
+{
+  "install": "pnpm install --frozen-lockfile",
+  "terminals": [{ "name": "Next dev server", "command": "pnpm dev" }]
+}
