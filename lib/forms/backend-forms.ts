@@ -1,4 +1,4 @@
-import { emptyForm, type FormDefinition } from "./domain.ts"
+import { emptyForm, defaultConfig, newId, type FormDefinition, type Question } from "./domain.ts"
 import type { ApiResult, ApiFailure } from "../server/client.ts"
 
 // Real Backend path for Forms (portal screen). Pure helpers, no network of their own: the screen passes a client.
@@ -114,14 +114,53 @@ export function readCompareDetail(data: unknown): CompareDetail | null {
 }
 
 /** Builder form from a server row. The server keeps title, category, id, status and revision as columns; the rest is the definition. */
+/** A stored definition can come from another client (the API), so a question or section may lack blocks the builder reads
+ *  (scoring, help, validation, config, conditions, description). Fill them with the builder's own defaults instead of crashing. */
+const text = (v: unknown): string => (typeof v === "string" ? v : "")
+const pair = (v: unknown): { en: string; ar: string } => { const p = (v && typeof v === "object" ? v : {}) as Record<string, unknown>; return { en: text(p.en), ar: text(p.ar) } }
+function normalizeQuestion(raw: unknown, fallbackSectionId: string): Question {
+  const q = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
+  const type = (typeof q.type === "string" ? q.type : "short_text") as Question["type"]
+  const scoring = (q.scoring && typeof q.scoring === "object" ? q.scoring : {}) as Record<string, unknown>
+  return {
+    ...(q as unknown as Question),
+    id: text(q.id) || newId("question"),
+    sectionId: text(q.sectionId) || fallbackSectionId,
+    type,
+    title: pair(q.title),
+    help: pair(q.help),
+    required: Boolean(q.required),
+    validation: q.validation && typeof q.validation === "object" ? q.validation as Question["validation"] : {},
+    config: q.config && typeof q.config === "object" ? q.config as Question["config"] : defaultConfig(type),
+    conditions: Array.isArray(q.conditions) ? q.conditions as Question["conditions"] : [],
+    scoring: {
+      weight: typeof scoring.weight === "number" ? scoring.weight : 1,
+      included: typeof scoring.included === "boolean" ? scoring.included : type !== "instruction",
+      naAllowed: typeof scoring.naAllowed === "boolean" ? scoring.naAllowed : false,
+      unknownAllowed: typeof scoring.unknownAllowed === "boolean" ? scoring.unknownAllowed : false,
+      denominator: scoring.denominator === "all" ? "all" : "answered",
+    },
+  }
+}
+function normalizeSection(raw: unknown): FormDefinition["sections"][number] {
+  const s = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
+  return {
+    ...(s as unknown as FormDefinition["sections"][number]),
+    id: text(s.id) || newId("section"),
+    title: pair(s.title),
+    description: pair(s.description),
+    questionIds: Array.isArray(s.questionIds) ? s.questionIds.filter((x): x is string => typeof x === "string") : [],
+  }
+}
 export function toBuilderForm(row: Pick<FormRow, "id" | "title" | "category" | "revision" | "definition">): FormDefinition {
   const base = emptyForm()
   const d = (row.definition && typeof row.definition === "object" ? row.definition : {}) as Partial<FormDefinition>
+  const sections = (Array.isArray(d.sections) && d.sections.length ? d.sections : base.sections).map(normalizeSection)
   return {
     ...base,
     ...d,
-    sections: Array.isArray(d.sections) && d.sections.length ? d.sections : base.sections,
-    questions: Array.isArray(d.questions) ? d.questions : [],
+    sections,
+    questions: (Array.isArray(d.questions) ? d.questions : []).map((q) => normalizeQuestion(q, sections[0].id)),
     id: row.id, draftId: base.draftId, status: "Draft", revision: row.revision, publishedVersions: [],
     title: { en: row.title?.en ?? "", ar: row.title?.ar ?? "" },
     category: row.category || "Custom",

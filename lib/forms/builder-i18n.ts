@@ -1,7 +1,7 @@
 // Arabic for the form builder screens. DRAFT for native review. English is the key, so the English text stays in the code where it is used.
 // Technical names (MIME, regular expression, GPS, QR, N/A) stay as they are.
 export const BUILDER_AR: Record<string, string> = {
-  "Publish": "انشر", "Save draft": "احفظ المسودة", "Preview": "معاينة", "Edit": "تعديل", "Close": "إغلاق", "Saved": "تم الحفظ", "Unsaved changes": "تغييرات غير محفوظة",
+  "Publish": "انشر", "Save draft": "احفظ المسودة", "Save changes": "احفظ التغييرات", "Preview": "معاينة", "Edit": "تعديل", "Close": "إغلاق", "Saved": "تم الحفظ", "Unsaved changes": "تغييرات غير محفوظة",
   "Close builder": "أغلق المنشئ", "English title": "العنوان بالإنجليزية", "Category": "الفئة", "Add section": "أضف قسمًا", "Delete selected section": "احذف القسم المحدد",
   "Add field type": "أضف حقلًا", "Choose field…": "اختر نوع الحقل…", "SENTRIQ · FORM DESIGN": "SENTRIQ · تصميم النماذج", "LIVE PREVIEW": "معاينة مباشرة", "Preview language": "لغة المعاينة",
   "Field settings": "إعدادات الحقل", "English question": "السؤال بالإنجليزية", "English help text": "نص المساعدة بالإنجليزية", "Required answer": "إجابة إلزامية", "Section": "القسم",

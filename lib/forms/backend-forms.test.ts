@@ -122,3 +122,23 @@ test("builder round trip: questions and sections go to the definition, server co
   const back = toBuilderForm({ id: "f1", title: { en: "T", ar: "" }, category: "Safety", revision: 4, definition: body.definition })
   assert.equal(back.questions.length, 1); assert.equal(back.questions[0].title.en, "Q1"); assert.deepEqual(back.sections[0].questionIds, [q.id])
 })
+
+test("toBuilderForm fills the blocks a partial server definition is missing, so the builder cannot crash on it", () => {
+  const row = {
+    id: "f1", title: { en: "T" }, category: "Custom", revision: 2,
+    definition: { sections: [{ id: "s1", questionIds: ["q1"] }], questions: [{ id: "q1", type: "short_text", title: { en: "Name" } }] },
+  }
+  const form = toBuilderForm(row as never)
+  assert.equal(form.questions.length, 1)
+  const q = form.questions[0]
+  assert.deepEqual(q.title, { en: "Name", ar: "" })
+  assert.deepEqual(q.help, { en: "", ar: "" })
+  assert.deepEqual(q.validation, {})
+  assert.ok(q.config && typeof q.config === "object", "config was not defaulted")
+  assert.deepEqual(q.conditions, [])
+  assert.deepEqual(q.scoring, { weight: 1, included: true, naAllowed: false, unknownAllowed: false, denominator: "answered" })
+  assert.equal(q.sectionId, "s1")
+  assert.equal(form.sections[0].id, "s1")
+  assert.deepEqual(form.sections[0].description, { en: "", ar: "" })
+  assert.deepEqual(form.sections[0].title, { en: "", ar: "" })
+})
