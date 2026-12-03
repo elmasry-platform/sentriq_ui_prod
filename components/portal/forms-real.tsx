@@ -45,12 +45,13 @@ export function FormsReal({ accessToken, tenantId }: { accessToken: string; tena
   const [adding, setAdding] = useState(false)
   const [msg, setMsg] = useState<Msg>(null)
   const [openMsg, setOpenMsg] = useState<Msg>(null)
+  const [autoEdit, setAutoEdit] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
   useEffect(() => { let live = true; getCapabilities(tokenRef.current, tenantId).then((c) => { if (live) setUserId(c.user?.id ?? null) }).catch(() => {}); return () => { live = false } }, [tenantId])
 
   useEffect(() => { const id = new URLSearchParams(window.location.search).get("id"); if (id) setOpenId(id) }, [])
-  const open = (id: string | null, first: Msg = null) => {
-    setOpenId(id); setMsg(null); setOpenMsg(first)
+  const open = (id: string | null, first: Msg = null, edit = false) => {
+    setOpenId(id); setMsg(null); setOpenMsg(first); setAutoEdit(edit)
     window.history.replaceState(null, "", id ? `/portal/forms?id=${encodeURIComponent(id)}` : "/portal/forms")
   }
 
@@ -75,7 +76,7 @@ export function FormsReal({ accessToken, tenantId }: { accessToken: string; tena
   if (openId) {
     return (
       <FormDetail key={openId} userId={userId} openId={openId} row={current} client={client} tenantId={tenantId} lang={lang} failText={failText}
-        onBack={() => { open(null); refresh() }} onChanged={refresh} initialMsg={openMsg} onOpen={(nid, first) => open(nid, first)} />
+        onBack={() => { open(null); refresh() }} onChanged={refresh} initialMsg={openMsg} autoEdit={autoEdit} onOpen={(nid, first) => open(nid, first)} />
     )
   }
 
@@ -87,7 +88,7 @@ export function FormsReal({ accessToken, tenantId }: { accessToken: string; tena
           <button type="button" className="button-primary" onClick={() => { setAdding((v) => !v); setMsg(null) }}>{t("forms.new")}</button>
         </div>
         <Note msg={msg} />
-        {adding ? <NewForm client={client} tenantId={tenantId} failText={failText} onCreated={(id) => { setAdding(false); refresh(); open(id) }} onCancel={() => setAdding(false)} /> : null}
+        {adding ? <NewForm client={client} tenantId={tenantId} failText={failText} onCreated={(id) => { setAdding(false); refresh(); open(id, null, true) }} onCancel={() => setAdding(false)} /> : null}
         {rows.length >= LIST_LIMIT ? <p className="platform-muted">{t("forms.limitNote", { n: LIST_LIMIT })}</p> : null}
         {rows.length === 0 ? <PortalEmpty titleKey="forms.empty.title" hintKey="forms.empty.hint" /> : (
           <table className="data-table">
@@ -100,7 +101,7 @@ export function FormsReal({ accessToken, tenantId }: { accessToken: string; tena
                   <td data-label={t("forms.col.status")}><StatusBadge status={r.status} /></td>
                   <td data-label={t("forms.col.revision")}>{r.revision}</td>
                   <td data-label={t("forms.col.updated")}>{r.updatedAt ? new Date(r.updatedAt).toLocaleDateString(dateLocale(lang)) : "—"}</td>
-                  <td className="platform-actions-cell"><button type="button" className="button-outline" onClick={() => open(r.id)}>{t("forms.open")}</button></td>
+                  <td className="platform-actions-cell"><div className="platform-actions"><button type="button" className="button-outline" onClick={() => open(r.id)}>{t("forms.open")}</button>{allowedActions(r).edit ? <button type="button" className="button-primary" onClick={() => open(r.id, null, true)}>{t("forms.editQuestions" as never)}</button> : null}</div></td>
                 </tr>
               ))}
             </tbody>
@@ -174,7 +175,7 @@ function NewForm({ client, tenantId, failText, onCreated, onCancel }: { client: 
   )
 }
 
-function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onBack, onChanged, onOpen, initialMsg }: { userId: string | null; row: FormRow | undefined; openId: string; client: Client; tenantId: string; lang: "en" | "ar"; failText: FailFn; onBack: () => void; onChanged: () => void; onOpen: (id: string, first: Msg) => void; initialMsg: Msg }) {
+function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onBack, onChanged, onOpen, initialMsg, autoEdit }: { userId: string | null; row: FormRow | undefined; openId: string; client: Client; tenantId: string; lang: "en" | "ar"; failText: FailFn; onBack: () => void; onChanged: () => void; onOpen: (id: string, first: Msg) => void; initialMsg: Msg; autoEdit?: boolean }) {
   const t = useT()
   const [fresh, setFresh] = useState<FormRow | undefined>(row)
   const [loading, setLoading] = useState(!row)
@@ -191,6 +192,9 @@ function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onB
   const [versions, setVersions] = useState<null | { rows: Record<string, unknown>[] }>(null)
   const [missing, setMissing] = useState(false)
   const hadRow = useRef(!!row)
+  // Opened from "Create draft" or the row action: go straight into the builder once the form is loaded and editable.
+  const wantBuilder = useRef(!!autoEdit)
+  useEffect(() => { if (wantBuilder.current && fresh && allowedActions(fresh).edit) { wantBuilder.current = false; setBuilding(true) } }, [fresh])
   const id = openId
 
   const read = useCallback(async (formId: string) => {
