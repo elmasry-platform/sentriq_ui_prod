@@ -46,15 +46,10 @@ try {
   await page.getByRole("button", { name: "New form", exact: true }).click({ timeout: 30000 })
   await page.getByLabel("Title (English)").fill(TITLE)
   await page.getByRole("button", { name: "Create draft" }).click()
-  await page.getByRole("heading", { name: TITLE }).waitFor({ timeout: 30000 })
-  await shot(page, "01-form-created")
-
-  step = "open the builder from the form page"
-  const edit = page.getByRole("button", { name: "Edit sections and questions" })
-  await edit.waitFor({ timeout: 8000 }).catch(() => { throw new Error("there is no way to edit sections and questions on the form page") })
-  await edit.click()
+  step = "the builder opens by itself after Create draft"
   const builder = page.locator(".fb-workspace")
-  await builder.waitFor({ timeout: 15000 })
+  await builder.waitFor({ timeout: 30000 }).catch(() => { throw new Error("the builder did not open by itself after Create draft") })
+  await shot(page, "01-builder-opened-after-create")
 
   step = "build two sections with one question each"
   await builder.getByLabel("English section title").fill(S1)
@@ -97,8 +92,9 @@ try {
 
   step = "builder shows saved questions after reload"
   await page.goto(`${BASE}/portal/forms`)
-  await page.getByRole("row").filter({ hasText: TITLE }).getByRole("button", { name: "Open" }).click()
-  await page.getByRole("button", { name: "Edit sections and questions" }).click()
+  const rowAction = page.getByRole("row").filter({ hasText: TITLE }).getByRole("button", { name: "Edit sections and questions" })
+  await shot(page, "03b-list-with-row-action")
+  await rowAction.click({ timeout: 20000 }).catch(() => { throw new Error("no Edit sections and questions action on the list row") })
   await page.locator(".fb-structure").getByText(Q1).waitFor({ timeout: 20000 })
   await page.locator(".fb-structure").getByText(Q2).waitFor({ timeout: 5000 })
   await shot(page, "04-after-reload")
