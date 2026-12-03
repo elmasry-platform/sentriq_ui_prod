@@ -308,7 +308,7 @@ function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onB
     else setMsg({ tone: "error", text: failText(r), make: failLater(r) })
   }
 
-  if (building) return <InspectionBuilder key={f.id} initial={toBuilderForm(f)} language={lang} onClose={() => { setBuilding(false); void read(f.id) }} onSave={saveFromBuilder} />
+  if (building) return <InspectionBuilder key={f.id} initial={toBuilderForm(f)} language={lang} status={f.status} onClose={() => { setBuilding(false); void read(f.id) }} onSave={saveFromBuilder} />
   return (
     <div className="panel platform-panel">
       <div className="panel-header">
