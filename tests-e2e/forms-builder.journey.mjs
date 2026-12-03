@@ -29,6 +29,7 @@ if (!process.env.E2E_NO_RELAY) await ctx.route(`${API}/**`, async (route) => {
 const page = await ctx.newPage()
 let createdId = ""
 page.on("response", async (res) => { try { if (res.request().method() === "POST" && new URL(res.url()).pathname === "/v1/forms" && res.ok()) createdId = (await res.json()).id } catch {} })
+if (!process.env.E2E_NO_RELAY) console.log("NOTE: backend calls are relayed through Node (CORS headers added). Real backend and database; this does NOT prove browser-to-backend CORS.")
 let step = "start"
 try {
   step = "sign in"
