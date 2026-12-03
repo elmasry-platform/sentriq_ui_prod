@@ -72,7 +72,7 @@ jobs:
           node scripts/serve-out.mjs out 4310 &
           sleep 2
           pnpm test:e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && steps.have.outputs.ok == 'true'
         with:
           name: journey-screenshots
