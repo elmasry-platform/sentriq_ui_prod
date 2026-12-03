@@ -1,0 +1,368 @@
+"use client"
+
+// Real Backend Forms screen (portal). Talks to the staging Backend through lib/server/client. Reads, create, save, check (validate), approve.
+// Submit, return and status are NOT here yet (Backend void-RPC fix pending). Mock-tested logic in lib/forms/backend-forms.ts.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createBackendClient, type ApiResult } from "@/lib/server/client"
+import { BACKEND_URL } from "@/lib/portal/supabase"
+import { failMessage } from "@/lib/forms/fail-text"
+import { MIN_RETIRE_REASON, reasonTooShort, readCompare, versionNumbers, readCompareDetail, isOwnWork, allowedActions, appliedAfter, cleanText, textRequired, buildFormBody, checkNewForm, toBuilderForm, fromBuilderForm, definitionSummary, isOutcomeUnknown, pickTitle, statusKnown, verifyAfterUnknown, type FormRow } from "@/lib/forms/backend-forms"
+import { InspectionBuilder } from "@/components/sentriq/inspection-builder"
+import { readCheck, problemLine } from "@/lib/forms/check-result"
+import { dateLocale, usePortalLang, useT } from "@/lib/portal/i18n"
+import { getCapabilities } from "@/lib/portal/api"
+import { PortalEmpty, PortalError, PortalLoading } from "./states"
+
+/** Backend proofs used 50. No paging yet: a list that reaches the limit says so. */
+export const LIST_LIMIT = 50
+/** `make` rebuilds the text in the current language, so a message already on screen follows an EN/AR switch. dir="auto" puts the full stop on the correct side of mixed text. */
+type Msg = { tone: "ok" | "warn" | "error"; text: string; make?: (lang: "en" | "ar", t: (k: never) => string) => string } | null
+const failLater = (r: Extract<ApiResult<unknown>, { ok: false }>) => (lang: "en" | "ar") => failMessage(r, lang)
+function Note({ msg }: { msg: Msg }) {
+  const t = useT(); const lang = usePortalLang()
+  if (!msg) return null
+  const text = msg.make ? msg.make(lang, t as never) : msg.text
+  return msg.tone === "error"
+    ? <p className="inspection-alert" role="alert" dir="auto">{text}</p>
+    : <p className="platform-muted" role="status" dir="auto"><strong>{text}</strong></p>
+}
+
+export function FormsReal({ accessToken, tenantId }: { accessToken: string; tenantId: string }) {
+  const t = useT()
+  const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
+  const client = useMemo(() => createBackendClient({ baseUrl: BACKEND_URL, getToken: () => tokenRef.current }), [])
+  // Language is read from a ref: switching EN/AR must not change this function, or the open form would re-read and lose unsaved input.
+  const langRef = useRef(lang)
+  langRef.current = lang
+  const failText = useCallback((r: Extract<ApiResult<unknown>, { ok: false }>) => failMessage(r, langRef.current), [])
+
+  const [rows, setRows] = useState<FormRow[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const [msg, setMsg] = useState<Msg>(null)
+  const [openMsg, setOpenMsg] = useState<Msg>(null)
+  const [userId, setUserId] = useState<string | null>(null)
+  useEffect(() => { let live = true; getCapabilities(tokenRef.current, tenantId).then((c) => { if (live) setUserId(c.user?.id ?? null) }).catch(() => {}); return () => { live = false } }, [tenantId])
+
+  useEffect(() => { const id = new URLSearchParams(window.location.search).get("id"); if (id) setOpenId(id) }, [])
+  const open = (id: string | null, first: Msg = null) => {
+    setOpenId(id); setMsg(null); setOpenMsg(first)
+    window.history.replaceState(null, "", id ? `/portal/forms?id=${encodeURIComponent(id)}` : "/portal/forms")
+  }
+
+  useEffect(() => {
+    let active = true
+    setError(null)
+    client.listForms({ tenantId, limit: String(LIST_LIMIT) }).then((r) => {
+      if (!active) return
+      if (r.ok) setRows((Array.isArray(r.data) ? r.data : []) as FormRow[])
+      else setError(failText(r))
+    })
+    return () => { active = false }
+  }, [client, tenantId, tick, failText])
+  const reload = () => { setRows(null); setTick((v) => v + 1) }
+  // Refresh in the background: keeps the list (and an open form with its message) on screen.
+  const refresh = () => setTick((v) => v + 1)
+
+  if (error) return <PortalError message={error} onRetry={reload} />
+  if (!rows) return <PortalLoading label={t("forms.loading")} />
+  const current = openId ? rows.find((r) => r.id === openId) : undefined
+
+  if (openId) {
+    return (
+      <FormDetail key={openId} userId={userId} openId={openId} row={current} client={client} tenantId={tenantId} lang={lang} failText={failText}
+        onBack={() => { open(null); refresh() }} onChanged={refresh} initialMsg={openMsg} onOpen={(nid, first) => open(nid, first)} />
+    )
+  }
+
+  return (
+    <div className="platform-stack">
+      <div className="panel platform-panel">
+        <div className="panel-header">
+          <h2>{t("forms.title")}</h2>
+          <button type="button" className="button-primary" onClick={() => { setAdding((v) => !v); setMsg(null) }}>{t("forms.new")}</button>
+        </div>
+        <Note msg={msg} />
+        {adding ? <NewForm client={client} tenantId={tenantId} failText={failText} onCreated={(id) => { setAdding(false); refresh(); open(id) }} onCancel={() => setAdding(false)} /> : null}
+        {rows.length >= LIST_LIMIT ? <p className="platform-muted">{t("forms.limitNote", { n: LIST_LIMIT })}</p> : null}
+        {rows.length === 0 ? <PortalEmpty titleKey="forms.empty.title" hintKey="forms.empty.hint" /> : (
+          <table className="data-table">
+            <thead><tr><th>{t("forms.col.title")}</th><th>{t("forms.col.category")}</th><th>{t("forms.col.status")}</th><th>{t("forms.col.revision")}</th><th>{t("forms.col.updated")}</th><th /></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td data-label={t("forms.col.title")}><strong className="platform-cell-strong"><bdi>{pickTitle(r, lang)}</bdi></strong></td>
+                  <td data-label={t("forms.col.category")}><bdi>{r.category}</bdi></td>
+                  <td data-label={t("forms.col.status")}><StatusBadge status={r.status} /></td>
+                  <td data-label={t("forms.col.revision")}>{r.revision}</td>
+                  <td data-label={t("forms.col.updated")}>{r.updatedAt ? new Date(r.updatedAt).toLocaleDateString(dateLocale(lang)) : "—"}</td>
+                  <td className="platform-actions-cell"><button type="button" className="button-outline" onClick={() => open(r.id)}>{t("forms.open")}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  const t = useT()
+  const tone = status === "published" ? "ux-badge-approved" : status === "in_approval" ? "ux-badge-in-review" : status === "draft" ? "ux-badge-draft" : "ux-badge-returned"
+  const label = statusKnown(status) ? t(`forms.status.${status}` as never) : status
+  return <span className={`ux-badge ${tone}`}>{label}</span>
+}
+
+function checkMessage(data: unknown): Msg {
+  const first = checkText(data, "en", ((k: string) => k) as never)
+  return first && { ...first, make: (lang, t) => checkText(data, lang, t)!.text }
+}
+function checkText(data: unknown, lang: "en" | "ar", t: (k: never) => string): Msg {
+  const c = readCheck(data)
+  if (c.kind === "valid") return { tone: "ok", text: t("forms.check.ok" as never), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.check.ok") }
+  if (c.kind === "unclear") return { tone: "warn", text: t("forms.check.unclear" as never), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.check.unclear") }
+  const shown = c.problems.slice(0, 5).map((p) => problemLine(p, lang))
+  const more = c.problems.length > 5 ? ` +${c.problems.length - 5}` : ""
+  return { tone: "error", text: `${t("forms.check.problems" as never)} ${shown.join("; ")}${more}` }
+}
+type FailFn = (r: Extract<ApiResult<unknown>, { ok: false }>) => string
+type Client = ReturnType<typeof createBackendClient>
+
+function NewForm({ client, tenantId, failText, onCreated, onCancel }: { client: Client; tenantId: string; failText: FailFn; onCreated: (id: string) => void; onCancel: () => void }) {
+  const t = useT(); const lang = usePortalLang()
+  const [titleEn, setEn] = useState(""); const [titleAr, setAr] = useState(""); const [category, setCategory] = useState("Custom")
+  const [busy, setBusy] = useState(false); const [msg, setMsg] = useState<Msg>(null)
+  const input = { titleEn, titleAr, category }
+  const problem = checkNewForm(input)
+  const localProblem = problem ? t(problem === "title_required" ? "forms.err.titleRequired" : "forms.err.categoryLong") : null
+
+  async function check() {
+    if (problem) { setMsg({ tone: "error", text: localProblem!, make: (_l, tt) => (tt as never as (k: string) => string)(problem === "title_required" ? "forms.err.titleRequired" : "forms.err.categoryLong") }); return }
+    setBusy(true); setMsg(null)
+    const b = buildFormBody(input)
+    const r = await client.validateForm({ tenantId, title: b.title, languages: b.languages, definition: b.definition })
+    setBusy(false)
+    setMsg(r.ok ? checkMessage(r.data) : { tone: "error", text: failText(r), make: failLater(r) })
+  }
+  async function create() {
+    if (problem) { setMsg({ tone: "error", text: localProblem!, make: (_l, tt) => (tt as never as (k: string) => string)(problem === "title_required" ? "forms.err.titleRequired" : "forms.err.categoryLong") }); return }
+    setBusy(true); setMsg(null)
+    const r = await client.createForm({ tenantId, ...buildFormBody(input) })
+    setBusy(false)
+    if (r.ok && r.data?.id) { onCreated(r.data.id); return }
+    if (r.ok) { setMsg({ tone: "warn", text: t("forms.create.noId"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.create.noId") }); return }
+    // Unknown outcome on a create: the form may exist. Say so; the list is re-read on close. Never a plain failure.
+    setMsg({ tone: isOutcomeUnknown(r) ? "warn" : "error", text: failText(r), make: failLater(r) })
+  }
+  return (
+    <div className="invite-form" style={{ marginBottom: 16 }}>
+      <label>{t("forms.field.titleEn")}<input value={titleEn} onChange={(e) => setEn(e.target.value)} maxLength={200} dir="ltr" /></label>
+      <label>{t("forms.field.titleAr")}<input value={titleAr} onChange={(e) => setAr(e.target.value)} maxLength={200} dir="rtl" /></label>
+      <label>{t("forms.field.category")}<input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} /></label>
+      <Note msg={msg} />
+      <div className="platform-actions">
+        <button type="button" className="button-outline" disabled={busy} onClick={check}>{t("forms.check")}</button>
+        <button type="button" className="button-primary" disabled={busy} onClick={create}>{busy ? t("forms.working") : t("forms.create")}</button>
+        <button type="button" className="button-outline" disabled={busy} onClick={onCancel}>{t("companies.cancel")}</button>
+      </div>
+    </div>
+  )
+}
+
+function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onBack, onChanged, onOpen, initialMsg }: { userId: string | null; row: FormRow | undefined; openId: string; client: Client; tenantId: string; lang: "en" | "ar"; failText: FailFn; onBack: () => void; onChanged: () => void; onOpen: (id: string, first: Msg) => void; initialMsg: Msg }) {
+  const t = useT()
+  const [fresh, setFresh] = useState<FormRow | undefined>(row)
+  const [loading, setLoading] = useState(!row)
+  const [msg, setMsg] = useState<Msg>(initialMsg)
+  const [busy, setBusy] = useState(false)
+  const [en, setEn] = useState(row?.title?.en ?? ""); const [ar, setAr] = useState(row?.title?.ar ?? ""); const [category, setCategory] = useState(row?.category ?? "")
+  const [confirmApprove, setConfirmApprove] = useState(false)
+  const [building, setBuilding] = useState(false)
+  const [ask, setAsk] = useState<null | "submit" | "return" | "retire">(null)
+  const [text, setText] = useState("")
+  const [cmpFrom, setCmpFrom] = useState(""); const [cmpTo, setCmpTo] = useState("")
+  const [cmpOut, setCmpOut] = useState<string | null>(null)
+  const [cmpDetail, setCmpDetail] = useState<ReturnType<typeof readCompareDetail>>(null)
+  const [versions, setVersions] = useState<null | { rows: Record<string, unknown>[] }>(null)
+  const [missing, setMissing] = useState(false)
+  const hadRow = useRef(!!row)
+  const id = openId
+
+  const read = useCallback(async (formId: string) => {
+    const r = await client.getForm(formId)
+    if (r.ok) { const f = r.data as FormRow; setFresh(f); setEn(f.title?.en ?? ""); setAr(f.title?.ar ?? ""); setCategory(f.category ?? ""); return f }
+    if (!hadRow.current && (r.status === 404 || r.status === 403)) setMissing(true)
+    else setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+    return undefined
+  }, [client, failText])
+  useEffect(() => { if (id) { setLoading(true); read(id).finally(() => setLoading(false)) } else setLoading(false) }, [id, read])
+
+  if (missing && !fresh) return <div className="platform-stack"><PortalEmpty titleKey="forms.notFound.title" hintKey="forms.notFound.hint" /><button type="button" className="button-outline" onClick={onBack}>{t("forms.back")}</button></div>
+  if (loading && !fresh) return <PortalLoading label={t("forms.loading")} />
+  const f0 = fresh ?? row
+  if (!f0) return <div className="platform-stack"><Note msg={msg} /><button type="button" className="button-outline" onClick={onBack}>{t("forms.back" as never)}</button></div>
+  const f: FormRow = f0
+  const can = allowedActions(f)
+  const pending = (k: "submit" | "return" | "retire") => { setAsk(k); setText(""); setMsg(null); setConfirmApprove(false) }
+  const sum = definitionSummary(f.definition)
+
+  // A write that may or may not have been applied: re-read and compare. Never show "failed" before that.
+  async function afterUnknown(applied: (r: { revision?: number; status?: string }) => boolean) {
+    setMsg({ tone: "warn", text: t("forms.unknown.checking"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.unknown.checking") })
+    const v = await verifyAfterUnknown((x) => client.getForm(x) as Promise<ApiResult<{ revision?: number } | undefined>>, f.id, f.revision, applied)
+    if (v === "applied") { await read(f.id); onChanged(); setMsg({ tone: "ok", text: t("forms.unknown.applied"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.unknown.applied") }) }
+    else if (v === "not_applied") setMsg({ tone: "error", text: t("forms.unknown.notApplied"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.unknown.notApplied") })
+    else setMsg({ tone: "warn", text: t("forms.unknown.unsure"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.unknown.unsure") })
+  }
+
+  async function save() {
+    setBusy(true); setMsg(null)
+    const title: Record<string, string> = {}
+    if (en.trim()) title.en = en.trim(); if (ar.trim()) title.ar = ar.trim()
+    if (!Object.keys(title).length) { setBusy(false); setMsg({ tone: "error", text: t("forms.err.titleRequired"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.err.titleRequired") }); return }
+    const r = await client.saveForm(f.id, { title, category: category.trim() || "Custom", definition: f.definition, languages: Object.keys(title), expectedRevision: f.revision })
+    setBusy(false)
+    if (r.ok) { await read(f.id); onChanged(); setMsg({ tone: "ok", text: t("forms.saved"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.saved") }); return }
+    if (isOutcomeUnknown(r)) { await afterUnknown((x) => typeof x.revision === "number" && x.revision > f.revision); return }
+    setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+  }
+  async function saveFromBuilder(form: import("@/lib/forms/domain").FormDefinition): Promise<{ ok: boolean; message?: string }> {
+    const body = fromBuilderForm(form, f.revision)
+    if (!Object.keys(body.title).length) return { ok: false, message: t("forms.err.titleRequired") }
+    const r = await client.saveForm(f.id, body)
+    if (r.ok) { await read(f.id); onChanged(); return { ok: true, message: t("forms.saved") } }
+    if (isOutcomeUnknown(r)) { await afterUnknown((x) => typeof x.revision === "number" && x.revision > f.revision); return { ok: false, message: t("forms.unknown.unsure") } }
+    return { ok: false, message: failText(r) }
+  }
+  async function check() {
+    setBusy(true); setMsg(null)
+    const title: Record<string, string> = {}
+    if (en.trim()) title.en = en.trim(); if (ar.trim()) title.ar = ar.trim()
+    const r = await client.validateForm({ tenantId, title, languages: Object.keys(title), definition: f.definition })
+    setBusy(false)
+    setMsg(r.ok ? checkMessage(r.data) : { tone: "error", text: failText(r), make: failLater(r) })
+  }
+  async function approve() {
+    setBusy(true); setMsg(null); setConfirmApprove(false)
+    const r = await client.approveForm(f.id, { expectedRevision: f.revision })
+    setBusy(false)
+    if (r.ok) { await read(f.id); onChanged(); setMsg({ tone: "ok", text: t("forms.approved", { version: r.data?.version ?? "" }), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.approved", { version: r.data?.version ?? "" }) }); return }
+    if (isOutcomeUnknown(r)) { await afterUnknown((x) => x.status !== undefined && x.status !== "in_approval"); return }
+    setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+  }
+
+  // submit, return, retire, un-retire: 204 with an empty body. The screen re-reads the form; it never needs a body.
+  async function statusWrite(kind: "submit" | "return" | "retire" | "unretire") {
+    const note = cleanText(text)
+    if (kind === "retire" && !textRequired(text) && reasonTooShort(text)) { setMsg({ tone: "error", text: t("forms.err.reasonShort", { n: MIN_RETIRE_REASON }), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.err.reasonShort", { n: MIN_RETIRE_REASON }) }); return }
+    if ((kind === "submit" || kind === "return" || kind === "retire") && textRequired(text)) { setMsg({ tone: "error", text: t(kind === "submit" ? "forms.err.noteRequired" : "forms.err.reasonRequired"), make: (_l, tt) => (tt as never as (k: string) => string)(kind === "submit" ? "forms.err.noteRequired" : "forms.err.reasonRequired") }); return }
+    setBusy(true); setMsg(null)
+    const r = kind === "submit" ? await client.submitForm(f.id, { expectedRevision: f.revision, changeNote: note })
+      : kind === "return" ? await client.returnForm(f.id, { expectedRevision: f.revision, reason: note })
+      : kind === "retire" ? await client.setFormStatus(f.id, { expectedRevision: f.revision, status: "retired", reason: note })
+      : await client.setFormStatus(f.id, { expectedRevision: f.revision, status: "published" })
+    setBusy(false)
+    if (r.ok) { setAsk(null); setText(""); await read(f.id); onChanged(); setMsg({ tone: "ok", text: t(`forms.done.${kind}` as never), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)(`forms.done.${kind}`) }); return }
+    if (isOutcomeUnknown(r)) { await afterUnknown(appliedAfter[kind]); return }
+    setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+  }
+  async function clone() {
+    setBusy(true); setMsg(null)
+    const r = await client.cloneForm(f.id, {})
+    setBusy(false)
+    if (r.ok && r.data?.id) { onChanged(); onOpen(r.data.id, { tone: "ok", text: t("forms.cloned"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.cloned") }); return }
+    if (r.ok) { onChanged(); setMsg({ tone: "warn", text: t("forms.create.noId"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.create.noId") }); return }
+    // Unknown outcome on a clone: a copy may exist. Do not resend; point to the list.
+    if (isOutcomeUnknown(r)) { onChanged(); setMsg({ tone: "warn", text: t("forms.clone.unsure"), make: (_l, tt) => (tt as never as (k: string, v?: object) => string)("forms.clone.unsure") }); return }
+    setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+  }
+  async function compare() {
+    setBusy(true); setMsg(null); setCmpOut(null); setCmpDetail(null)
+    const r = await client.compareForm(f.id, { from: cmpFrom, to: cmpTo })
+    setBusy(false)
+    if (!r.ok) { setMsg({ tone: "error", text: failText(r), make: failLater(r) }); return }
+    const v = readCompare(r.data)
+    setCmpDetail(v === "different" ? readCompareDetail(r.data) : null)
+    setCmpOut(t(v === "same" ? "forms.compare.same" : v === "different" ? "forms.compare.different" : "forms.compare.unreadable"))
+  }
+  async function showVersions() {
+    if (versions) { setVersions(null); return }
+    setBusy(true); setMsg(null)
+    const r = await client.listFormVersions(f.id)
+    setBusy(false)
+    if (r.ok) {
+      const rows = (Array.isArray(r.data) ? r.data : []) as Record<string, unknown>[]
+      const nums = versionNumbers(rows)
+      setCmpOut(null); setCmpTo(String(nums[0] ?? "")); setCmpFrom(String(nums[1] ?? nums[0] ?? ""))
+      setVersions({ rows })
+    }
+    else setMsg({ tone: "error", text: failText(r), make: failLater(r) })
+  }
+
+  if (building) return <InspectionBuilder key={f.id} initial={toBuilderForm(f)} language={lang} onClose={() => { setBuilding(false); void read(f.id) }} onSave={saveFromBuilder} />
+  return (
+    <div className="panel platform-panel">
+      <div className="panel-header">
+        <div><h2><bdi>{pickTitle(f, lang)}</bdi></h2><div className="platform-muted"><StatusBadge status={f.status} /> · {t("forms.col.revision")} {f.revision} · {t("forms.summary", { sections: sum.sections, questions: sum.questions })}</div></div>
+        <button type="button" className="button-outline" onClick={onBack}>{t("forms.back")}</button>
+      </div>
+      <Note msg={msg} />
+      {f.returnReason ? <p className="platform-muted">{t("forms.returnReason")}: <bdi>{f.returnReason}</bdi></p> : null}
+      <div className="invite-form">
+        <label>{t("forms.field.titleEn")}<input value={en} onChange={(e) => setEn(e.target.value)} maxLength={200} dir="ltr" disabled={!can.edit || busy} /></label>
+        <label>{t("forms.field.titleAr")}<input value={ar} onChange={(e) => setAr(e.target.value)} maxLength={200} dir="rtl" disabled={!can.edit || busy} /></label>
+        <label>{t("forms.field.category")}<input value={category} onChange={(e) => setCategory(e.target.value)} maxLength={100} disabled={!can.edit || busy} /></label>
+        {!can.edit ? <p className="platform-muted">{t("forms.readonly")}</p> : null}
+        <div className="platform-actions">
+          {can.edit ? <button type="button" className="button-primary" disabled={busy} onClick={save}>{busy ? t("forms.working") : t("forms.save")}</button> : null}
+          {can.edit ? <button type="button" className="button-outline" disabled={busy} onClick={() => setBuilding(true)}>{t("forms.editQuestions" as never)}</button> : null}
+          {can.validate ? <button type="button" className="button-outline" disabled={busy} onClick={check}>{t("forms.check")}</button> : null}
+          {can.submit && !ask ? <button type="button" className="button-primary" disabled={busy} onClick={() => pending("submit")}>{t("forms.submit")}</button> : null}
+          {can.returnBack && !ask && !confirmApprove ? <button type="button" className="button-outline" disabled={busy} onClick={() => pending("return")}>{t("forms.return")}</button> : null}
+          {can.retire && !ask ? <button type="button" className="button-outline" disabled={busy} onClick={() => pending("retire")}>{t("forms.retire")}</button> : null}
+          {can.unretire ? <button type="button" className="button-primary" disabled={busy} onClick={() => statusWrite("unretire")}>{t("forms.unretire")}</button> : null}
+          {can.approve && !isOwnWork(f, userId) && !confirmApprove && !ask ? <button type="button" className="button-primary" disabled={busy} onClick={() => setConfirmApprove(true)}>{t("forms.approve")}</button> : null}
+          {can.approve && !isOwnWork(f, userId) && confirmApprove ? <><button type="button" className="button-primary" disabled={busy} onClick={approve}>{t("forms.approve.confirm")}</button><button type="button" className="button-outline" onClick={() => setConfirmApprove(false)}>{t("companies.cancel")}</button></> : null}
+        </div>
+        {ask ? (
+          <div className="invite-form">
+            <label>{t(ask === "submit" ? "forms.note.label" : "forms.reason.label")}<textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} disabled={busy} /></label>
+            <div className="platform-actions">
+              <button type="button" className="button-primary" disabled={busy} onClick={() => statusWrite(ask)}>{busy ? t("forms.working") : t(`forms.${ask}.confirm` as never)}</button>
+              <button type="button" className="button-outline" disabled={busy} onClick={() => { setAsk(null); setText("") }}>{t("companies.cancel")}</button>
+            </div>
+          </div>
+        ) : null}
+        <div className="platform-actions">
+          {can.clone ? <button type="button" className="button-outline" disabled={busy} onClick={clone}>{t("forms.clone")}</button> : null}
+          {can.versions ? <button type="button" className="button-outline" disabled={busy} onClick={showVersions}>{versions ? t("forms.versions.hide") : t("forms.versions")}</button> : null}
+        </div>
+        {versions ? (versions.rows.length === 0 ? <p className="platform-muted">{t("forms.versions.none")}</p> : (
+          <table className="data-table">
+            <thead><tr><th>{t("forms.versions.version")}</th><th>{t("forms.versions.note")}</th><th>{t("forms.versions.published")}</th></tr></thead>
+            <tbody>{versions.rows.map((v, i) => (
+              <tr key={String(v.id ?? i)}>
+                <td data-label={t("forms.versions.version")}>{String(v.version ?? "—")}</td>
+                <td data-label={t("forms.versions.note")}><bdi>{typeof v.changeNote === "string" && v.changeNote ? v.changeNote : "—"}</bdi></td>
+                <td data-label={t("forms.versions.published")}>{typeof v.publishedAt === "string" ? new Date(v.publishedAt).toLocaleDateString(dateLocale(lang)) : "—"}</td>
+              </tr>))}</tbody>
+          </table>
+        )) : null}
+        {versions && versionNumbers(versions.rows).length > 0 ? (
+          <div className="platform-actions">
+            <label>{t("forms.compare.from")}<select value={cmpFrom} onChange={(e) => { setCmpFrom(e.target.value); setCmpOut(null) }}>{versionNumbers(versions.rows).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+            <label>{t("forms.compare.to")}<select value={cmpTo} onChange={(e) => { setCmpTo(e.target.value); setCmpOut(null) }}>{versionNumbers(versions.rows).map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+            <button type="button" className="button-outline" disabled={busy || !cmpFrom || !cmpTo} onClick={compare}>{t("forms.compare")}</button>
+          </div>
+        ) : null}
+        {cmpOut ? <p className="platform-muted" role="status"><strong>{cmpOut}</strong></p> : null}
+        {cmpDetail ? <ul className="platform-muted" dir="auto">{([["added", "forms.compare.added"], ["removed", "forms.compare.removed"], ["changed", "forms.compare.changed"]] as const).filter(([k]) => cmpDetail[k].length).map(([k, key]) => <li key={k}>{t(key as never)} <span dir="ltr">{cmpDetail[k].join(", ")}</span></li>)}</ul> : null}
+      </div>
+    </div>
+  )
+}

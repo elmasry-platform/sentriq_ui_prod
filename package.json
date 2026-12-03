@@ -1,0 +1,39 @@
+{
+  "name": "sentriq-ui-prod",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test lib/forms/backend-forms.test.ts lib/forms/builder-i18n.test.ts lib/forms/check-result.test.ts lib/forms/domain.test.ts lib/forms/fail-text.test.ts lib/forms/own-work.test.ts lib/inspections/ar-plural.test.ts lib/inspections/server-error-text.test.ts lib/no-mock.test.ts lib/portal/accept-flow.test.ts lib/portal/access-lock.test.ts lib/portal/api.test.ts lib/portal/copy.test.ts lib/portal/env-check.test.ts lib/portal/errors.test.ts lib/portal/invite-error.test.ts lib/portal/invite-token.test.ts lib/portal/membership-rank.test.ts lib/portal/mfa.test.ts lib/portal/perm-label.test.ts lib/portal/restore-report.test.ts lib/security/headers.test.ts lib/sentriq/language.test.ts lib/server/client.test.ts lib/ui/modal-keys.test.ts",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests-e2e/forms-builder.journey.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.5.0",
+    "@supabase/supabase-js": "^2.119.2",
+    "@vercel/analytics": "1.6.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.16.0",
+    "next": "16.4.6",
+    "react": "^19",
+    "react-dom": "^19",
+    "recharts": "^3.10.1",
+    "tailwind-merge": "^3.3.1",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "playwright-core": "^1.65.2",
+    "postcss": "^8.5",
+    "shadcn": "^4.11.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "5.7.3"
+  }
+}
