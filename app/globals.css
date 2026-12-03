@@ -389,7 +389,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .access-presets .access-audit-note { flex-basis: 100%; margin: 0; }
 .platform-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .platform-actions-cell { min-width: 160px; }
-.data-table .platform-actions-cell .button-primary { max-width: 150px; height: auto; min-height: 36px; padding: 6px 10px; line-height: 1.25; text-align: center; }
+.data-table .forms-row-cell { min-width: 0; width: 160px; }
+.data-table .forms-row-cell .platform-actions { flex-direction: column; align-items: stretch; }
+.data-table .forms-row-cell .button-primary, .data-table .forms-row-cell .button-outline { width: 100%; height: auto; min-height: 36px; padding: 6px 10px; line-height: 1.25; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 
 /* ---- Invitations ---- */
 .invite-form { display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow: auto; }

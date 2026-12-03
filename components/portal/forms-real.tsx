@@ -101,7 +101,7 @@ export function FormsReal({ accessToken, tenantId }: { accessToken: string; tena
                   <td data-label={t("forms.col.status")}><StatusBadge status={r.status} /></td>
                   <td data-label={t("forms.col.revision")}>{r.revision}</td>
                   <td data-label={t("forms.col.updated")}>{r.updatedAt ? new Date(r.updatedAt).toLocaleDateString(dateLocale(lang)) : "—"}</td>
-                  <td className="platform-actions-cell"><div className="platform-actions"><button type="button" className="button-outline" onClick={() => open(r.id)}>{t("forms.open")}</button>{allowedActions(r).edit ? <button type="button" className="button-primary" onClick={() => open(r.id, null, true)}>{t("forms.editQuestions" as never)}</button> : null}</div></td>
+                  <td className="platform-actions-cell forms-row-cell"><div className="platform-actions"><button type="button" className="button-outline" onClick={() => open(r.id)}>{t("forms.open")}</button>{allowedActions(r).edit ? <button type="button" className="button-primary" onClick={() => open(r.id, null, true)}>{t("forms.editQuestions" as never)}</button> : null}</div></td>
                 </tr>
               ))}
             </tbody>
