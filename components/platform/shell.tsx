@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import { usePortalSession } from "@/lib/portal/session"
 import { select } from "@/lib/portal/api"
-import { resolveIdentity, type PortalIdentity, type PortalRole } from "@/lib/portal/identity"
+import { resolveIdentity, canOpenArea, operatorAreaRole, type PortalIdentity, type PortalRole } from "@/lib/portal/identity"
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { MfaGate } from "@/components/portal/mfa-gate"
 import { mfaRequired } from "@/lib/portal/mfa"
@@ -179,11 +179,12 @@ function PlatformShellInner({
       ? <div className="platform-boot"><ErrorState title={friendlyErrorLang(lang, error)} onRetry={reload} retryLabel={tt("shell.retry")} /></div>
       : <div className="platform-boot"><LoadingState label={tt("shell.boot.identity")} /></div>
   }
+  const operatorArea = operatorAreaRole(identity)
   // Operator two-step verification. Off unless NEXT_PUBLIC_OPERATOR_MFA is "on".
-  if (mfaRequired(identity.role, process.env.NEXT_PUBLIC_OPERATOR_MFA) && !mfaPassed) {
+  if (mfaRequired(operatorArea ?? identity.role, process.env.NEXT_PUBLIC_OPERATOR_MFA) && !mfaPassed) {
     return <MfaGate lang={lang} onPassed={() => setMfaPassed(true)} onSignOut={handleSignOut} />
   }
-  if (!([] as PortalRole[]).concat(expect).includes(identity.role)) {
+  if (!canOpenArea(identity, expect)) {
     return (
       <div className="platform-boot">
         <PermissionDenied
@@ -197,7 +198,10 @@ function PlatformShellInner({
     )
   }
 
-  const platformItems = platformNav[identity.role]
+  // A person who is both a platform operator and a company member gets the company nav plus a way back to the platform area.
+  const platformItems = operatorArea && operatorArea !== identity.role
+    ? [...platformNav[identity.role], { labelKey: "nav.platform" as CopyKey, href: `/portal/${operatorArea}`, icon: ShieldCheck }]
+    : platformNav[identity.role]
   const noCompany = identity.role === "employee" && !identity.tenantId && identity.membershipStatus === "none"
   const areaLabel = identity.role === "owner" || identity.role === "subowner" ? tt("shell.platform") : (companyName ?? tt("shell.company"))
   const suspendedSelf = identity.role === "employee" && identity.membershipStatus === "suspended"
