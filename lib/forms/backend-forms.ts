@@ -34,7 +34,7 @@ export type FormActions = { edit: boolean; validate: boolean; submit: boolean; a
 export function allowedActions(row: Pick<FormRow, "status">): FormActions {
   const s = row.status
   return {
-    edit: s === "draft", validate: s === "draft", submit: s === "draft",
+    edit: s !== "retired", validate: s === "draft", submit: s === "draft",
     approve: s === "in_approval", returnBack: s === "in_approval",
     retire: s === "published", unretire: s === "retired",
     clone: true, versions: true,

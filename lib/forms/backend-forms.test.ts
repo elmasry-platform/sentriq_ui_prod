@@ -18,10 +18,10 @@ test("definitionSummary reads any shape defensively", () => {
 test("allowedActions: each status offers only the matching buttons; clone and versions always", () => {
   const none = { edit: false, validate: false, submit: false, approve: false, returnBack: false, retire: false, unretire: false, clone: true, versions: true }
   assert.deepEqual(allowedActions({ status: "draft" }), { ...none, edit: true, validate: true, submit: true })
-  assert.deepEqual(allowedActions({ status: "in_approval" }), { ...none, approve: true, returnBack: true })
-  assert.deepEqual(allowedActions({ status: "published" }), { ...none, retire: true })
+  assert.deepEqual(allowedActions({ status: "in_approval" }), { ...none, edit: true, approve: true, returnBack: true })
+  assert.deepEqual(allowedActions({ status: "published" }), { ...none, edit: true, retire: true })
   assert.deepEqual(allowedActions({ status: "retired" }), { ...none, unretire: true })
-  for (const s of ["archived", "weird"]) assert.deepEqual(allowedActions({ status: s }), none)
+  for (const s of ["archived", "weird"]) assert.deepEqual(allowedActions({ status: s }), { ...none, edit: true })
   assert.ok(statusKnown("in_approval") && !statusKnown("weird"))
 })
 test("reason text and applied checks", () => {
