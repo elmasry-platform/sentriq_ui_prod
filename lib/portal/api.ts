@@ -93,3 +93,11 @@ export async function select<T>(resource: string, query: Record<string, string>,
   })
   return parse(res)
 }
+
+/** A module entitlement that the backend explicitly turned off. Absent rows mean "not stated", which the screen treats as allowed. */
+export function moduleExplicitlyDisabled(caps: CapabilitiesProfile | null | undefined, key: string): boolean {
+  const rows = caps?.entitlements
+  if (!Array.isArray(rows)) return false
+  const row = rows.find((r) => r && (r.entitlement_key === key || r.entitlement_key === `module.${key}`) && (r.entitlement_kind === "module" || r.entitlement_kind === "module_key"))
+  return Boolean(row && row.entitled === false)
+}
