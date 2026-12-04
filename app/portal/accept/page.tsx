@@ -12,6 +12,18 @@ import { PortalLangProvider, friendlyErrorLang, t, useStoredPortalLang } from "@
 
 interface InvitePreview { company_name: string; management_level: string; invited_email: string; invitee_name: string | null; expires_at: string }
 
+function withBdi(template: string, token: string, value: string, dir?: "ltr") {
+  const idx = template.indexOf(token)
+  if (idx === -1) return template
+  return (
+    <>
+      {template.slice(0, idx)}
+      <bdi dir={dir}>{value}</bdi>
+      {template.slice(idx + token.length)}
+    </>
+  )
+}
+
 /** The invitation token travels in the URL fragment so it is never sent to a server or logged. */
 export default function AcceptInvitationPage() {
   const [lang, setLang] = useStoredPortalLang()
@@ -28,6 +40,11 @@ export default function AcceptInvitationPage() {
   const [checkInbox, setCheckInbox] = useState(false)
   const [showPw, setShowPw] = useState(false)
   const spinner = <LoaderCircle className="spin" role="status" aria-label={tt("accept.loading")} />
+
+  useEffect(() => {
+    document.title = `${tt("accept.title")} · SENTRIQ`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang])
 
   useEffect(() => {
     const read = () => { setPreview(null); setError(null); setToken(parseInviteToken(window.location.hash)) }
@@ -95,8 +112,10 @@ export default function AcceptInvitationPage() {
 
   return (
     <PortalLangProvider value={lang}>
-      <div className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
-        <button type="button" className="language-button platform-login-lang" onClick={() => setLang(rtl ? "en" : "ar")} aria-label={rtl ? "Switch to English" : "التغيير إلى العربية"}><Languages size={16} aria-hidden="true" /><span>{tt("lang.toggle")}</span></button>
+      <main className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} lang={lang}>
+        <button type="button" className="language-button platform-login-lang" onClick={() => setLang(rtl ? "en" : "ar")} aria-label={tt("lang.switchAria")}>
+          <Languages size={16} aria-hidden="true" /><span lang={rtl ? "en" : "ar"}>{tt("lang.toggle")}</span>
+        </button>
         <div className="platform-login-card">
           <div className="platform-login-brand"><h1>{tt("accept.title")}</h1><p>{tt("accept.hint")}</p></div>
           <div className="panel platform-login-form">
@@ -106,32 +125,34 @@ export default function AcceptInvitationPage() {
               : preview === null ? spinner
               : preview === "invalid" ? (<><p className="inspection-alert" role="alert">{tt("accept.invalid")}</p><Link className="platform-muted" href="/portal/login">{tt("accept.backToSignIn")}</Link></>)
               : !session ? (checkInbox ? <p role="status">{tt("accept.checkInbox")}</p> : (<>
-                  <p>{tt("accept.invitedTo", { company: preview.company_name, level: tt(`level.${preview.management_level}` as Parameters<typeof t>[1]) })}</p>
+                  <p>{withBdi(tt("accept.invitedTo", { company: "\u0000COMPANY\u0000", level: tt(`level.${preview.management_level}` as Parameters<typeof t>[1]) }), "\u0000COMPANY\u0000", preview.company_name)}</p>
                   <p className="platform-muted">{tt("accept.invitedEmail")}: <bdi dir="ltr">{preview.invited_email}</bdi></p>
                   <p className="platform-muted">{tt("accept.createHint")}</p>
                   <form className="platform-login-form-inner" onSubmit={register} noValidate>
                     <label htmlFor="pw">{tt("accept.password")}
-                      <input id="pw" type={showPw ? "text" : "password"} autoComplete="new-password" minLength={10} required value={pw} onChange={e => setPw(e.target.value)} />
+                      <input id="pw" type={showPw ? "text" : "password"} autoComplete="new-password" minLength={10} required value={pw} onChange={e => setPw(e.target.value)}
+                        aria-invalid={error ? true : undefined} aria-describedby={error ? "accept-error" : undefined} />
                     </label>
                     <label htmlFor="pw2">{tt("accept.password2")}
-                      <input id="pw2" type={showPw ? "text" : "password"} autoComplete="new-password" minLength={10} required value={pw2} onChange={e => setPw2(e.target.value)} />
+                      <input id="pw2" type={showPw ? "text" : "password"} autoComplete="new-password" minLength={10} required value={pw2} onChange={e => setPw2(e.target.value)}
+                        aria-invalid={error ? true : undefined} aria-describedby={error ? "accept-error" : undefined} />
                     </label>
                     <label className="platform-check" htmlFor="showpw"><input id="showpw" type="checkbox" checked={showPw} onChange={e => setShowPw(e.target.checked)} />{tt("accept.showPasswords")}</label>
-                    <div className="form-error-slot">{error ? <p className="inspection-alert" role="alert">{error}</p> : null}</div>
+                    {error ? <p id="accept-error" className="inspection-alert" role="alert">{error}</p> : null}
                     <button type="submit" className="button-primary platform-login-submit" disabled={busy}>{busy ? tt("accept.creating") : tt("accept.create")}</button>
                   </form>
                   <Link className="platform-muted" href="/portal/login">{tt("accept.haveAccount")}</Link>
                 </>))
               : session.email.toLowerCase() !== preview.invited_email.toLowerCase()
-              ? (<><p className="inspection-alert" role="alert">{tt("accept.wrongAccount", { email: session.email })}</p><button type="button" className="button-outline platform-login-submit" onClick={() => { void signOut() }}>{tt("accept.switchAccount")}</button></>)
+              ? (<><p className="inspection-alert" role="alert">{withBdi(tt("accept.wrongAccount", { email: "\u0000EMAIL\u0000" }), "\u0000EMAIL\u0000", session.email, "ltr")}</p><button type="button" className="button-outline platform-login-submit" onClick={() => { void signOut() }}>{tt("accept.switchAccount")}</button></>)
               : (<>
-                  <p className="platform-muted">{tt("accept.as", { email: session.email })}</p>
-                  {error ? <p className="inspection-alert" role="alert">{error}</p> : null}
+                  <p className="platform-muted">{withBdi(tt("accept.as", { email: "\u0000EMAIL\u0000" }), "\u0000EMAIL\u0000", session.email, "ltr")}</p>
+                  {error ? <p id="accept-error" className="inspection-alert" role="alert">{error}</p> : null}
                   <button type="button" className="button-primary platform-login-submit" disabled={busy} onClick={accept}>{busy ? tt("accept.working") : tt("accept.submit")}</button>
                 </>)}
           </div>
         </div>
-      </div>
+      </main>
     </PortalLangProvider>
   )
 }

@@ -24,15 +24,39 @@
 .avatar-menu-field { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted-strong); }
 .avatar-menu-field select { min-height: 40px; padding: 0 10px; border: 1px solid var(--border); background: #fff; color: var(--text); font: inherit; font-size: 13px; }
 .avatar-menu-lang { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+button.avatar-menu-lang { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; }
 .avatar-menu-lang button { min-height: 40px; border: 1px solid var(--border); background: #fff; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
 .avatar-menu-lang button[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; font-weight: 600; }
 @media (max-width: 900px) {
   .avatar-menu { display: block; }
+  .language-button, .language-switch, .footer-language { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; height: auto; }
   .topbar-actions > .avatar, .topbar-actions > .role-picker, .topbar-actions > .language-button, .topbar-actions > .profile-divider { display: none; }
+  .ib-small-icon, .avatar-menu-trigger, .row-menu > summary { min-width: 44px; min-height: 44px; }
+  .seg-option, .language-button.platform-login-lang { min-height: 44px; }
+  .language-button.platform-login-lang { min-width: 44px; padding-inline: 10px; }
+  .inspection-filter-tabs button, .forms-filters button { min-width: 44px; min-height: 44px; justify-content: center; }
+  .data-table td button, .data-table td a { min-width: 44px; min-height: 44px; height: auto; display: inline-flex; align-items: center; }
+  .data-table .platform-person .platform-link-button { min-width: 44px; min-height: 44px; }
+  .platform-filter-bar input:not([type="checkbox"]):not([type="radio"]), .platform-filter-bar select { min-height: 44px; }
+  .access-save-row input:not([type="checkbox"]), .access-save-row select, .access-save-row button { min-height: 44px; }
+  .access-people select, .access-people input:not([type="checkbox"]):not([type="radio"]), .access-toolbar input[type="search"] { min-height: 44px; }
+  .access-keys-toggle, .access-save-row label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+  .access-keys-toggle input[type="checkbox"] { width: 18px; height: 18px; flex: 0 0 auto; }
 }
 /* Portal (platform shell): the account menu holds Sign out, so it shows at every width. */
 .platform-topbar-actions > .avatar-menu { display: block; }
 .platform-topbar-actions > .profile-divider { display: block; }
+@media (max-width: 720px) {
+  .platform-topbar-actions > .profile-divider { display: none; }
+  .platform-metric-grid .platform-metric { border-inline-start: 0; border-top: 1px solid var(--border); padding-inline: 0; }
+  .platform-metric-grid .platform-metric:first-child { border-top: 0; }
+  .data-table tbody td > .ux-badge { justify-self: start; }
+}
+
+.platform-panel .data-table { table-layout: auto; }
+.platform-panel .data-table td { white-space: normal; overflow-wrap: break-word; }
+.platform-panel .data-table td .ux-badge,
+.platform-panel .data-table td .platform-actions { white-space: nowrap; }
 
 /* ---------- shared bits ---------- */
 .ux-muted { color: var(--muted-strong); }
@@ -45,8 +69,9 @@
 
 /* status + priority chips: icon + text, never color alone */
 .ux-badge { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 9px; border-radius: 4px; background: #EAE7DF; color: #3A4642; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ux-badge-draft { background: #EAE7DF; color: #3A4642; }
 .ux-badge-approved, .ux-badge-closed { background: #E1EBE6; color: #2B5248; }
-.ux-badge-returned, .ux-badge-overdue { background: #F6E4E1; color: #8A2F29; }
+.ux-badge-returned, .ux-badge-overdue, .ux-badge-rejected { background: #F6E4E1; color: #8A2F29; }
 .ux-badge-in-review, .ux-badge-submitted, .ux-badge-closure-requested { background: #F3EBDD; color: #6A4D12; }
 .ux-badge-in-progress { background: #E4EBEF; color: #2A4A58; }
 .ux-priority { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: #3A4642; }
@@ -119,7 +144,7 @@
 .ux-section-nav button.is-complete { border-color: var(--teal); color: #2B5248; }
 .ux-section-nav button.is-active { border-color: var(--navy); background: var(--navy); color: #fff; font-weight: 600; }
 .runner-question-title { display: flex; align-items: flex-start; gap: 10px; }
-.runner-question-title label { flex: 1; min-width: 0; font-weight: 600; line-height: 1.45; }
+.runner-question-title label, .runner-question-title .runner-q-label { flex: 1; min-width: 0; color: var(--navy); font-size: 14px; font-weight: 600; line-height: 1.45; }
 .ux-qnum { color: var(--muted-strong); font-size: 12px; font-weight: 700; padding-top: 2px; }
 .ux-help { margin: 8px 0 0; color: var(--muted-strong); font-size: 12px; line-height: 1.5; }
 .runner-raise { margin-inline-start: auto; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid transparent; background: transparent; color: var(--muted-strong); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
@@ -601,6 +626,21 @@
 .lc-history small { color: #475569; font-size: 12px }
 .inspection-hint{display:block;margin:12px 0;padding:10px 12px;border:1px solid #d6d3c9;background:#f4f2ea;color:#3d4a50;font-size:13px}
 .button-primary:disabled { opacity:.5; cursor:not-allowed; } /* F99.28 a disabled Submit must look disabled; the reason is the red alert above it */
-.iso-date-error { display:block; color:#9b1c1c; font-size:12px; margin-top:4px; } input[aria-invalid="true"] { border-color:#9b1c1c; }
+.iso-date-error { display:block; color:#9b1c1c; font-size:12px; margin-top:4px; } input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color:#9b1c1c; }
 @media (max-width:680px){ .login-page .login-content { align-items:start; padding:24px 0; } } /* F99.29 phone: card sits under the header, not centred in an empty screen */
 .login-content:not(:has(.login-aside)) { grid-template-columns:minmax(0,480px); justify-content:center; } /* F99.31 /demo entry: one card, centred */
+.platform-panel > .inspection-tabs { padding-inline: 16px; }
+.platform-filter-bar .forms-filters { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; padding: 4px; max-width: 100%; }
+.platform-filter-bar .inspection-filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; max-width: 100%; }
+@media (min-width: 721px) {
+  .platform-panel .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .platform-panel .table-scroll > .data-table { max-width: none; }
+  .platform-panel .table-scroll > .data-table th:first-child,
+  .platform-panel .table-scroll > .data-table td:first-child { min-width: 170px; }
+  .platform-panel .table-scroll > .data-table td.platform-actions-cell { min-width: 0; width: 1%; white-space: nowrap; }
+  .platform-panel .table-scroll > .data-table td .ux-badge { white-space: normal; }
+}
+@media (max-width: 720px) {
+  .platform-panel .data-table td .ux-badge { white-space: normal; }
+  .table-scroll { overflow: visible; }
+}

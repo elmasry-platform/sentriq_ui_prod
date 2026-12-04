@@ -50,6 +50,11 @@ export function MfaGate({ lang, onPassed, onSignOut }: { lang: PortalLang; onPas
     start().catch(() => { setError("mfa.err.generic"); setPhase("failed") })
   }, [start])
 
+  useEffect(() => {
+    document.title = `${tt("mfa.title")} · SENTRIQ`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang])
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
     if (!factorId || !isValidCode(code) || busy) return
@@ -60,10 +65,10 @@ export function MfaGate({ lang, onPassed, onSignOut }: { lang: PortalLang; onPas
     onPassed()
   }
 
-  if (phase === "checking") return <div className="platform-boot"><LoadingState label={tt("mfa.boot")} /></div>
+  if (phase === "checking") return <main className="platform-boot"><LoadingState label={tt("mfa.boot")} /></main>
 
   return (
-    <div className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} data-testid="mfa-gate">
+    <main className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} lang={lang} data-testid="mfa-gate">
       <div className="platform-login-card">
         <div className="platform-login-brand">
           <h1>{tt("mfa.title")}</h1>
@@ -71,7 +76,7 @@ export function MfaGate({ lang, onPassed, onSignOut }: { lang: PortalLang; onPas
         </div>
         {phase === "failed" ? (
           <div className="panel platform-login-form">
-            {error ? <p className="inspection-alert" role="alert">{tt(error)}</p> : null}
+            {error ? <p id="mfa-error" className="inspection-alert" role="alert">{tt(error)}</p> : null}
             <button type="button" className="button-primary platform-login-submit" onClick={() => { started.current = false; setPhase("checking"); start().catch(() => { setError("mfa.err.generic"); setPhase("failed") }) }}>{tt("shell.retry")}</button>
           </div>
         ) : (
@@ -86,11 +91,12 @@ export function MfaGate({ lang, onPassed, onSignOut }: { lang: PortalLang; onPas
             ) : null}
             <label htmlFor="mfa-code">{tt("mfa.code")}
               <input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} dir="ltr" required autoFocus
+                aria-invalid={error ? true : undefined} aria-describedby={error ? "mfa-error" : undefined}
                 value={code} onChange={(e) => setCode(cleanCode(e.target.value))} />
             </label>
-            {error ? <p className="inspection-alert" role="alert">{tt(error)}</p> : null}
+            {error ? <p id="mfa-error" className="inspection-alert" role="alert">{tt(error)}</p> : null}
             <button type="submit" disabled={busy || !isValidCode(code)} className="button-primary platform-login-submit">
-              {busy ? <LoaderCircle size={15} className="spin" /> : null}
+              {busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : null}
               {busy ? tt("mfa.working") : tt("mfa.verify")}
             </button>
           </form>
@@ -98,6 +104,6 @@ export function MfaGate({ lang, onPassed, onSignOut }: { lang: PortalLang; onPas
         <p className="platform-muted" style={{ textAlign: "center" }}>{tt("mfa.lost")}</p>
         <p className="platform-login-back"><button type="button" className="button-outline" onClick={onSignOut}><LogOut size={14} aria-hidden="true" /> {tt("shell.signout")}</button></p>
       </div>
-    </div>
+    </main>
   )
 }

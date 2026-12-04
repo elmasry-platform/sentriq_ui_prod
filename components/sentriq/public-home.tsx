@@ -79,6 +79,11 @@ const groupIcons = [ClipboardCheck, ShieldCheck, FolderOpen, ChartNoAxesCombined
 export function PublicHome() {
   const [language, setLanguageState] = useState<Language>("en")
   useEffect(() => { setLanguageState(storedLanguage()) }, [])
+  useEffect(() => {
+    document.title = language === "ar"
+      ? "SENTRIQ — الذكاء التشغيلي لإدارة QHSE"
+      : "SENTRIQ — Operational Intelligence for QHSE"
+  }, [language])
   const setLanguage = (next: Language) => { setLanguageState(next); applyLanguage(next) }
   const t = content[language]
   const rtl = language === "ar"
@@ -87,14 +92,20 @@ export function PublicHome() {
       <header className="public-header">
         <Link className="public-brand" href="/" aria-label="SENTRIQ"><span className="public-mark">S</span><span>SENTRIQ<span className="brand-period">.</span></span></Link>
         <nav className="public-nav" aria-label={rtl ? "التنقل الرئيسي" : "Main navigation"}>{t.nav.map((label, index) => <a key={label} href={index === 2 ? "#modules" : index === 1 ? "#platform" : "#about"}>{label}</a>)}</nav>
-        <div className="public-actions"><button className="language-switch" onClick={() => setLanguage(rtl ? "en" : "ar")} aria-label={rtl ? "التبديل إلى الإنجليزية" : "Switch to Arabic"}>{rtl ? "English" : "العربية"}</button><Link className="public-signin" href="/portal/login">{t.signIn}</Link><Link className="public-enter" href="/portal/login">{t.enter}<ArrowUpRight size={15} /></Link></div>
+        <div className="public-actions">
+          <button type="button" className="language-switch" onClick={() => setLanguage(rtl ? "en" : "ar")} aria-label={rtl ? "التبديل إلى الإنجليزية" : "Switch to Arabic"}>
+            <span lang={rtl ? "en" : "ar"}>{rtl ? "English" : "العربية"}</span>
+          </button>
+          <Link className="public-signin" href="/portal/login">{t.signIn}</Link>
+          <Link className="public-enter" href="/portal/login">{t.enter}<ArrowUpRight size={15} aria-hidden="true" /></Link>
+        </div>
       </header>
       <section className="public-hero">
         <div className="hero-copy">
           <p className="public-eyebrow hero-eyebrow"><span />{t.eyebrow}</p>
           <h1>{t.title}</h1>
           <p className="public-lede">{t.subtitle}</p>
-          <div className="hero-ctas"><a className="public-enter" href="#platform">{t.explore}<ArrowRight size={16} /></a><Link className="hero-text-link" href="/portal/login">{t.enter}<ArrowUpRight size={15} /></Link></div>
+          <div className="hero-ctas"><a className="public-enter" href="#platform">{t.explore}<ArrowRight size={16} aria-hidden="true" /></a><Link className="hero-text-link" href="/portal/login">{t.enter}<ArrowUpRight size={15} aria-hidden="true" /></Link></div>
           <div className="hero-note"><span className="note-rule" />{rtl ? "الجودة · المخاطر · الامتثال · العمليات" : "QHSE · RISK · COMPLIANCE · OPERATIONS"}</div>
         </div>
       </section>
@@ -121,14 +132,14 @@ export function PublicHome() {
         <p className="public-eyebrow">{rtl ? "٠٢ / منظومة الوحدات" : "02 / MODULE ECOSYSTEM"}</p>
         <h2>{t.ecosystem}</h2>
         <p>{t.ecosystemText}</p>
-        <Link href="/portal/login" className="module-link">{t.exploreModules} <ArrowUpRight size={15} /></Link>
+        <Link href="/portal/login" className="module-link">{t.exploreModules} <ArrowUpRight size={15} aria-hidden="true" /></Link>
       </div>
       <div className="module-groups">
         {t.groups.map((group, index) => { const Icon = groupIcons[index]; return <article className="module-group" key={group.name}>
-          <div className="module-group-top"><span className="module-group-icon"><Icon size={17} strokeWidth={1.8} /></span><span className="group-number">{String(index + 1).padStart(2, "0")}</span></div>
+          <div className="module-group-top"><span className="module-group-icon"><Icon size={17} strokeWidth={1.8} aria-hidden="true" /></span><span className="group-number">{String(index + 1).padStart(2, "0")}</span></div>
           <h3>{group.name}</h3>
-          <ul>{group.items.map(item => <li key={item}><Check size={14} />{item}</li>)}</ul>
-          <div className="module-group-foot"><Link href="/portal/login" className="module-open">{t.openModule}<ArrowUpRight size={14} /></Link><span className="module-state">{group.state}</span></div>
+          <ul>{group.items.map(item => <li key={item}><Check size={14} aria-hidden="true" />{item}</li>)}</ul>
+          <div className="module-group-foot"><Link href="/portal/login" className="module-open">{t.openModule}<ArrowUpRight size={14} aria-hidden="true" /></Link><span className="module-state">{group.state}</span></div>
         </article> })}
       </div>
     </section>
@@ -143,13 +154,19 @@ export function PublicHome() {
 
     <section className="closing-section">
       <div><p className="public-eyebrow hero-eyebrow">{rtl ? "مساحة عمل SENTRIQ" : "SENTRIQ WORKSPACE"}</p><h2>{t.cta}</h2><p>{t.ctaText}</p></div>
-      <Link className="public-enter" href="/portal/login">{t.enter}<ArrowUpRight size={16} /></Link>
+      <Link className="public-enter" href="/portal/login">{t.enter}<ArrowUpRight size={16} aria-hidden="true" /></Link>
     </section>
 
     <footer className="public-footer">
       <Link className="public-brand" href="/"><span className="public-mark">S</span><span>SENTRIQ<span className="brand-period">.</span></span></Link>
       <span>{t.footer}</span>
-      <div><Link href="#modules">{rtl ? "الوحدات" : "Modules"}</Link><Link href="/portal/login">{t.signIn}</Link><button className="footer-language" onClick={() => setLanguage(rtl ? "en" : "ar")}>{rtl ? "English" : "العربية"}</button></div>
+      <div>
+        <Link href="#modules">{rtl ? "الوحدات" : "Modules"}</Link>
+        <Link href="/portal/login">{t.signIn}</Link>
+        <button type="button" className="footer-language" onClick={() => setLanguage(rtl ? "en" : "ar")} aria-label={rtl ? "التبديل إلى الإنجليزية" : "Switch to Arabic"}>
+          <span lang={rtl ? "en" : "ar"}>{rtl ? "English" : "العربية"}</span>
+        </button>
+      </div>
       <small>{t.copyright}</small>
     </footer>
   </main>

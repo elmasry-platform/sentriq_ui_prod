@@ -75,7 +75,7 @@ try {
 
   step = "save"
   const saved = page.waitForResponse((r) => r.request().method() === "PUT" && new RegExp(`/v1/forms/${formId}`).test(r.url()), { timeout: 30000 })
-  await builder.getByRole("button", { name: "Save draft" }).click()
+  await builder.getByRole("button", { name: /Save (changes|draft)/ }).click()
   const put = await saved
   assert.ok(put.ok(), `save returned ${put.status()}`)
   await builder.locator(".forms-notice").filter({ hasText: "Saved." }).waitFor({ timeout: 15000 })

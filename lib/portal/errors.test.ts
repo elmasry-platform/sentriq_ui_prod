@@ -25,3 +25,71 @@ test("F99.42: the shell error screen maps codes to friendly text, not raw codes"
   const i18n = readFileSync(new URL("./i18n.tsx", import.meta.url), "utf8")
   for (const c of ["request_offline", "request_timeout", "identity_resolution_failed"]) assert.match(i18n, new RegExp(c + ': "err\\.'))
 })
+
+test("friendlyErrorLang maps auth codes and ApiError 401/403/404/429 fallbacks to localized EN and AR copy", async () => {
+  const { registerHooks } = await import("node:module")
+  const { existsSync, readFileSync } = await import("node:fs")
+  const { dirname, resolve } = await import("node:path")
+  const { fileURLToPath, pathToFileURL } = await import("node:url")
+  const ts = (await import("typescript")).default
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
+
+  const hook = registerHooks({
+    resolve(specifier, context, nextResolve) {
+      if (context.parentURL?.startsWith("file:") && !context.parentURL.includes("/node_modules/")) {
+        if (specifier.startsWith("@/")) {
+          const target = resolve(root, specifier.slice(2))
+          for (const ext of ["", ".ts", ".tsx", ".mjs", ".js"]) {
+            if (existsSync(target + ext)) return nextResolve(pathToFileURL(target + ext).href, context)
+          }
+        }
+        if (specifier.startsWith("./") || specifier.startsWith("../")) {
+          const base = dirname(fileURLToPath(context.parentURL))
+          const target = resolve(base, specifier)
+          if (!existsSync(target)) {
+            for (const ext of [".ts", ".tsx", ".mjs", ".js"]) {
+              if (existsSync(target + ext)) return nextResolve(pathToFileURL(target + ext).href, context)
+            }
+          }
+        }
+      }
+      return nextResolve(specifier, context)
+    },
+    load(url, context, nextLoad) {
+      if (url.endsWith(".tsx") && !url.includes("/node_modules/")) {
+        const source = readFileSync(fileURLToPath(url), "utf8")
+        const out = ts.transpileModule(source, {
+          compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+        })
+        return { format: "module", source: out.outputText, shortCircuit: true }
+      }
+      return nextLoad(url, context)
+    },
+  })
+
+  try {
+    const [{ friendlyErrorLang }, { ApiError }, { COPY }] = await Promise.all([
+      import("./i18n.tsx"),
+      import("./api.ts"),
+      import("./copy.ts"),
+    ])
+
+    for (const lang of ["en", "ar"] as const) {
+      for (const code of ["invalid_or_expired_token", "http_401", "session_expired"]) {
+        assert.equal(friendlyErrorLang(lang, code), COPY[lang]["err.session"], `${lang}:${code}`)
+        assert.equal(friendlyErrorLang(lang, new Error(code)), COPY[lang]["err.session"], `${lang}:Error(${code})`)
+      }
+      assert.equal(friendlyErrorLang(lang, new ApiError(401, "unmapped_code")), COPY[lang]["err.session"], `${lang}:401`)
+      assert.equal(friendlyErrorLang(lang, new ApiError(403, "unmapped_code")), COPY[lang]["err.denied"], `${lang}:403`)
+      assert.equal(friendlyErrorLang(lang, new ApiError(404, "unmapped_code")), COPY[lang]["err.notFound"], `${lang}:404`)
+      assert.equal(friendlyErrorLang(lang, new ApiError(429, "unmapped_code")), COPY[lang]["err.throttled"], `${lang}:429`)
+    }
+    assert.match(COPY.ar["err.session"], /[\u0600-\u06FF]/)
+    assert.match(COPY.ar["err.denied"], /[\u0600-\u06FF]/)
+    assert.match(COPY.ar["err.notFound"], /[\u0600-\u06FF]/)
+    assert.match(COPY.ar["err.throttled"], /[\u0600-\u06FF]/)
+  } finally {
+    hook.deregister()
+  }
+})
+

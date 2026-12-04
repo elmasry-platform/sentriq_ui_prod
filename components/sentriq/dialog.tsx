@@ -21,7 +21,15 @@ export function Dialog({ title, closeLabel, onClose, children, wide = false }: {
     const overflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { event.stopPropagation(); onClose(); return }
+      const all = document.querySelectorAll(".inspection-modal")
+      if (all.length > 0 && all[all.length - 1] !== panel.current) return
+      if (event.key === "Escape") {
+        if (event.isComposing) return
+        event.stopImmediatePropagation()
+        event.stopPropagation()
+        onClose()
+        return
+      }
       if (event.key !== "Tab" || !node) return
       const items = Array.from(node.querySelectorAll<HTMLElement>(focusable)).filter((item) => item.offsetParent !== null)
       if (!items.length) return

@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { PlatformShell } from "@/components/platform/shell"
 import { CompaniesPanel } from "@/components/portal/companies"
+import { PortalError, PortalLoading } from "@/components/portal/states"
 import { rpc } from "@/lib/portal/api"
+import { useFriendlyError, useT } from "@/lib/portal/i18n"
 
 /**
  * Sub-owner companies view: company-wide control only. People are managed on the
@@ -13,20 +15,36 @@ import { rpc } from "@/lib/portal/api"
  */
 function SubownerPanels({ accessToken }: { accessToken: string }) {
   const router = useRouter()
-  const [perms, setPerms] = useState<Record<string, boolean>>({})
+  const t = useT()
+  const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
+  const [perms, setPerms] = useState<Record<string, boolean> | null>(null)
+  const [permError, setPermError] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+  const reload = useCallback(() => {
+    setPermError(null)
+    setPerms(null)
+    setTick((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     let active = true
-    rpc<{ rows?: { permission_key: string; granted: boolean }[] }>("my_platform_permissions", {}, accessToken)
+    setPermError(null)
+    rpc<{ rows?: { permission_key: string; granted: boolean }[] }>("my_platform_permissions", {}, tokenRef.current)
       .then((res) => {
         if (!active) return
         const map: Record<string, boolean> = {}
         for (const row of res.rows ?? []) map[row.permission_key] = row.granted
         setPerms(map)
       })
-      .catch(() => {})
+      .catch((e) => { if (active) setPermError(fe(e)) })
     return () => { active = false }
-  }, [accessToken])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tick])
+
+  if (permError) return <PortalError message={permError} onRetry={reload} />
+  if (!perms) return <PortalLoading label={t("caps.checking")} />
 
   return (
     <div className="platform-stack">

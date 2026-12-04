@@ -5,14 +5,24 @@ import { bestMembership, LEVEL_ROLE } from "./membership-rank.ts"
 
 export type PortalRole = "owner" | "subowner" | "superadmin" | "admin" | "employee"
 
+export interface ActiveCompanyMembership {
+  tenantId: string
+  membershipId: string
+  role: PortalRole
+  membershipLevel: string
+  displayName: string | null
+}
+
 export interface PortalIdentity {
   role: PortalRole
   operatorRole?: string
   tenantId?: string
   tenantIds: string[]
+  membershipId?: string
   membershipLevel?: string
   membershipStatus?: string
   displayName?: string | null
+  memberships?: ActiveCompanyMembership[]
 }
 
 interface OperatorRow { user_id: string; operator_role: string; active: boolean }
@@ -57,7 +67,7 @@ async function readOperator(deps: IdentityDeps, accessToken: string, userId: str
 }
 
 /** The company side of the identity: the best active membership, or the suspended / none state. */
-async function readCompany(deps: IdentityDeps, accessToken: string, userId: string): Promise<Omit<PortalIdentity, "operatorRole">> {
+async function readCompany(deps: IdentityDeps, accessToken: string, userId: string, preferredTenantId?: string): Promise<Omit<PortalIdentity, "operatorRole">> {
   const memberships = await deps.select<MembershipRow[]>("v_memberships", {
     id: `eq.${userId}`,
     select: "id,membershipId,workspaceId,role,status,displayName",
@@ -68,14 +78,34 @@ async function readCompany(deps: IdentityDeps, accessToken: string, userId: stri
     if (suspended) return { role: "employee", tenantId: suspended.workspaceId, tenantIds: [], membershipStatus: "suspended", displayName: suspended.displayName ?? null }
     return { role: "employee", tenantIds: [], membershipStatus: "none" }
   }
-  const best = bestMembership(active)!
+  const byWorkspace = new Map<string, MembershipRow[]>()
+  for (const m of active) {
+    const group = byWorkspace.get(m.workspaceId)
+    if (group) group.push(m)
+    else byWorkspace.set(m.workspaceId, [m])
+  }
+  const companyMemberships: ActiveCompanyMembership[] = []
+  for (const [workspaceId, group] of byWorkspace.entries()) {
+    const top = bestMembership(group)!
+    companyMemberships.push({
+      tenantId: workspaceId,
+      membershipId: top.membershipId,
+      role: LEVEL_ROLE[top.role] ?? "employee",
+      membershipLevel: top.role,
+      displayName: top.displayName ?? null,
+    })
+  }
+  const preferredGroup = preferredTenantId ? byWorkspace.get(preferredTenantId) : undefined
+  const chosen = (preferredGroup ? bestMembership(preferredGroup) : undefined) ?? bestMembership(active)!
   return {
-    role: LEVEL_ROLE[best.role] ?? "employee",
-    tenantId: best.workspaceId,
-    tenantIds: [...new Set(active.map((m) => m.workspaceId))],
-    membershipLevel: best.role,
-    membershipStatus: best.status,
-    displayName: best.displayName ?? null,
+    role: LEVEL_ROLE[chosen.role] ?? "employee",
+    tenantId: chosen.workspaceId,
+    tenantIds: companyMemberships.map((m) => m.tenantId),
+    membershipId: chosen.membershipId,
+    membershipLevel: chosen.role,
+    membershipStatus: chosen.status,
+    displayName: chosen.displayName ?? null,
+    memberships: companyMemberships,
   }
 }
 
@@ -88,14 +118,14 @@ async function readCompany(deps: IdentityDeps, accessToken: string, userId: stri
  * the company role with its tenant, and keeps operatorRole so the platform area stays reachable.
  * An operator with no active membership is unchanged (platform area only), and so is a plain member.
  */
-export async function resolveIdentity(accessToken: string, userId: string, deps: IdentityDeps = liveDeps): Promise<PortalIdentity> {
+export async function resolveIdentity(accessToken: string, userId: string, preferredTenantId?: string, deps: IdentityDeps = liveDeps): Promise<PortalIdentity> {
   const operator = await readOperator(deps, accessToken, userId)
   // An inactive operator row is "no access": it does not open company surfaces.
   if (operator === "inactive") return { role: "employee", operatorRole: "inactive", tenantIds: [] }
 
   let company: Omit<PortalIdentity, "operatorRole"> | null = null
   try {
-    company = await readCompany(deps, accessToken, userId)
+    company = await readCompany(deps, accessToken, userId, preferredTenantId)
   } catch (error) {
     // An operator keeps its platform area even if the membership read fails.
     if (!operator) throw error

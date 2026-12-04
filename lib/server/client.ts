@@ -1,4 +1,4 @@
-import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionListItem, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest } from "./contract-types.ts"
+import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionFinding, InspectionHistoryEvent, InspectionListItem, InspectionReview, ReassignRequest, ReassignResponse, ResubmitRequest, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest } from "./contract-types.ts"
 import { codeFromHttp, retryAfterMs } from "../inspections/server-contract.ts"
 
 // Backend client for Forms & Inspections. Built against Backend's route doc rev 2 (DRAFT). MOCK-TESTED ONLY: no real call has been made.
@@ -78,8 +78,13 @@ export function createBackendClient(options: BackendClientOptions) {
     health: () => request<unknown>("GET", "/health", undefined, false),
     listInspections: (params: Record<string, string | undefined> = {}) => request<InspectionListItem[]>("GET", `/v1/inspections${q(params)}`),
     getInspection: (id: string) => request<InspectionDetail>("GET", `/v1/inspections/${encodeURIComponent(id)}`),
+    listInspectionReviews: (id: string) => request<InspectionReview[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/reviews`),
+    listInspectionHistory: (id: string) => request<InspectionHistoryEvent[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/history`),
+    listInspectionFindings: (id: string) => request<InspectionFinding[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/findings`),
     sync: (body: SyncRequest) => request<SyncResponse>("POST", "/v1/inspections/sync", body),
     review: (id: string, body: ReviewDecisionRequest) => request<unknown>("POST", `/v1/inspections/${encodeURIComponent(id)}/review`, body),
+    resubmitInspection: (id: string, body: ResubmitRequest) => request<unknown>("POST", `/v1/inspections/${encodeURIComponent(id)}/resubmit`, body),
+    reassignInspection: (id: string, body: ReassignRequest) => request<ReassignResponse>("POST", `/v1/inspections/${encodeURIComponent(id)}/reassign`, body),
     listForms: (params: Record<string, string | undefined> = {}) => request<unknown[]>("GET", `/v1/forms${q(params)}`),
     getForm: (id: string) => request<unknown>("GET", `/v1/forms/${encodeURIComponent(id)}`),
     validateForm: (body: ValidateFormRequest) => request<unknown>("POST", "/v1/forms/validate", body),

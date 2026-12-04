@@ -2,19 +2,19 @@
 
 import { SignOutNote } from "./signout-note"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
-  MailPlus, Building2, ChevronLeft, ChevronRight, LogOut, Menu, ShieldCheck, UsersRound, X, KeyRound,
+  MailPlus, Building2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, LogOut, Menu, ShieldCheck, UsersRound, X, KeyRound,
   PackageCheck, Languages, ClipboardList, type LucideIcon,
 } from "lucide-react"
 import { usePortalSession } from "@/lib/portal/session"
-import { select } from "@/lib/portal/api"
+import { ApiError, select } from "@/lib/portal/api"
 import { resolveIdentity, canOpenArea, operatorAreaRole, type PortalIdentity, type PortalRole } from "@/lib/portal/identity"
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { MfaGate } from "@/components/portal/mfa-gate"
 import { mfaRequired } from "@/lib/portal/mfa"
 import { PortalLangProvider, t, useStoredPortalLang, type CopyKey, type PortalLang, friendlyErrorLang } from "@/lib/portal/i18n"
+import { trapTarget } from "@/lib/ui/modal-keys"
 
 export const ROLE_KEY: Record<PortalRole, CopyKey> = {
   owner: "role.owner",
@@ -44,10 +44,21 @@ const platformNav: Record<PortalRole, NavItem[]> = {
     { labelKey: "nav.invitations", href: "/portal/superadmin/invitations", icon: MailPlus },
     { labelKey: "nav.entitlements", href: "/portal/superadmin/entitlements", icon: PackageCheck },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
+    { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
   ],
-  admin: [{ labelKey: "nav.team", href: "/portal/admin", icon: UsersRound }, { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList }],
-  employee: [{ labelKey: "nav.myAccess", href: "/portal/employee", icon: KeyRound }, { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList }],
+  admin: [
+    { labelKey: "nav.team", href: "/portal/admin", icon: UsersRound },
+    { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
+    { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+  ],
+  employee: [
+    { labelKey: "nav.myAccess", href: "/portal/employee", icon: KeyRound },
+    { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
+    { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+  ],
 }
+
+let activeWorkspaceChoice: string | null = null
 
 function initials(email: string) {
   const base = email.split("@")[0].replace(/[^a-zA-Z]/g, " ").trim().split(/\s+/)
@@ -92,7 +103,6 @@ function PlatformShellInner({
   lang: PortalLang
   onLangChange: (next: PortalLang) => void
 }) {
-  const router = useRouter()
   const rtl = lang === "ar"
   const tt = (key: CopyKey, vars?: Record<string, string | number>) => t(lang, key, vars)
   const title = tt(titleKey)
@@ -102,44 +112,101 @@ function PlatformShellInner({
   const [error, setError] = useState<string | null>(null)
   const [resolving, setResolving] = useState(false)
   const [tick, setTick] = useState(0)
+  const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      const fromUrl = new URLSearchParams(window.location.search).get("workspace")
+      if (fromUrl) {
+        activeWorkspaceChoice = fromUrl
+        return fromUrl
+      }
+    }
+    return activeWorkspaceChoice
+  })
   const [mfaPassed, setMfaPassed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [signOutState, setSignOutState] = useState<"idle" | "busy" | "failed" | "offline">("idle")
   const [collapsed, setCollapsed] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const profileRef = useRef<HTMLDivElement>(null)
+  const profilePanelRef = useRef<HTMLDivElement>(null)
   const profileButtonRef = useRef<HTMLButtonElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
+  const sidebarRef = useRef<HTMLElement>(null)
+  const closeNavRef = useRef<HTMLButtonElement>(null)
+  const wasMobileOpenRef = useRef(false)
 
-  const reload = useCallback(() => setTick((t) => t + 1), [])
-  const [companyName, setCompanyName] = useState<string | null>(null)
-  const nameTenant = identity && identity.role !== "owner" && identity.role !== "subowner" ? identity.tenantId : undefined
+  const tokenRef = useRef(session?.accessToken ?? "")
+  tokenRef.current = session?.accessToken ?? ""
+  const resolvedKeyRef = useRef<string | null>(null)
+
+  const reload = useCallback(() => setTick((n) => n + 1), [])
+
+  useEffect(() => {
+    document.title = `${title} · SENTRIQ`
+  }, [title])
+
+  const [workspaceNames, setWorkspaceNames] = useState<Record<string, string>>({})
+  const tenantKey = identity && identity.role !== "owner" && identity.role !== "subowner" ? identity.tenantIds.join(",") : ""
   const nameToken = session?.accessToken
   useEffect(() => {
-    setCompanyName(null)
-    if (!nameTenant || !nameToken) return
+    if (!tenantKey || !nameToken) { setWorkspaceNames({}); return }
     let active = true
-    select<{ name?: string }[]>("v_workspaces", { workspaceId: `eq.${nameTenant}`, select: "name" }, nameToken)
-      .then((rows) => { if (active && rows?.[0]?.name) setCompanyName(rows[0].name) })
+    select<{ workspaceId: string; name?: string }[]>("v_workspaces", {
+      workspaceId: `in.(${tenantKey})`,
+      select: "workspaceId,name",
+    }, nameToken)
+      .then((rows) => {
+        if (!active) return
+        const next: Record<string, string> = {}
+        for (const r of rows ?? []) {
+          if (r.workspaceId && r.name) next[r.workspaceId] = r.name
+        }
+        setWorkspaceNames(next)
+      })
       .catch(() => {})
     return () => { active = false }
-  }, [nameTenant, nameToken])
+  }, [tenantKey, nameToken])
+
+  const userId = session?.userId ?? null
+  const preferredWorkspace = selectedWorkspace ?? activeWorkspaceChoice ?? undefined
 
   useEffect(() => {
     if (loading) return
-    if (!session) { router.replace("/portal/login"); return }
+    if (!userId) {
+      resolvedKeyRef.current = null
+      setIdentity(null)
+      window.location.assign("/portal/login")
+      return
+    }
+    const nextKey = `${userId}:${preferredWorkspace ?? ""}:${tick}`
+    if (resolvedKeyRef.current === nextKey) return
     let active = true
-    setResolving(true)
+    if (!identity || resolvedKeyRef.current !== nextKey) setResolving(true)
     setError(null)
-    resolveIdentity(session.accessToken, session.userId)
-      .then((id) => { if (active) setIdentity(id) })
-      .catch((e) => { if (active) setError(e instanceof Error ? e.message : "identity_resolution_failed") })
+    resolveIdentity(tokenRef.current, userId, preferredWorkspace)
+      .then((id) => {
+        if (!active) return
+        resolvedKeyRef.current = nextKey
+        if (id.tenantId) activeWorkspaceChoice = id.tenantId
+        setIdentity(id)
+      })
+      .catch((e) => {
+        if (!active) return
+        if ((e instanceof ApiError && e.status === 401) || (e instanceof Error && e.message === "request_failed_401")) {
+          window.location.assign("/portal/login")
+          return
+        }
+        setError(e instanceof Error ? e.message : "identity_resolution_failed")
+      })
       .finally(() => { if (active) setResolving(false) })
     return () => { active = false }
-  }, [session, loading, router, tick])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, loading, preferredWorkspace, tick])
 
   useEffect(() => {
     if (!profileOpen) return
+    const first = profilePanelRef.current?.querySelector<HTMLElement>('button:not([disabled]),a[href],select:not([disabled])')
+    first?.focus()
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setProfileOpen(false); profileButtonRef.current?.focus() } }
     const onDown = (event: MouseEvent) => { if (!profileRef.current?.contains(event.target as Node)) setProfileOpen(false) }
     document.addEventListener("keydown", onKey); document.addEventListener("mousedown", onDown)
@@ -147,9 +214,31 @@ function PlatformShellInner({
   }, [profileOpen])
 
   useEffect(() => {
-    if (!mobileOpen) return
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setMobileOpen(false); menuButtonRef.current?.focus() } }
+    if (wasMobileOpenRef.current && !mobileOpen) {
+      menuButtonRef.current?.focus()
+    }
+    if (!mobileOpen) {
+      wasMobileOpenRef.current = mobileOpen
+      return
+    }
+    closeNavRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false)
+        return
+      }
+      if (event.key !== "Tab" || !sidebarRef.current) return
+      const focusable = 'a[href],button:not([disabled]),select:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      const items = Array.from(sidebarRef.current.querySelectorAll<HTMLElement>(focusable))
+        .filter((el) => el.offsetParent !== null)
+      const target = trapTarget(items.length, items.indexOf(document.activeElement as HTMLElement), event.shiftKey)
+      if (target !== null) {
+        event.preventDefault()
+        items[target].focus()
+      }
+    }
     document.addEventListener("keydown", onKey)
+    wasMobileOpenRef.current = mobileOpen
     return () => document.removeEventListener("keydown", onKey)
   }, [mobileOpen])
 
@@ -158,26 +247,37 @@ function PlatformShellInner({
   const handleSignOut = useCallback(async () => {
     setSignOutState("busy")
     try {
-      await signOut() // wipes the saved photos and files first (one transaction), then ends the session
-    } catch (error) {
-      console.error("sign out wipe failed", error)
-      setSignOutState("failed") // not signed out; the person can try again or choose "Sign out anyway"
+      await signOut()
+    } catch (err) {
+      console.error("sign out failed", err)
+      setSignOutState("failed")
       return
     }
-    router.replace("/portal/login")
-  }, [signOut, router])
+    activeWorkspaceChoice = null
+    resolvedKeyRef.current = null
+    window.location.assign("/portal/login")
+  }, [signOut])
   const signOutAnyway = useCallback(async () => {
-    try { await signOut({ anyway: true }) } catch (error) { console.error("sign out anyway failed", error); setSignOutState("offline"); return } // not signed out: say so, do not leave the page
-    router.replace("/portal/login")
-  }, [signOut, router])
+    try { await signOut({ anyway: true }) } catch (err) { console.error("sign out anyway failed", err); setSignOutState("offline"); return }
+    activeWorkspaceChoice = null
+    resolvedKeyRef.current = null
+    window.location.assign("/portal/login")
+  }, [signOut])
 
   if (loading || !session) {
-    return <div className="platform-boot"><LoadingState label={tt("shell.boot.session")} /></div>
+    return <main className="platform-boot"><LoadingState label={tt("shell.boot.session")} /></main>
   }
   if (resolving || !identity) {
     return error
-      ? <div className="platform-boot"><ErrorState title={friendlyErrorLang(lang, error)} onRetry={reload} retryLabel={tt("shell.retry")} /></div>
-      : <div className="platform-boot"><LoadingState label={tt("shell.boot.identity")} /></div>
+      ? (
+        <main className="platform-boot">
+          <ErrorState title={friendlyErrorLang(lang, error)} onRetry={reload} retryLabel={tt("shell.retry")} />
+          <div className="platform-boot-signout">
+            <Link className="button-outline" href="/portal/login">{tt("shell.signInAgain")}</Link>
+          </div>
+        </main>
+      )
+      : <main className="platform-boot"><LoadingState label={tt("shell.boot.identity")} /></main>
   }
   const operatorArea = operatorAreaRole(identity)
   // Operator two-step verification. Off unless NEXT_PUBLIC_OPERATOR_MFA is "on".
@@ -186,15 +286,15 @@ function PlatformShellInner({
   }
   if (!canOpenArea(identity, expect)) {
     return (
-      <div className="platform-boot">
+      <main className="platform-boot">
         <PermissionDenied
           title={tt("shell.wrongRole.title")}
           reason={tt("shell.wrongRole.reason", { role: tt(ROLE_KEY[identity.role]) })}
           backHref="/portal"
           backLabel={tt("shell.wrongRole.back")}
         />
-        <div className="platform-boot-signout"><button type="button" className="button-outline" onClick={handleSignOut}><LogOut size={14} /> {tt("shell.signout")}</button>{signOutState !== "idle" && <SignOutNote state={signOutState} lang={lang} onAnyway={signOutAnyway} />}</div>
-      </div>
+        <div className="platform-boot-signout"><button type="button" className="button-outline" onClick={handleSignOut}><LogOut size={14} aria-hidden="true" /> {tt("shell.signout")}</button>{signOutState !== "idle" && <SignOutNote state={signOutState} lang={lang} onAnyway={signOutAnyway} />}</div>
+      </main>
     )
   }
 
@@ -203,63 +303,123 @@ function PlatformShellInner({
     ? [...platformNav[identity.role], { labelKey: "nav.platform" as CopyKey, href: `/portal/${operatorArea}`, icon: ShieldCheck }]
     : platformNav[identity.role]
   const noCompany = identity.role === "employee" && !identity.tenantId && identity.membershipStatus === "none"
+  const companyName = identity.tenantId ? (workspaceNames[identity.tenantId] ?? null) : null
   const areaLabel = identity.role === "owner" || identity.role === "subowner" ? tt("shell.platform") : (companyName ?? tt("shell.company"))
   const suspendedSelf = identity.role === "employee" && identity.membershipStatus === "suspended"
   const displayLabel = suspendedSelf ? tt("role.suspended") : noCompany ? tt("role.none") : tt(ROLE_KEY[identity.role])
+  const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null
+  const companyParam = (identity.role === "owner" || identity.role === "subowner") ? searchParams?.get("company") : null
+  const multiCompany = !!(identity.memberships && identity.memberships.length > 1)
   const navLink = (item: NavItem) => {
     const longer = platformItems.some((o) => o.href.length > item.href.length && o.href.startsWith(`${item.href}/`) && (route === o.href || route.startsWith(`${o.href}/`)))
     const active = !longer && (route === item.href || route.startsWith(`${item.href}/`))
     const label = tt(item.labelKey)
+    const href = companyParam
+      ? `${item.href}?company=${encodeURIComponent(companyParam)}`
+      : multiCompany && identity.tenantId
+        ? `${item.href}?workspace=${encodeURIComponent(identity.tenantId)}`
+        : item.href
     return (
-      <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}
+      <Link key={item.href} href={href} onClick={() => setMobileOpen(false)}
         className={`nav-link${active ? " nav-link-active" : ""}`}
         aria-current={active ? "page" : undefined}
         title={label} aria-label={label}>
-        <item.icon size={18} strokeWidth={1.8} /><span className="nav-link-text">{label}</span>
+        <item.icon size={18} strokeWidth={1.8} aria-hidden="true" /><span className="nav-link-text">{label}</span>
       </Link>
     )
+  }
+
+  const switchCompany = (nextTenant: string) => {
+    if (!nextTenant || nextTenant === identity.tenantId) return
+    const nextMembership = identity.memberships?.find((m) => m.tenantId === nextTenant)
+    const nextRole = nextMembership?.role
+    const allowedRoles = ([] as PortalRole[]).concat(expect)
+    activeWorkspaceChoice = nextTenant
+    if (nextRole && !allowedRoles.includes(nextRole)) {
+      window.location.assign(`/portal/${nextRole}?workspace=${encodeURIComponent(nextTenant)}`)
+      return
+    }
+    if (window.location.pathname.startsWith("/portal/")) {
+      const params = new URLSearchParams(window.location.search)
+      params.delete("id")
+      params.delete("member")
+      params.set("workspace", nextTenant)
+      const qs = params.toString()
+      window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`)
+    }
+    setSelectedWorkspace(nextTenant)
+    setTick((n) => n + 1)
   }
 
   return (
     <div className={`app-shell sq-shell${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
       <a className="skip-link" href="#main-content">{tt("shell.skip")}</a>
-      {mobileOpen && <button className="mobile-scrim" aria-label={tt("shell.closeNav")} onClick={() => setMobileOpen(false)} />}
-      <aside id="primary-navigation" className={`sidebar${collapsed ? " sidebar-collapsed" : ""}${mobileOpen ? " sidebar-mobile-open" : ""}`}>
-        <Link className="brand" href="/portal" aria-label="SENTRIQ home">
+      {mobileOpen && <button type="button" className="mobile-scrim" aria-label={tt("shell.closeNav")} onClick={() => setMobileOpen(false)} />}
+      <aside
+        ref={sidebarRef}
+        id="primary-navigation"
+        className={`sidebar${collapsed ? " sidebar-collapsed" : ""}${mobileOpen ? " sidebar-mobile-open" : ""}`}
+        {...(mobileOpen ? { role: "dialog", "aria-modal": true, "aria-label": areaLabel } : {})}
+      >
+        <Link className="brand" href="/portal" aria-label={tt("shell.homeAria")}>
           <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M23.5 6.5H13.2a6.7 6.7 0 0 0 0 13.4h5.6a6.7 6.7 0 0 1 0 13.4H8.5" transform="translate(0 -3.9)" stroke="currentColor" strokeWidth="2.1" strokeLinecap="square" /><circle cx="24" cy="4.8" r="2.1" fill="#D46A43" /></svg></span>
           {!collapsed && <span className="brand-name">SENTRIQ<span className="brand-period">.</span></span>}
         </Link>
-        {mobileOpen && <button type="button" className="sidebar-close" aria-label={tt("shell.closeNav")} onClick={() => { setMobileOpen(false); menuButtonRef.current?.focus() }}><X size={19} /></button>}
-        {!collapsed && <div className="workspace-label" title={`${areaLabel} · ${displayLabel}`}>{areaLabel.toUpperCase()} · {displayLabel.toUpperCase()}</div>}
+        {mobileOpen && <button ref={closeNavRef} type="button" className="sidebar-close" aria-label={tt("shell.closeNav")} onClick={() => setMobileOpen(false)}><X size={19} aria-hidden="true" /></button>}
+        {!collapsed && <div className="workspace-label" title={`${areaLabel} · ${displayLabel}`}><bdi>{areaLabel.toUpperCase()}</bdi> · {displayLabel.toUpperCase()}</div>}
+        {!collapsed && multiCompany && (
+          <label className="workspace-select-wrap" title={tt("shell.companySwitcher")}>
+            <span className="workspace-icon" aria-hidden="true"><Building2 size={17} /></span>
+            <select
+              aria-label={tt("shell.companySwitcher")}
+              value={identity.tenantId ?? ""}
+              onChange={(e) => switchCompany(e.target.value)}
+            >
+              {identity.memberships!.map((m) => (
+                <option key={m.tenantId} value={m.tenantId}>
+                  {`\u2068${workspaceNames[m.tenantId] ?? m.tenantId}\u2069`}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="select-chevron" size={14} aria-hidden="true" />
+          </label>
+        )}
         <nav className="side-nav side-nav-admin" aria-label={areaLabel}>
           {platformItems.map((item) => navLink(item))}
         </nav>
         <div className="sidebar-bottom sq-sidebar-bottom">
-          {!collapsed && <div className="sidebar-version"><span>SENTRIQ PLATFORM</span><span>{tt("shell.live")}</span></div>}
+          {!collapsed && <div className="sidebar-version"><span>{tt("shell.platformTag")}</span><span>{tt("shell.live")}</span></div>}
         </div>
-        <button className="collapse-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? tt("shell.expand") : tt("shell.collapse")} title={collapsed ? tt("shell.expand") : tt("shell.collapse")}>{collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}</button>
+        <button type="button" className="collapse-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? tt("shell.expand") : tt("shell.collapse")} title={collapsed ? tt("shell.expand") : tt("shell.collapse")}>
+          {collapsed
+            ? (rtl ? <ChevronLeft size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />)
+            : (rtl ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />)}
+        </button>
       </aside>
-      <div className="main-column">
+      <div className="main-column" inert={mobileOpen}>
         <header className="topbar">
-          <button ref={menuButtonRef} type="button" className="mobile-menu-button" aria-label={tt("shell.openNav")} aria-expanded={mobileOpen} aria-controls="primary-navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button>
-          <div className="breadcrumbs"><span>{areaLabel}</span><ChevronRight size={14} /><strong>{title}</strong></div>
+          <button ref={menuButtonRef} type="button" className="mobile-menu-button" aria-label={tt("shell.openNav")} aria-expanded={mobileOpen} aria-controls="primary-navigation" onClick={() => setMobileOpen(true)}><Menu size={20} aria-hidden="true" /></button>
+          <div className="breadcrumbs"><span><bdi>{areaLabel}</bdi></span>{rtl ? <ChevronLeft size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}<strong>{title}</strong></div>
           <div className="topbar-actions platform-topbar-actions">
-            <button type="button" className="language-button" onClick={() => onLangChange(rtl ? "en" : "ar")} aria-label={rtl ? "Switch to English" : "التغيير إلى العربية"}><Languages size={16} /><span>{tt("lang.toggle")}</span></button>
-            <span className="status-pill platform-role-pill"><ShieldCheck size={13} />{displayLabel}</span>
+            <button type="button" className="language-button" onClick={() => onLangChange(rtl ? "en" : "ar")} aria-label={tt("lang.switchAria")}><Languages size={16} aria-hidden="true" /><span lang={rtl ? "en" : "ar"}>{tt("lang.toggle")}</span></button>
+            <span className="status-pill platform-role-pill"><ShieldCheck size={13} aria-hidden="true" />{displayLabel}</span>
             <div className="topbar-divider profile-divider" />
-            <div className="avatar-menu" ref={profileRef}>
+            <div className="avatar-menu" ref={profileRef} onBlur={(e) => { if (!profileRef.current?.contains(e.relatedTarget as Node | null)) setProfileOpen(false) }}>
               <button type="button" ref={profileButtonRef} className="avatar avatar-menu-trigger" aria-haspopup="dialog" aria-expanded={profileOpen} aria-controls="avatar-menu-panel" aria-label={tt("shell.account")} title={session.email} onClick={() => setProfileOpen(!profileOpen)}>{initials(session.email)}</button>
-              {profileOpen && <div id="avatar-menu-panel" className="avatar-menu-panel" role="dialog" aria-label={tt("shell.account")}>
-                <div className="avatar-menu-head"><span className="avatar" aria-hidden="true">{initials(session.email)}</span><div><strong>{session.email}</strong><small>{displayLabel}</small></div></div>
-                <button type="button" className="button-outline platform-signout" onClick={handleSignOut}><LogOut size={14} /> {tt("shell.signout")}</button>{signOutState !== "idle" && <SignOutNote state={signOutState} lang={lang} onAnyway={signOutAnyway} />}
+              {profileOpen && <div ref={profilePanelRef} id="avatar-menu-panel" className="avatar-menu-panel" role="dialog" aria-label={tt("shell.account")}>
+                <div className="avatar-menu-head"><span className="avatar" aria-hidden="true">{initials(session.email)}</span><div><strong><bdi dir="ltr">{session.email}</bdi></strong><small>{displayLabel}</small></div></div>
+                <button type="button" className="button-outline avatar-menu-lang" onClick={() => onLangChange(rtl ? "en" : "ar")} aria-label={tt("lang.switchAria")}>
+                  <Languages size={14} aria-hidden="true" /><span lang={rtl ? "en" : "ar"}>{tt("lang.toggle")}</span>
+                </button>
+                <button type="button" className="button-outline platform-signout" onClick={handleSignOut}><LogOut size={14} aria-hidden="true" /> {tt("shell.signout")}</button>{signOutState !== "idle" && <SignOutNote state={signOutState} lang={lang} onAnyway={signOutAnyway} />}
               </div>}
             </div>
           </div>
         </header>
-        <main className="main-content" id="main-content" tabIndex={-1}>
+        <main className="main-content page-body" id="main-content" tabIndex={-1} key={identity.tenantId ?? identity.role}>
           <div className="page-heading-row">
             <div>
-              <p className="eyebrow">SENTRIQ {areaLabel.toUpperCase()}</p>
+              <p className="eyebrow">SENTRIQ <bdi>{areaLabel.toUpperCase()}</bdi></p>
               <h1>{title}</h1>
               {subtitle ? <p className="page-subtitle">{subtitle}</p> : null}
             </div>

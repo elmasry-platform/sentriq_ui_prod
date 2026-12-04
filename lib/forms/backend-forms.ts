@@ -113,6 +113,23 @@ export function readCompareDetail(data: unknown): CompareDetail | null {
   return d.added.length + d.removed.length + d.changed.length ? d : null
 }
 
+/** Question id -> localized title lookup for compare diffs and summaries. Reads definition defensively. */
+export function questionTitleMap(definition: unknown, lang: Lang): Record<string, string> {
+  const d = (definition && typeof definition === "object" ? definition : {}) as { questions?: unknown }
+  if (!Array.isArray(d.questions)) return {}
+  const other = lang === "en" ? "ar" : "en"
+  const out: Record<string, string> = {}
+  for (const item of d.questions) {
+    if (!item || typeof item !== "object") continue
+    const row = item as { id?: unknown; title?: unknown }
+    if (typeof row.id !== "string" || !row.id) continue
+    const t = (row.title && typeof row.title === "object" ? row.title : {}) as Record<string, unknown>
+    const label = [t[lang], t[other], ...Object.values(t)].find((v): v is string => typeof v === "string" && v.trim() !== "")?.trim()
+    if (label) out[row.id] = label
+  }
+  return out
+}
+
 /** Builder form from a server row. The server keeps title, category, id, status and revision as columns; the rest is the definition. */
 /** A stored definition can come from another client (the API), so a question or section may lack blocks the builder reads
  *  (scoring, help, validation, config, conditions, description). Fill them with the builder's own defaults instead of crashing. */
@@ -121,7 +138,7 @@ const pair = (v: unknown): { en: string; ar: string } => { const p = (v && typeo
 function normalizeQuestion(raw: unknown, fallbackSectionId: string): Question {
   const q = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>
   const type = (typeof q.type === "string" ? q.type : "short_text") as Question["type"]
-  const scoring = (q.scoring && typeof q.scoring === "object" ? q.scoring : {}) as Record<string, unknown>
+  const scoring = (q.scoring && typeof q.scoring === "object" && !Array.isArray(q.scoring) ? q.scoring : {}) as Record<string, unknown>
   return {
     ...(q as unknown as Question),
     id: text(q.id) || newId("question"),
@@ -130,14 +147,15 @@ function normalizeQuestion(raw: unknown, fallbackSectionId: string): Question {
     title: pair(q.title),
     help: pair(q.help),
     required: Boolean(q.required),
-    validation: q.validation && typeof q.validation === "object" ? q.validation as Question["validation"] : {},
-    config: q.config && typeof q.config === "object" ? q.config as Question["config"] : defaultConfig(type),
+    validation: q.validation && typeof q.validation === "object" && !Array.isArray(q.validation) ? q.validation as Question["validation"] : {},
+    config: q.config && typeof q.config === "object" && !Array.isArray(q.config) ? q.config as Question["config"] : defaultConfig(type),
     conditions: Array.isArray(q.conditions) ? q.conditions as Question["conditions"] : [],
     scoring: {
       weight: typeof scoring.weight === "number" ? scoring.weight : 1,
       included: typeof scoring.included === "boolean" ? scoring.included : type !== "instruction",
       naAllowed: typeof scoring.naAllowed === "boolean" ? scoring.naAllowed : false,
       unknownAllowed: typeof scoring.unknownAllowed === "boolean" ? scoring.unknownAllowed : false,
+      ...(typeof scoring.passValue === "string" || typeof scoring.passValue === "number" || typeof scoring.passValue === "boolean" ? { passValue: scoring.passValue } : {}),
       denominator: scoring.denominator === "all" ? "all" : "answered",
     },
   }
@@ -155,13 +173,16 @@ function normalizeSection(raw: unknown): FormDefinition["sections"][number] {
 export function toBuilderForm(row: Pick<FormRow, "id" | "title" | "category" | "revision" | "definition">): FormDefinition {
   const base = emptyForm()
   const d = (row.definition && typeof row.definition === "object" ? row.definition : {}) as Partial<FormDefinition>
-  const sections = (Array.isArray(d.sections) && d.sections.length ? d.sections : base.sections).map(normalizeSection)
+  const rawSections = (Array.isArray(d.sections) ? d.sections : []).filter((s) => Boolean(s && typeof s === "object" && !Array.isArray(s)))
+  const sections = (rawSections.length ? rawSections : base.sections).map(normalizeSection)
   return {
     ...base,
     ...d,
     sections,
-    questions: (Array.isArray(d.questions) ? d.questions : []).map((q) => normalizeQuestion(q, sections[0].id)),
-    id: row.id, draftId: base.draftId, status: "Draft", revision: row.revision, publishedVersions: [],
+    questions: (Array.isArray(d.questions) ? d.questions : [])
+      .filter((q) => Boolean(q && typeof q === "object" && !Array.isArray(q)))
+      .map((q) => normalizeQuestion(q, sections[0].id)),
+    id: row.id, draftId: base.draftId, status: "Draft", revision: typeof row.revision === "number" ? row.revision : 0, publishedVersions: [],
     title: { en: row.title?.en ?? "", ar: row.title?.ar ?? "" },
     category: row.category || "Custom",
   }
@@ -177,5 +198,5 @@ export function fromBuilderForm(form: FormDefinition, expectedRevision: number) 
   return { title, category: form.category.trim() || "Custom", definition: definition as Record<string, unknown>, languages: Object.keys(title), expectedRevision }
 }
 
-export type BuilderSaveResult = { ok: boolean; message?: string }
+export type BuilderSaveResult = { ok: boolean; message?: string; revision?: number }
 export type BuilderSave = (form: FormDefinition) => Promise<BuilderSaveResult>
