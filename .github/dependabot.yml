@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # typescript 7.0.2 is the Go preview: no JS compiler API, so
+      # ts.transpileModule (used by lib/portal/errors.test.ts to load i18n.tsx)
+      # is missing and typecheck/tests fail. Stay on 5.7.x until the JS API is back.
+      - dependency-name: typescript
+        versions: [">=6"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

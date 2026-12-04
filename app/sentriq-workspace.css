@@ -164,3 +164,15 @@
   .sq-shell .sidebar .brand-name { font-size:14px; }
 }
 .sq-shell .sq-badge-overdue { background:#F6E5DD; color:#AB4E3E; }
+
+/* Forms list: the row action column keeps a usable width under table-layout: fixed,
+   so the buttons sit side by side instead of stacking one letter per line. */
+.data-table th.forms-actions-col { width: 200px; min-width: 200px; }
+.data-table td.forms-row-cell { width: 200px; min-width: 200px; }
+.data-table .forms-row-cell .platform-actions { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+.data-table .forms-row-cell .platform-actions .button-outline,
+.data-table .forms-row-cell .platform-actions .button-primary { width: auto; min-height: 34px; padding: 6px 12px; white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 900px) {
+  .data-table th.forms-actions-col { width: 170px; min-width: 170px; }
+  .data-table td.forms-row-cell { width: 170px; min-width: 170px; }
+}
