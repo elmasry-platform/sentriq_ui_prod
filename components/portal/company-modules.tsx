@@ -1,10 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { LoaderCircle } from "lucide-react"
 import { rpc } from "@/lib/portal/api"
 import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { Dialog } from "@/components/sentriq/dialog"
+import { IsoDateInput } from "@/components/sentriq/iso-date-input"
 import type { CompanyRow } from "./companies"
 import { PortalError, PortalLoading } from "./states"
 
@@ -22,6 +23,8 @@ export function CompanyModules({ accessToken, company, canIssue = true, onClose 
   const t = useT()
   const fe = useFriendlyError()
   const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [modules, setModules] = useState<ModuleRow[] | null>(null)
   const [grants, setGrants] = useState<GrantRow[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -41,13 +44,13 @@ export function CompanyModules({ accessToken, company, canIssue = true, onClose 
     let active = true
     setError(null)
     Promise.all([
-      rpc<{ rows: ModuleRow[] }>("platform_read_company", { p_tenant_id: company.id, p_resource: "core.modules", p_limit: 100 }, accessToken),
-      rpc<{ rows: GrantRow[] }>("platform_read_company", { p_tenant_id: company.id, p_resource: "core.entitlement_grants", p_limit: 100 }, accessToken),
+      rpc<{ rows: ModuleRow[] }>("platform_read_company", { p_tenant_id: company.id, p_resource: "core.modules", p_limit: 100 }, tokenRef.current),
+      rpc<{ rows: GrantRow[] }>("platform_read_company", { p_tenant_id: company.id, p_resource: "core.entitlement_grants", p_limit: 100 }, tokenRef.current),
     ]).then(([m, g]) => { if (active) { setModules((m.rows ?? []).filter((x) => x.enabled)); setGrants(g.rows ?? []) } })
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, company.id, tick])
+  }, [company.id, tick])
 
   const liveFor = (key: string) => grants.filter((g) => g.module_key === key && live(g))
   const fmt = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(lang))
@@ -70,16 +73,18 @@ export function CompanyModules({ accessToken, company, canIssue = true, onClose 
           p_starts_at: start.toISOString(), p_expires_at: end.toISOString(), p_reason: reason.trim(), p_billing_treatment: treatment,
           p_currency: billable ? currency.trim().toUpperCase() : null,
           p_unit_price_minor: billable ? Math.round(Number(price) * 100) : null, p_quota: null,
-        }, accessToken)
+        }, tokenRef.current)
       } else {
-        for (const g of liveFor(acting.module.module_key)) await rpc("revoke_entitlement_grant", { p_grant_id: g.id, p_reason: reason.trim() }, accessToken)
+        for (const g of liveFor(acting.module.module_key)) await rpc("revoke_entitlement_grant", { p_grant_id: g.id, p_reason: reason.trim() }, tokenRef.current)
       }
       setActing(null); reload()
     } catch (e) { setErr(fe(e)) } finally { setBusy(false) }
   }
 
   const needsPrice = treatment === "tenant_billable"
-  const okEnable = reason.trim().length >= 3 && (!needsPrice || (/^[A-Za-z]{3}$/.test(currency.trim()) && Number(price) >= 0 && price !== "")) && (endDate !== "" || days >= 1)
+  const today = new Date().toISOString().slice(0, 10)
+  const endDateValid = endDate === "" || endDate >= today
+  const okEnable = reason.trim().length >= 3 && (!needsPrice || (/^[A-Za-z]{3}$/.test(currency.trim()) && Number(price) >= 0 && price !== "")) && (endDate !== "" ? endDateValid : days >= 1)
 
   return (
     <Dialog title={t("modules.title", { name: company.name })} closeLabel={t("modules.close")} onClose={onClose}>
@@ -115,7 +120,10 @@ export function CompanyModules({ accessToken, company, canIssue = true, onClose 
                 </select>
               </label>
               <label>{t("modules.field.days")}<input type="number" min={1} max={3650} value={days} disabled={endDate !== ""} onChange={(e) => setDays(Number(e.target.value) || 365)} /></label>
-              <label>{t("modules.field.end")}<input type="date" min={new Date().toISOString().slice(0, 10)} value={endDate} onChange={(e) => setEndDate(e.target.value)} /></label>
+              <label>{t("modules.field.end")}
+                <IsoDateInput language={lang} value={endDate} onCommit={setEndDate} />
+                {endDate !== "" && !endDateValid ? <small role="alert" className="iso-date-error">{t("err.pastDate")}</small> : null}
+              </label>
               {needsPrice ? (<>
                 <label>{t("modules.field.currency")}<input value={currency} maxLength={3} onChange={(e) => setCurrency(e.target.value)} dir="ltr" /></label>
                 <label>{t("modules.field.price")}<input type="number" min={0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} dir="ltr" /></label>

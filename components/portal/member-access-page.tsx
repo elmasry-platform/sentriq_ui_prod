@@ -29,6 +29,8 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
 }) {
   const t = useT()
   const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [companies, setCompanies] = useState<CompanyRow[] | null>(null)
   const [companyId, setCompanyId] = useState("")
   const [members, setMembers] = useState<MemberRow[] | null>(null)
@@ -39,6 +41,7 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
   // A link from People & access can open one person: /portal/superadmin/access?member=<membership id>. Used once.
   const wantedMember = useRef<string | null>(null)
   useEffect(() => { wantedMember.current = new URLSearchParams(window.location.search).get("member") }, [])
+  const [companiesTick, setCompaniesTick] = useState(0)
   const [tick, setTick] = useState(0)
   const [pending, setPending] = useState<{ member: MemberRow; status: "active" | "suspended" } | null>(null)
   const [reason, setReason] = useState("")
@@ -46,13 +49,33 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
   const [busy, setBusy] = useState(false)
   const [restored, setRestored] = useState<{ name: string; row: RestoreRow | null; error: string | null } | null>(null)
   const reload = useCallback(() => setTick((v) => v + 1), [])
+  const reloadCompanies = useCallback(() => { setCompanies(null); setError(null); setCompaniesTick((v) => v + 1) }, [])
+
+  const updateUrlParams = useCallback((updates: { company?: string | null; member?: string | null }) => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams(window.location.search)
+    if ("company" in updates) {
+      if (updates.company) params.set("company", updates.company)
+      else params.delete("company")
+    }
+    if ("member" in updates) {
+      if (updates.member) params.set("member", updates.member)
+      else params.delete("member")
+    }
+    const qs = params.toString()
+    window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`)
+  }, [])
 
   const [everyone, setEveryone] = useState<{ id: string; membershipId: string; role: string; status: string }[]>([])
 
+  const ownTenantId = ownCompany?.tenantId
+  const ownSelfUserId = ownCompany?.selfUserId
+
   useEffect(() => {
-    if (ownCompany) { setCompanies([{ id: ownCompany.tenantId, name: "", industry_label: null, status: "active", created_at: "" }]); setCompanyId(ownCompany.tenantId); return }
+    if (ownTenantId) { setCompanies([{ id: ownTenantId, name: "", industry_label: null, status: "active", created_at: "" }]); setCompanyId(ownTenantId); return }
     let active = true
-    rpc<{ rows: CompanyRow[] }>("platform_list_companies", { p_limit: 100 }, accessToken)
+    setError(null)
+    rpc<{ rows: CompanyRow[] }>("platform_list_companies", { p_limit: 100 }, tokenRef.current)
       .then((res) => {
         if (!active) return
         const rows = res.rows ?? []
@@ -64,33 +87,40 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
       .catch((e) => { if (active) { setCompanies([]); setError(e instanceof ApiError && e.status === 403 ? t("companies.denied.title") : fe(e)) } })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken])
+  }, [ownTenantId, companiesTick])
 
   useEffect(() => {
     if (!companyId) return
     let active = true
-    setMembers(null); setError(null); setMemberId(null)
-    const load: Promise<MemberRow[]> = ownCompany
+    setMembers(null); setError(null)
+    const token = tokenRef.current
+    const load: Promise<MemberRow[]> = ownTenantId
       ? select<{ id: string; membershipId: string; role: string; status: string; displayName: string | null; email: string | null }[]>("v_memberships", {
-          workspaceId: `eq.${ownCompany.tenantId}`, select: "id,membershipId,role,status,displayName,email", order: "role.asc",
-        }, accessToken).then((rows) => {
+          workspaceId: `eq.${ownTenantId}`, select: "id,membershipId,role,status,displayName,email", order: "role.asc",
+        }, token).then((rows) => {
+          if (!active) return []
           setEveryone(rows)
-          return rows.filter((m) => m.id !== ownCompany.selfUserId)
+          return rows.filter((m) => m.id !== ownSelfUserId)
             .map((m) => ({ id: m.membershipId, user_id: m.id, member_role: m.role, status: m.status, display_name: m.displayName, email: m.email }))
         })
-      : rpc<{ rows?: MemberRow[] } | MemberRow[]>("platform_read_company", { p_tenant_id: companyId, p_resource: "iam.memberships", p_limit: 100 }, accessToken)
+      : rpc<{ rows?: MemberRow[] } | MemberRow[]>("platform_read_company", { p_tenant_id: companyId, p_resource: "iam.memberships", p_limit: 100 }, token)
           .then((res) => (Array.isArray(res) ? res : res.rows ?? []))
     load
       .then((rows) => {
         if (!active) return
         setMembers(rows)
         const want = wantedMember.current
-        if (want) { wantedMember.current = null; if (rows.some((m) => m.id === want)) setMemberId(want) }
+        if (want) {
+          wantedMember.current = null
+          if (rows.some((m) => m.id === want)) setMemberId(want)
+        } else {
+          setMemberId((cur) => (cur && rows.some((m) => m.id === cur) ? cur : null))
+        }
       })
       .catch((e) => { if (active) { setMembers([]); setError(fe(e)) } })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, companyId, tick])
+  }, [companyId, tick, ownTenantId, ownSelfUserId])
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -102,15 +132,16 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
   async function confirmStatus() {
     if (!pending || reason.trim().length < 3) return
     setBusy(true)
+    const token = tokenRef.current
     try {
-      await rpc("platform_set_membership_status", { p_tenant_id: companyId, p_membership_id: pending.member.id, p_status: pending.status, p_reason: reason.trim() }, accessToken)
+      await rpc("platform_set_membership_status", { p_tenant_id: companyId, p_membership_id: pending.member.id, p_status: pending.status, p_reason: reason.trim() }, token)
       const reactivated = pending.status === "active" ? pending.member : null
       setPending(null); setReason(""); setSaveError(null); reload()
       // Operators see what the reactivation restored. Company managers do not get the report.
       if (reactivated && !ownCompany) {
         const who = name(reactivated)
         try {
-          const body = await rpc<unknown>("membership_restore_report", { p_tenant_id: companyId, p_membership_id: reactivated.id }, accessToken)
+          const body = await rpc<unknown>("membership_restore_report", { p_tenant_id: companyId, p_membership_id: reactivated.id }, token)
           setRestored({ name: who, row: latestRestore(body), error: null })
         } catch (e) { setRestored({ name: who, row: null, error: fe(e) }) }
       }
@@ -118,14 +149,23 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
   }
 
   if (!companies) return <PortalLoading label={t("companies.loading")} />
-  if (companies.length === 0) return error ? <PortalError message={error} onRetry={() => window.location.reload()} /> : <PortalEmpty titleKey="companies.empty.title" hintKey="companies.empty.hint" />
+  if (companies.length === 0) return error ? <PortalError message={error} onRetry={reloadCompanies} /> : <PortalEmpty titleKey="companies.empty.title" hintKey="companies.empty.hint" />
 
   return (
     <div className="access-page" data-testid="member-access-page">
       <aside className="panel platform-panel access-people" aria-label={t("access.members")}>
         {ownCompany ? null : (
         <label>{t("access.company")}
-          <select value={companyId} onChange={(e) => setCompanyId(e.target.value)} aria-label={t("access.company")}>
+          <select
+            value={companyId}
+            onChange={(e) => {
+              const next = e.target.value
+              setCompanyId(next)
+              setMemberId(null)
+              updateUrlParams({ company: next, member: null })
+            }}
+            aria-label={t("access.company")}
+          >
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </label>)}
@@ -138,10 +178,21 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
           : shown.length === 0 ? <p className="platform-muted">{t("access.members.empty")}</p> : (
           <div className="access-person-list">
             {shown.map((m) => (
-              <button key={m.id} type="button" className="access-person" aria-current={m.id === memberId} onClick={() => setMemberId(m.id)}>
+              <button
+                key={m.id}
+                type="button"
+                className="access-person"
+                aria-current={m.id === memberId}
+                onClick={() => {
+                  setMemberId(m.id)
+                  updateUrlParams({ member: m.id })
+                }}
+              >
                 <span className="avatar" aria-hidden="true"><UserRound size={14} /></span>
                 <span>
-                  <strong>{name(m)}</strong>
+                  <strong>
+                    {m.display_name ? <bdi>{m.display_name}</bdi> : m.email ? <bdi dir="ltr">{m.email}</bdi> : <bdi>{t("people.memberFallback")}</bdi>}
+                  </strong>
                   <small>{LEVEL_KEY[m.member_role] ? t(LEVEL_KEY[m.member_role]) : m.member_role} · {t(`status.${m.status}` as CopyKey)}</small>
                 </span>
               </button>
@@ -153,7 +204,12 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
         {!selected ? <PortalEmpty titleKey="access.pickMember" hintKey="access.subtitle" /> : (
           <>
             <div className="panel-header">
-              <div><h2>{name(selected)}</h2><p>{selected.email ?? ""}</p></div>
+              <div>
+                <h2>
+                  {selected.display_name ? <bdi>{selected.display_name}</bdi> : selected.email ? <bdi dir="ltr">{selected.email}</bdi> : <bdi>{t("people.memberFallback")}</bdi>}
+                </h2>
+                {selected.email ? <p><bdi dir="ltr">{selected.email}</bdi></p> : null}
+              </div>
               {ownCompany ? null : canLifecycle ? (
                 busy ? <LoaderCircle size={15} className="spin platform-muted" /> : selected.status === "active" ? (
                   <button type="button" className="button-outline platform-warn" onClick={() => { setPending({ member: selected, status: "suspended" }); setReason(""); setSaveError(null) }}><PauseCircle size={13} /> {t("detail.suspendMember")}</button>

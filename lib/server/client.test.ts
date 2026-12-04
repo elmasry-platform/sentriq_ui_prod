@@ -157,3 +157,44 @@ test("400 invalid_tenant_id is a rejected stop with that code", async () => {
   const m = mk([{ status: 400, body: { code: "invalid_tenant_id" } }]); const r = await m.client.listForms()
   assert.ok(!r.ok && r.kind === "rejected" && r.code === "invalid_tenant_id" && m.calls.length === 1)
 })
+
+test("inspection wrappers: reviews, history, findings, resubmit, reassign use exact verbs, URL-encoded IDs, and bodies", async () => {
+  const m = mk(Array.from({ length: 5 }, () => ({ status: 200, body: {} })))
+  await m.client.listInspectionReviews("insp/1?a")
+  await m.client.listInspectionHistory("insp/1?a")
+  await m.client.listInspectionFindings("insp/1?a")
+  await m.client.resubmitInspection("insp/1?a", { expectedRevision: 3, reply: "Fixed item 2" })
+  await m.client.reassignInspection("insp/1?a", { expectedRevision: 4, membershipId: "mem-9" })
+
+  assert.deepEqual(
+    m.calls.map((c) => `${c.init.method} ${c.url.replace("https://be.test", "")}`),
+    [
+      "GET /v1/inspections/insp%2F1%3Fa/reviews",
+      "GET /v1/inspections/insp%2F1%3Fa/history",
+      "GET /v1/inspections/insp%2F1%3Fa/findings",
+      "POST /v1/inspections/insp%2F1%3Fa/resubmit",
+      "POST /v1/inspections/insp%2F1%3Fa/reassign",
+    ],
+  )
+  assert.equal(m.calls[0].init.body, undefined)
+  assert.equal(m.calls[1].init.body, undefined)
+  assert.equal(m.calls[2].init.body, undefined)
+  assert.deepEqual(JSON.parse(m.calls[3].init.body!), { expectedRevision: 3, reply: "Fixed item 2" })
+  assert.deepEqual(JSON.parse(m.calls[4].init.body!), { expectedRevision: 4, membershipId: "mem-9" })
+})
+
+test("codeFromHttp and client map codeless 400/403/404 to validation_failed, FORBIDDEN, and NOT_FOUND", async () => {
+  const { codeFromHttp } = await import("../inspections/server-contract.ts")
+  assert.equal(codeFromHttp(400, undefined), "validation_failed")
+  assert.equal(codeFromHttp(400, {}), "validation_failed")
+  assert.equal(codeFromHttp(403, undefined), "FORBIDDEN")
+  assert.equal(codeFromHttp(404, undefined), "NOT_FOUND")
+
+  const r400 = await mk([{ status: 400, body: { message: ["bad field"] } }]).client.listInspections()
+  const r403 = await mk([{ status: 403, body: { message: "Forbidden resource" } }]).client.listInspections()
+  const r404 = await mk([{ status: 404, body: { message: "Cannot GET" } }]).client.getInspection("i1")
+  assert.ok(!r400.ok && r400.kind === "rejected" && r400.code === "validation_failed")
+  assert.ok(!r403.ok && r403.kind === "rejected" && r403.code === "FORBIDDEN")
+  assert.ok(!r404.ok && r404.kind === "rejected" && r404.code === "NOT_FOUND")
+})
+

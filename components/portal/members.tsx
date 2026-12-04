@@ -1,11 +1,11 @@
 "use client"
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { ChevronDown, ChevronUp, KeyRound, LoaderCircle, Lock, UserRound } from "lucide-react"
 import { isReadOnlyTarget } from "@/lib/portal/access-lock"
-import { rpc, select } from "@/lib/portal/api"
-import { dateLocale, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
+import { ApiError, rpc, select } from "@/lib/portal/api"
+import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { PortalEmpty, PortalError, PortalLoading } from "./states"
 import { PlatformMemberAccess } from "./platform-member-access"
 
@@ -39,6 +39,8 @@ function AccessEditor({ accessToken, tenantId, member, decisions, onSaved }: {
   const t = useT()
   const fe = useFriendlyError()
   const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const current = useMemo(() => {
     const map: Partial<Record<PermKey, DecisionRow>> = {}
     for (const d of decisions) {
@@ -68,7 +70,7 @@ function AccessEditor({ accessToken, tenantId, member, decisions, onSaved }: {
           if (choice === "default") {
             await rpc("clear_member_permission_decision", {
               p_tenant_id: tenantId, p_membership_id: member.membershipId, p_permission_key: catalogKey, p_reason: reason.trim(),
-            }, accessToken)
+            }, tokenRef.current)
           } else {
             await rpc("set_member_permission_decision", {
               p_tenant_id: tenantId, p_membership_id: member.membershipId, p_permission_key: catalogKey,
@@ -76,7 +78,7 @@ function AccessEditor({ accessToken, tenantId, member, decisions, onSaved }: {
               p_task_kind: null, p_task_id: null,
               p_can_read: choice === "allow", p_can_write: choice === "allow",
               p_ends_at: null, p_exception_kind: null, p_reason: reason.trim(),
-            }, accessToken)
+            }, tokenRef.current)
           }
         }
       }
@@ -92,7 +94,7 @@ function AccessEditor({ accessToken, tenantId, member, decisions, onSaved }: {
 
   return (
     <div className="access-editor">
-      <div className="access-editor-title">{t("people.accessOf", { email: member.displayName ?? member.email ?? t("people.memberFallback") })}</div>
+      <div className="access-editor-title"><bdi>{t("people.accessOf", { email: member.displayName ?? member.email ?? t("people.memberFallback") })}</bdi></div>
       {CAPABILITY_KEYS.map((key) => {
         const state = stateOf(key)
         const live = current[key]
@@ -150,39 +152,92 @@ function AccessEditor({ accessToken, tenantId, member, decisions, onSaved }: {
 export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor = false, directory = false, manageHref }: { accessToken: string; tenantId: string; selfUserId: string; moduleEditor?: boolean; directory?: boolean; manageHref?: string }) {
   const t = useT()
   const fe = useFriendlyError()
+  const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [rows, setRows] = useState<MemberRow[] | null>(null)
   const [everyone, setEveryone] = useState<MemberRow[]>([])
   const [decisions, setDecisions] = useState<DecisionRow[]>([])
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [query, setQuery] = useState("")
+  const [roleFilter, setRoleFilter] = useState("")
+  const [statusFilter, setStatusFilter] = useState("")
   const load = useCallback(() => setTick((n) => n + 1), [])
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     let active = true
     setError(null)
-    Promise.all([
-      select<MemberRow[]>("v_memberships", {
-        workspaceId: `eq.${tenantId}`,
-        select: "id,membershipId,role,status,displayName,email",
-        order: "role.asc",
-      }, accessToken),
-      rpc<{ rows?: DecisionRow[] }>("company_member_permission_decisions", { p_tenant_id: tenantId }, accessToken),
-    ])
-      .then(([members, dec]) => {
+    const token = tokenRef.current
+    const membersPromise = select<MemberRow[]>("v_memberships", {
+      workspaceId: `eq.${tenantId}`,
+      select: "id,membershipId,role,status,displayName,email",
+      order: "role.asc",
+    }, token)
+    const decisionsPromise = directory
+      ? Promise.resolve([] as DecisionRow[])
+      : rpc<{ rows?: DecisionRow[] }>("company_member_permission_decisions", { p_tenant_id: tenantId }, token)
+          .then((dec) => dec.rows ?? [])
+          .catch((e) => {
+            if (e instanceof ApiError && e.status === 403) return [] as DecisionRow[]
+            throw e
+          })
+
+    Promise.all([membersPromise, decisionsPromise])
+      .then(([members, decRows]) => {
         if (!active) return
         setEveryone(members)
         setRows(members.filter((m) => m.id !== selfUserId))
-        setDecisions(dec.rows ?? [])
+        setDecisions(decRows)
       })
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
-  }, [accessToken, tenantId, tick, selfUserId])
+  }, [tenantId, tick, selfUserId, directory])
+
+  const levels = useMemo(() => {
+    const seen = new Set<string>()
+    for (const m of rows ?? []) if (m.role) seen.add(m.role)
+    return [...seen]
+  }, [rows])
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return (rows ?? []).filter((m) => {
+      if (roleFilter && m.role !== roleFilter) return false
+      if (statusFilter && m.status !== statusFilter) return false
+      if (!q) return true
+      return `${m.displayName ?? ""} ${m.email ?? ""}`.toLowerCase().includes(q)
+    })
+  }, [rows, query, roleFilter, statusFilter])
 
   if (error) return <PortalError message={error} onRetry={load} />
   if (!rows) return <PortalLoading label={t("people.loading")} />
   if (rows.length === 0) return <PortalEmpty title={t("people.empty.title")} hint={t("people.empty.hint")} />
+
+  const filterBar = (
+    <div className="platform-filter-bar">
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t("people.search")}
+        aria-label={t("people.search")}
+      />
+      <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} aria-label={t("people.level")}>
+        <option value="">{t("people.roleAll")}</option>
+        {levels.map((r) => (
+          <option key={r} value={r}>{tryCopy(lang, `level.${r}`) ?? r}</option>
+        ))}
+      </select>
+      <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label={t("people.status")}>
+        <option value="">{t("people.statusAll")}</option>
+        <option value="active">{t("status.active")}</option>
+        <option value="suspended">{t("status.suspended")}</option>
+      </select>
+    </div>
+  )
 
   const summary = (m: MemberRow) => {
     const seen = new Set<string>()
@@ -206,24 +261,31 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
             <p>{t("people.count", { count: rows.length })}</p>
           </div>
         </div>
+        {filterBar}
+        {filtered.length === 0 ? <PortalEmpty titleKey="access.members.empty" /> : (
         <table className="data-table">
           <thead>
-            <tr><th>{t("people.member")}</th><th>{t("people.level")}</th><th>{t("people.status")}</th><th></th></tr>
+            <tr><th>{t("people.member")}</th><th>{t("people.level")}</th><th>{t("people.status")}</th><th><span className="sr-only">{t("actions.column")}</span></th></tr>
           </thead>
           <tbody>
-            {rows.map((m) => {
+            {filtered.map((m) => {
               const locked = isReadOnlyTarget(true, m.role)
               return (
                 <tr key={m.membershipId}>
                   <td className="cell-wrap" data-label={t("people.member")}>
-                    <div className="platform-person">
-                      <span className="avatar" aria-hidden="true"><UserRound size={14} /></span>
-                      <strong className="platform-cell-strong" title={m.email ?? undefined}><bdi>{m.displayName ?? m.email ?? t("people.memberFallback")}</bdi></strong>
+                    <div className="cell-stack">
+                      <div className="platform-person">
+                        <span className="avatar" aria-hidden="true"><UserRound size={14} /></span>
+                        <strong className="platform-cell-strong" title={m.email ?? undefined}>
+                          {m.displayName ? <bdi>{m.displayName}</bdi> : m.email ? <bdi dir="ltr">{m.email}</bdi> : <bdi>{t("people.memberFallback")}</bdi>}
+                        </strong>
+                      </div>
+                      {m.displayName && m.email ? <div className="platform-muted"><bdi dir="ltr">{m.email}</bdi></div> : null}
                     </div>
                   </td>
-                  <td data-label={t("people.level")}>{t(`level.${m.role}` as CopyKey)}</td>
-                  <td data-label={t("people.status")}><span className={`ux-badge platform-capitalize ${m.status === "active" ? "ux-badge-approved" : "ux-badge-returned"}`}>{t(`status.${m.status}` as CopyKey)}</span></td>
-                  <td>
+                  <td data-label={t("people.level")}>{tryCopy(lang, `level.${m.role}`) ?? m.role}</td>
+                  <td data-label={t("people.status")}><span className={`ux-badge platform-capitalize ${m.status === "active" ? "ux-badge-approved" : "ux-badge-returned"}`}>{tryCopy(lang, `status.${m.status}`) ?? m.status}</span></td>
+                  <td data-label={t("actions.column")}>
                     {locked
                       ? <span className="platform-muted" data-testid="row-locked" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Lock size={14} aria-hidden="true" /> {t("ea.managedByOperator")}</span>
                       : manageHref ? <Link className="button-outline" href={`${manageHref}?member=${encodeURIComponent(m.membershipId)}`}><KeyRound size={13} aria-hidden="true" /> {t("people.manage")}</Link> : null}
@@ -233,6 +295,7 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
             })}
           </tbody>
         </table>
+        )}
       </div>
     )
   }
@@ -245,34 +308,48 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
           <p>{t("people.count", { count: rows.length })}</p>
         </div>
       </div>
+      {filterBar}
+      {filtered.length === 0 ? <PortalEmpty titleKey="access.members.empty" /> : (
       <table className="data-table">
         <thead>
-          <tr><th>{t("people.member")}</th><th>{t("people.status")}</th><th>{t("people.accessSummary")}</th><th></th></tr>
+          <tr><th>{t("people.member")}</th><th>{t("people.status")}</th><th>{t("people.accessSummary")}</th><th><span className="sr-only">{t("actions.column")}</span></th></tr>
         </thead>
         <tbody>
-          {rows.map((m) => {
+          {filtered.map((m) => {
             const s = summary(m)
-            const open = openId === m.membershipId
+            const locked = isReadOnlyTarget(true, m.role)
+            const open = !locked && openId === m.membershipId
             return (
               <Fragment key={m.membershipId}>
                 <tr>
                   <td className="cell-wrap" data-label={t("people.member")}>
-                    <div className="platform-person">
-                      <span className="avatar" aria-hidden="true"><UserRound size={14} /></span>
-                      <strong className="platform-cell-strong" title={m.email ?? undefined}><bdi>{m.displayName ?? m.email ?? t("people.memberFallback")}</bdi></strong>
+                    <div className="cell-stack">
+                      <div className="platform-person">
+                        <span className="avatar" aria-hidden="true"><UserRound size={14} /></span>
+                        <strong className="platform-cell-strong" title={m.email ?? undefined}>
+                          {m.displayName ? <bdi>{m.displayName}</bdi> : m.email ? <bdi dir="ltr">{m.email}</bdi> : <bdi>{t("people.memberFallback")}</bdi>}
+                        </strong>
+                      </div>
+                      {m.displayName && m.email ? <div className="platform-muted"><bdi dir="ltr">{m.email}</bdi></div> : null}
+                      <div className="platform-muted">{tryCopy(lang, `level.${m.role}`) ?? m.role}</div>
                     </div>
-                    <div className="platform-muted">{t(`level.${m.role}` as CopyKey)}</div>
                   </td>
-                  <td data-label={t("people.status")}><span className={`ux-badge platform-capitalize ${m.status === "active" ? "ux-badge-approved" : "ux-badge-returned"}`}>{t(`status.${m.status}` as CopyKey)}</span></td>
+                  <td data-label={t("people.status")}><span className={`ux-badge platform-capitalize ${m.status === "active" ? "ux-badge-approved" : "ux-badge-returned"}`}>{tryCopy(lang, `status.${m.status}`) ?? m.status}</span></td>
                   <td data-label={t("people.accessSummary")}>
-                    {s.allowed === 0 && s.denied === 0 ? <span className="ux-badge b-grey">{t("people.summary.default", { count: s.rest })}</span> : null}{" "}
-                    {s.allowed > 0 ? <span className="ux-badge b-blue">{t("people.summary.allowed", { count: s.allowed })}</span> : null}{" "}
-                    {s.denied > 0 ? <span className="ux-badge b-red">{t("people.summary.denied", { count: s.denied })}</span> : null}
+                    <div className="cell-stack">
+                      {s.allowed === 0 && s.denied === 0 ? <span className="ux-badge b-grey">{t("people.summary.default", { count: s.rest })}</span> : null}{" "}
+                      {s.allowed > 0 ? <span className="ux-badge b-blue">{t("people.summary.allowed", { count: s.allowed })}</span> : null}{" "}
+                      {s.denied > 0 ? <span className="ux-badge b-red">{t("people.summary.denied", { count: s.denied })}</span> : null}
+                    </div>
                   </td>
-                  <td>
-                    <button type="button" className="button-outline" onClick={() => setOpenId(open ? null : m.membershipId)} aria-expanded={open}>
-                      {open ? t("people.hideAccess") : t("people.viewAccess")} {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                    </button>
+                  <td data-label={t("actions.column")}>
+                    {locked ? (
+                      <span className="platform-muted" data-testid="row-locked" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Lock size={14} aria-hidden="true" /> {t("ea.managedByOperator")}</span>
+                    ) : (
+                      <button type="button" className="button-outline" onClick={() => setOpenId(open ? null : m.membershipId)} aria-expanded={open}>
+                        {open ? t("people.hideAccess") : t("people.viewAccess")} {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                      </button>
+                    )}
                   </td>
                 </tr>
                 {open ? (
@@ -293,6 +370,7 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
           })}
         </tbody>
       </table>
+      )}
     </div>
   )
 }

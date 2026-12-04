@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Languages, LoaderCircle } from "lucide-react"
 import { usePortalSession } from "@/lib/portal/session"
 import { PortalLangProvider, t, useStoredPortalLang } from "@/lib/portal/i18n"
@@ -24,6 +24,11 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  useEffect(() => {
+    document.title = `${tt("login.title")} · SENTRIQ`
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang])
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setBusy(true)
@@ -40,9 +45,9 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
   }
 
   return (
-    <div className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"}>
-      <button type="button" className="language-button platform-login-lang" onClick={onToggle} aria-label={rtl ? "Switch to English" : "التغيير إلى العربية"}>
-        <Languages size={16} /><span>{tt("lang.toggle")}</span>
+    <main className={`platform-login${rtl ? " is-rtl" : ""}`} dir={rtl ? "rtl" : "ltr"} lang={lang}>
+      <button type="button" className="language-button platform-login-lang" onClick={onToggle} aria-label={tt("lang.switchAria")}>
+        <Languages size={16} aria-hidden="true" /><span lang={rtl ? "en" : "ar"}>{tt("lang.toggle")}</span>
       </button>
       <div className="platform-login-card">
         <div className="platform-login-brand">
@@ -52,19 +57,21 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
         </div>
         <form onSubmit={onSubmit} className="panel platform-login-form">
           <label htmlFor="email">{tt("login.email")}
-            <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input id="email" type="email" dir="ltr" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={error ? true : undefined} aria-describedby={error ? "login-error" : undefined} />
           </label>
           <label htmlFor="password">{tt("login.password")}
-            <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input id="password" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={error ? true : undefined} aria-describedby={error ? "login-error" : undefined} />
           </label>
-          {error ? <p className="inspection-alert" role="alert">{error}</p> : null}
+          {error ? <p id="login-error" className="inspection-alert" role="alert">{error}</p> : null}
           <button type="submit" disabled={busy} className="button-primary platform-login-submit">
-            {busy ? <LoaderCircle size={15} className="spin" /> : null}
+            {busy ? <LoaderCircle size={15} className="spin" aria-hidden="true" /> : null}
             {busy ? tt("login.working") : tt("login.submit")}
           </button>
         </form>
         <p className="platform-login-back"><Link href="/">{tt("login.back")}</Link></p>
       </div>
-    </div>
+    </main>
   )
 }

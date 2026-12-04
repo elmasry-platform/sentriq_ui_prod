@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { Building2, ChevronRight, LoaderCircle, MoreHorizontal, PauseCircle, PlayCircle } from "lucide-react"
 import { rpc, ApiError } from "@/lib/portal/api"
 import { dateLocale, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
@@ -21,6 +21,10 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
   const t = useT()
   const fe = useFriendlyError()
   const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   const [rows, setRows] = useState<CompanyRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [denied, setDenied] = useState(false)
@@ -42,7 +46,7 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
   useEffect(() => {
     let active = true
     setError(null)
-    rpc<{ rows: CompanyRow[] }>("platform_list_companies", { p_limit: 100 }, accessToken)
+    rpc<{ rows: CompanyRow[] }>("platform_list_companies", { p_limit: 100 }, tokenRef.current)
       .then((res) => { if (active) { setRows(res.rows ?? []); setDenied(false) } })
       .catch((e) => {
         if (!active) return
@@ -51,14 +55,41 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
       })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, tick])
+  }, [tick])
+
+  useEffect(() => {
+    if (!openMenuId) return
+    const getOpenMenu = () => panelRef.current?.querySelector<HTMLDetailsElement>("details.row-menu[open]") ?? null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      const openEl = getOpenMenu()
+      if (!openEl) return
+      openEl.open = false
+      setOpenMenuId(null)
+      openEl.querySelector("summary")?.focus()
+    }
+    const onPointerDown = (e: PointerEvent) => {
+      const openEl = getOpenMenu()
+      if (!openEl) return
+      if (!openEl.contains(e.target as Node)) {
+        openEl.open = false
+        setOpenMenuId(null)
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointerDown)
+    }
+  }, [openMenuId])
 
   async function confirmStatus() {
     if (!pending || reason.trim().length < 3) return
     const { company, status } = pending
     setBusyId(company.id)
     try {
-      await rpc("platform_set_tenant_status", { p_tenant_id: company.id, p_status: status, p_reason: reason.trim() }, accessToken)
+      await rpc("platform_set_tenant_status", { p_tenant_id: company.id, p_status: status, p_reason: reason.trim() }, tokenRef.current)
       setPending(null)
       setReason("")
       setSaveError(null)
@@ -73,7 +104,7 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
   async function addCompany() {
     setAddBusy(true); setAddErr(null)
     try {
-      const id = await rpc<string>("platform_create_company", { p_name: newName.trim(), p_industry_label: newIndustry.trim() || null }, accessToken)
+      const id = await rpc<string>("platform_create_company", { p_name: newName.trim(), p_industry_label: newIndustry.trim() || null }, tokenRef.current)
       setAddedCo({ id: String(id), name: newName.trim() }); load()
     } catch (e) { setAddErr(fe(e)) } finally { setAddBusy(false) }
   }
@@ -85,7 +116,7 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
   if (rows.length === 0) return <PortalEmpty titleKey="companies.empty.title" hintKey="companies.empty.hint" />
 
   return (
-    <div className="panel platform-panel">
+    <div ref={panelRef} className="panel platform-panel">
       <div className="panel-header">
         <div>
           <h2>{t("companies.title")}</h2>
@@ -125,9 +156,22 @@ export function CompaniesPanel({ accessToken, allowLifecycle, canLifecycle = tru
                 <td className="platform-actions-cell"><div className="platform-actions">
                   {onOpen ? <button type="button" onClick={() => onOpen(c)} className="button-outline">{t(openLabelKey)}</button> : null}
                   {(canModules !== undefined && c.status === "active") || (allowLifecycle && canLifecycle && c.status !== "closed") ? (
-                    <details className="row-menu">
+                    <details
+                      className="row-menu"
+                      onToggle={(e) => {
+                        const el = e.currentTarget
+                        if (el.open) {
+                          panelRef.current?.querySelectorAll<HTMLDetailsElement>("details.row-menu[open]").forEach((other) => {
+                            if (other !== el) other.open = false
+                          })
+                          setOpenMenuId(c.id)
+                        } else {
+                          setOpenMenuId((cur) => (cur === c.id ? null : cur))
+                        }
+                      }}
+                    >
                       <summary aria-label={t("more.options")} title={t("more.options")}><MoreHorizontal size={16} aria-hidden="true" /></summary>
-                      <div className="row-menu-list" onClick={(e) => { (e.currentTarget.parentElement as HTMLDetailsElement).open = false }}>
+                      <div className="row-menu-list" onClick={(e) => { (e.currentTarget.parentElement as HTMLDetailsElement).open = false; setOpenMenuId(null) }}>
                   {canModules !== undefined && c.status === "active" ? <button type="button" className="button-outline" onClick={() => setModulesFor(c)}>{t("modules.button")}</button> : null}
                   {busyId === c.id ? <LoaderCircle size={15} className="spin platform-muted" /> : allowLifecycle && canLifecycle && c.status === "active" ? (
                     <button type="button" onClick={() => { setPending({ company: c, status: "suspended" }); setReason(""); setSaveError(null) }} className="button-outline platform-warn">

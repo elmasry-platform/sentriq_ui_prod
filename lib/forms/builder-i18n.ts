@@ -40,6 +40,23 @@ export const BUILDER_AR: Record<string, string> = {
   "Short text": "نص قصير", "Long text": "نص طويل", "Integer": "عدد صحيح", "Decimal": "عدد عشري", "Date": "تاريخ", "Time": "وقت", "Date & time": "تاريخ ووقت", "Yes / No": "نعم / لا",
   "Single select": "اختيار واحد", "Multi-select": "اختيار متعدد", "Reference": "مرجع", "User": "مستخدم", "Site": "موقع", "Location": "الموقع الجغرافي", "Photo": "صورة", "File": "ملف", "Attestation": "إقرار",
   "Signature drawing": "رسم التوقيع", "Instruction": "تعليمات", "GPS coordinates": "إحداثيات GPS", "Barcode / QR": "باركود / QR", "Calculated": "محسوب", "Repeat group": "مجموعة متكررة",
+  // builder toolbar, structure, read-only, validation, and preview strings
+  "Check form": "فحص النموذج", "No validation issues found.": "لم يتم العثور على مشاكل في التحقق.", "Validation issues": "ملاحظات التحقق",
+  "Section settings": "إعدادات القسم", "Move up": "تحريك لأعلى", "Move down": "تحريك لأسفل", "Move section up": "تحريك القسم لأعلى", "Move section down": "تحريك القسم لأسفل",
+  "Remove rule": "حذف القاعدة", "Question ID": "معرّف السؤال", "I acknowledge": "أقرّ بذلك", "Enter a response": "أدخل إجابة",
+  "Latitude, longitude (manual entry)": "خط العرض، خط الطول (إدخال يدوي)", "Building, floor, or area": "المبنى أو الطابق أو المنطقة",
+  "Local scoring formula": "النقاط الموزونة المكتسبة ÷ إجمالي الوزن المحدد؛ تستخدم أسئلة نعم/لا إجابة النجاح وتُحسب الخيارات وفق درجاتها المحددة نسبةً إلى أعلى درجة.",
+  "Evidence": "الدليل", "calculated result": "النتيجة المحسوبة", "Question": "السؤال", "KB": "كيلوبايت", "Repeating rows": "صفوف متكررة", "Row": "الصف",
+  "Read-only": "للقراءة فقط", "Read-only preview · editing is disabled": "عرض للقراءة فقط · التعديل معطّل",
+  "Reusable template authoring · saved to the server": "إنشاء نموذج قابل لإعادة الاستخدام · يُحفظ على الخادم",
+  "Save the draft first, or press Close again to discard.": "احفظ المسودة أولًا، أو اضغط إغلاق مرة ثانية لتجاهل التغييرات.",
+  "The limit is 150 answerable questions.": "الحد الأقصى 150 سؤالًا قابلًا للإجابة.",
+  "Review due": "موعد المراجعة الدورية", "STRUCTURE": "البنية", "Show structure": "إظهار البنية", "Hide structure": "إخفاء البنية",
+  "Rule source question": "سؤال المصدر للقاعدة", "Rule operator": "عامل القاعدة", "Rule comparison value": "قيمة المقارنة للقاعدة",
+  "Rule target question": "السؤال المستهدف للقاعدة", "Rule effect": "تأثير القاعدة",
+  "Choice English label": "تسمية الخيار بالإنجليزية", "Choice Arabic label": "تسمية الخيار بالعربية", "Choice score": "درجة الخيار",
+  "Child field type": "نوع الحقل الفرعي", "Child English label": "تسمية الحقل الفرعي بالإنجليزية", "Child Arabic label": "تسمية الحقل الفرعي بالعربية",
+  "Remove child field": "حذف الحقل الفرعي",
 }
 /** Translate a builder string. Unknown strings stay English (a test lists every string the builder uses). */
 export const trBuilder = (rtl: boolean, en: string): string => (rtl ? BUILDER_AR[en] ?? en : en)

@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useCallback, useEffect, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import { ChevronDown, ChevronUp, LoaderCircle, UsersRound } from "lucide-react"
 import { rpc } from "@/lib/portal/api"
 import { useFriendlyError, useT, type CopyKey } from "@/lib/portal/i18n"
@@ -27,6 +27,8 @@ function powerLabel(t: (key: CopyKey) => string, key: string): string {
 function PermissionMatrix({ accessToken, userId }: { accessToken: string; userId: string }) {
   const t = useT()
   const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [rows, setRows] = useState<PermissionRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
@@ -40,11 +42,12 @@ function PermissionMatrix({ accessToken, userId }: { accessToken: string; userId
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     let active = true
-    rpc<{ rows?: PermissionRow[] } | PermissionRow[]>("platform_subowner_permissions", { p_user_id: userId }, accessToken)
+    setError(null)
+    rpc<{ rows?: PermissionRow[] } | PermissionRow[]>("platform_subowner_permissions", { p_user_id: userId }, tokenRef.current)
       .then((res) => { if (active) setRows((Array.isArray(res) ? res : res.rows ?? []).slice().sort((a, b) => a.permission_key.localeCompare(b.permission_key))) })
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
-  }, [accessToken, userId, tick])
+  }, [userId, tick])
 
   async function save() {
     const entries = Object.entries(changes)
@@ -55,7 +58,7 @@ function PermissionMatrix({ accessToken, userId }: { accessToken: string; userId
       for (const [key, granted] of entries) {
         await rpc("set_subowner_platform_permission", {
           p_user_id: userId, p_permission_key: key, p_granted: granted, p_reason: reason.trim(),
-        }, accessToken)
+        }, tokenRef.current)
       }
       setChanges({})
       setReason("")
@@ -80,7 +83,7 @@ function PermissionMatrix({ accessToken, userId }: { accessToken: string; userId
           <div key={row.permission_key} className="access-row">
             <div className="access-row-name">
               <strong>{powerLabel(t, row.permission_key)}</strong>
-              <span>{row.permission_key}</span>
+              <span><bdi dir="ltr">{row.permission_key}</bdi></span>
             </div>
             <div className="seg" role="group" aria-label={powerLabel(t, row.permission_key)}>
               <button type="button" className={`seg-option${state ? " seg-on-allow" : ""}`} aria-pressed={state}
@@ -118,6 +121,8 @@ function PermissionMatrix({ accessToken, userId }: { accessToken: string; userId
 export function OperatorsPanel({ accessToken, selfUserId }: { accessToken: string; selfUserId: string }) {
   const t = useT()
   const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [rows, setRows] = useState<OperatorRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -128,11 +133,11 @@ export function OperatorsPanel({ accessToken, selfUserId }: { accessToken: strin
   useEffect(() => {
     let active = true
     setError(null)
-    rpc<{ rows?: OperatorRow[] } | OperatorRow[]>("platform_operator_roster", { p_limit: 100 }, accessToken)
+    rpc<{ rows?: OperatorRow[] } | OperatorRow[]>("platform_operator_roster", { p_limit: 100 }, tokenRef.current)
       .then((r) => { if (active) setRows((Array.isArray(r) ? r : r.rows ?? []).filter((o) => o.user_id !== selfUserId)) })
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
-  }, [accessToken, tick, selfUserId])
+  }, [tick, selfUserId])
 
   if (error) return <PortalError message={error} onRetry={load} />
   if (!rows) return <PortalLoading label={t("operators.loading")} />
@@ -156,18 +161,20 @@ export function OperatorsPanel({ accessToken, selfUserId }: { accessToken: strin
             return (
               <Fragment key={o.user_id}>
                 <tr>
-                  <td>
+                  <td data-label={t("operators.operator")}>
                     <div className="platform-person">
                       <span className="avatar" aria-hidden="true"><UsersRound size={14} /></span>
                       <span>
-                        <strong className="platform-cell-strong">{o.email ?? t("operators.fallback")}</strong>
-                        <span className="platform-perm-key">{o.user_id.slice(0, 8)}…</span>
+                        <strong className="platform-cell-strong">
+                          {o.email ? <bdi dir="ltr">{o.email}</bdi> : <bdi>{t("operators.fallback")}</bdi>}
+                        </strong>
+                        <span className="platform-perm-key"><bdi dir="ltr">{o.user_id.slice(0, 8)}…</bdi></span>
                       </span>
                     </div>
                   </td>
-                  <td>{o.operator_role === "subowner" ? t("role.subowner") : o.operator_role}</td>
-                  <td><span className={`ux-badge ${o.active ? "ux-badge-approved" : "ux-badge-returned"}`}>{o.active ? t("operators.state.active") : t("operators.state.inactive")}</span></td>
-                  <td>
+                  <td data-label={t("operators.role")}>{o.operator_role === "subowner" ? t("role.subowner") : o.operator_role}</td>
+                  <td data-label={t("operators.status")}><span className={`ux-badge ${o.active ? "ux-badge-approved" : "ux-badge-returned"}`}>{o.active ? t("operators.state.active") : t("operators.state.inactive")}</span></td>
+                  <td data-label={t("operators.permissions")}>
                     {manageable ? (
                       <button type="button" className="button-outline" onClick={() => setOpenId(open ? null : o.user_id)} aria-expanded={open}>
                         {t("operators.permissions")} {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CheckCircle2, XCircle } from "lucide-react"
 import { authorize, getCapabilities, type CapabilitiesProfile } from "@/lib/portal/api"
 import { useFriendlyError, useT, type CopyKey } from "@/lib/portal/i18n"
@@ -30,6 +30,8 @@ const PROBE_PERMISSIONS: { key: string; action: string; labelKey: CopyKey }[] = 
 export function CapabilitiesCard({ accessToken, tenantId }: { accessToken: string; tenantId: string }) {
   const t = useT()
   const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [caps, setCaps] = useState<CapabilitiesProfile | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
@@ -37,12 +39,12 @@ export function CapabilitiesCard({ accessToken, tenantId }: { accessToken: strin
   useEffect(() => {
     let active = true
     setError(null)
-    getCapabilities(accessToken, tenantId)
+    getCapabilities(tokenRef.current, tenantId)
       .then((c) => { if (active) setCaps(c) })
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, tenantId, tick])
+  }, [tenantId, tick])
 
   if (error) return <PortalError message={error} onRetry={() => setTick((v) => v + 1)} />
   if (!caps) return <PortalLoading label={t("caps.loading")} />
@@ -63,6 +65,14 @@ export function CapabilitiesCard({ accessToken, tenantId }: { accessToken: strin
         <p className="platform-metric-label">{t("caps.entitlements")}</p>
         <strong>{caps.entitlements ? t("caps.activeCount", { count: caps.entitlements.filter((e) => e.entitled).length }) : t("caps.na")}</strong>
       </div>
+      <div className="metric-card platform-metric">
+        <p className="platform-metric-label">{t("caps.functionalRoles")}</p>
+        <strong>
+          {caps.membership.functionalRoles?.length
+            ? <bdi>{caps.membership.functionalRoles.join(", ")}</bdi>
+            : t("caps.noneAssigned")}
+        </strong>
+      </div>
     </div>
   )
 }
@@ -70,12 +80,17 @@ export function CapabilitiesCard({ accessToken, tenantId }: { accessToken: strin
 export function PermissionMatrix({ accessToken, tenantId }: { accessToken: string; tenantId: string }) {
   const t = useT()
   const fe = useFriendlyError()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
   const [results, setResults] = useState<Record<string, boolean> | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
+  const reload = () => { setResults(null); setError(null); setTick((v) => v + 1) }
 
   useEffect(() => {
     let active = true
-    Promise.all(PROBE_PERMISSIONS.map(async (p) => ({ id: `${p.key}:${p.action}`, allowed: await authorize(accessToken, tenantId, p.key, p.action).catch(() => false) })))
+    setError(null)
+    Promise.all(PROBE_PERMISSIONS.map(async (p) => ({ id: `${p.key}:${p.action}`, allowed: await authorize(tokenRef.current, tenantId, p.key, p.action) })))
       .then((entries) => {
         if (!active) return
         setResults(Object.fromEntries(entries.map((e) => [e.id, e.allowed])))
@@ -83,9 +98,9 @@ export function PermissionMatrix({ accessToken, tenantId }: { accessToken: strin
       .catch((e) => { if (active) setError(fe(e)) })
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, tenantId])
+  }, [tenantId, tick])
 
-  if (error) return <PortalError message={error} onRetry={() => setResults(null)} />
+  if (error) return <PortalError message={error} onRetry={reload} />
   if (!results) return <LoadingState label={t("caps.checking")} />
 
   return (
