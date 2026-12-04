@@ -174,7 +174,7 @@ export function FormsReal({ accessToken, tenantId, userId }: { accessToken: stri
                 <th>{t("forms.col.status")}</th>
                 <th>{t("forms.col.revision")}</th>
                 <th>{t("forms.col.updated")}</th>
-                <th><span className="sr-only">{t("actions.column")}</span></th>
+                <th className="forms-actions-col"><span className="sr-only">{t("actions.column")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -652,7 +652,7 @@ function FormDetail({ userId, row, openId, client, tenantId, lang, failText, onB
                 <th>{t("forms.versions.version")}</th>
                 <th>{t("forms.versions.note")}</th>
                 <th>{t("forms.versions.published")}</th>
-                <th><span className="sr-only">{t("actions.column")}</span></th>
+                <th className="forms-actions-col"><span className="sr-only">{t("actions.column")}</span></th>
               </tr>
             </thead>
             <tbody>{versions.rows.map((v, i) => {
