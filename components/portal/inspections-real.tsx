@@ -49,6 +49,7 @@ import {
 } from "@/lib/inspections/backend-inspections"
 import { evaluateConditions, getQuestionRuntimeStates, type Question } from "@/lib/forms/domain"
 import { failMessage } from "@/lib/forms/fail-text"
+import { publishedFormsOnly, publishedFormsQuery } from "@/lib/inspections/published-forms"
 import { getCapabilities, select } from "@/lib/portal/api"
 import type { PortalRole } from "@/lib/portal/identity"
 import { dateLocale, friendlyErrorLang, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
@@ -531,10 +532,10 @@ function StartInspectionForm({
   useEffect(() => {
     let active = true
     setFormsErr(null)
-    client.listForms({ tenantId, status: "published", limit: "100" }).then((r) => {
+    client.listForms(publishedFormsQuery(tenantId)).then((r) => {
       if (!active) return
       if (r.ok) {
-        const list = (Array.isArray(r.data) ? r.data : []) as FormRow[]
+        const list = publishedFormsOnly((Array.isArray(r.data) ? r.data : []) as FormRow[])
         setForms(list)
         if (list.length > 0) setTemplateId((prev) => prev || list[0].id)
       } else {
