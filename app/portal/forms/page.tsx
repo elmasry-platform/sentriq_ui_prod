@@ -10,7 +10,7 @@ export default function PortalFormsPage() {
     <PlatformShell expect={["admin", "employee", "superadmin"]} route="/portal/forms" titleKey="nav.forms">
       {({ session, identity }) => {
         if (!identity.tenantId) return <PortalEmpty titleKey="emp.noMembership.title" hintKey="emp.noMembership.hint" />
-        return <FormsReal accessToken={session.accessToken} tenantId={identity.tenantId} />
+        return <FormsReal accessToken={session.accessToken} tenantId={identity.tenantId} userId={session.userId} />
       }}
     </PlatformShell>
   )

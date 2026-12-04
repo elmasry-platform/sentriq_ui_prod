@@ -46,3 +46,27 @@ test("server evidence 422 codes all have EN and AR text (no fallback to the gene
   }
   for (const t of Object.values(SERVER_ERROR_TEXT)) assert.doesNotMatch(t.en + t.ar, /heic|heif/i)
 })
+
+test("serverErrorText resolves FORBIDDEN, NOT_FOUND, and validation_failed case-insensitively in EN and AR", () => {
+  const cases = [
+    ["FORBIDDEN", "forbidden"],
+    ["NOT_FOUND", "not_found"],
+    ["validation_failed", "validation_failed"],
+    ["VALIDATION_FAILED", "validation_failed"],
+  ] as const
+  for (const [input, key] of cases) {
+    for (const lang of ["en", "ar"] as const) {
+      assert.equal(serverErrorText(input, lang), SERVER_ERROR_TEXT[key][lang], `${input}:${lang}`)
+      assert.notEqual(serverErrorText(input, lang), SERVER_ERROR_TEXT.database_error[lang], `${input}:${lang}`)
+    }
+  }
+})
+
+test("SERVER_ERROR_TEXT contains no internal draft or developer notes", () => {
+  const forbiddenNote = /machine draft|DB 07\d|Client rule|needs native|اعرض رسالة الخادم/i
+  for (const [code, entry] of Object.entries(SERVER_ERROR_TEXT)) {
+    assert.doesNotMatch(entry.en, forbiddenNote, `${code}.en`)
+    assert.doesNotMatch(entry.ar, forbiddenNote, `${code}.ar`)
+  }
+})
+

@@ -1,9 +1,6 @@
-// Server error code -> UI text (EN, AR). Built from Backend's "error-texts-en-ar" DRAFT (e3ec5a68). AR is a MACHINE DRAFT for a native reader.
-// UI only: no screen calls the server yet. Show this text for the `code`, never the raw server text. HTTP 401 has no code: use "http_401".
-// database_timeout and invalid_tenant_id: from Backend's contract change of 3:43 PM (local, not deployed); texts are machine AR drafts.
-// unsupported_type and video_not_allowed come from the route doc's Backend-only list (no text in the error draft): texts are machine AR drafts.
-// One text for file_too_large / evidence_photo_too_large / evidence_file_too_large (Backend). The "100 MB per inspection" part of the draft is left out on purpose: its scope is not decided yet.
+// Server error code -> UI text (EN, AR). Show this text for the `code`, never the raw server text. HTTP 401 has no code: use "http_401".
 export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
+  access_revoked: { en: "Your access to this record was revoked.", ar: "تم سحب صلاحية وصولك إلى هذا السجل." },
   assignment_revoked: { en: "This inspection was reassigned. Your changes were not saved.", ar: "تمت إعادة إسناد هذا التفتيش. لم يتم حفظ تغييراتك." },
   busy_retry: { en: "The system is busy. Try again in a moment.", ar: "النظام مشغول. حاول مرة أخرى بعد قليل." },
   cannot_reassign_own_inspection: { en: "You cannot reassign your own inspection.", ar: "لا يمكنك إعادة إسناد تفتيشك الخاص." },
@@ -33,8 +30,8 @@ export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
   evidence_object_missing: { en: "The file did not finish uploading. Upload it again.", ar: "لم يكتمل رفع الملف. ارفعه مرة أخرى." },
   evidence_pending_expired: { en: "The upload took too long. Upload the file again.", ar: "استغرق الرفع وقتًا طويلًا. ارفع الملف مرة أخرى." },
   evidence_photo_too_large: { en: "This file is too large (limits: photo 10 MB, file 25 MB).", ar: "هذا الملف كبير جدًا (الحدود: صورة 10 ميغابايت، ملف 25 ميغابايت)." },
-  evidence_ref_duplicate: { en: "The same file is attached to two questions. Attach it to one question only.", ar: "تم إرفاق الملف نفسه بسؤالين. أرفقه بسؤال واحد فقط. (machine draft, needs native Arabic review) Client rule, DB 076 draft: checked on every answers autosave, so a duplicate id blocks every later save until one of the two ids is removed; the UI must show both questions and let the user remove one." },
-  evidence_ref_invalid: { en: "One of the attached files does not belong to this inspection, or it was replaced or rejected. Remove it and attach the file again. (Client rule, DB 076 draft: the check runs on EVERY answers autosave of a draft or returned inspection, so if an attached file later becomes rejected or replaced, every later save fails with this code until its id is removed from the answer. The UI must show which question holds it and let the user remove the id; the Backend does not name the question.)", ar: "أحد الملفات المرفقة لا يخص هذا التفتيش، أو تم استبداله أو رفضه. أزله وأرفق الملف مرة أخرى. (machine draft, needs native Arabic review)" },
+  evidence_ref_duplicate: { en: "The same file is attached to two questions. Attach it to one question only.", ar: "تم إرفاق الملف نفسه بسؤالين. أرفقه بسؤال واحد فقط." },
+  evidence_ref_invalid: { en: "One of the attached files does not belong to this inspection, or it was replaced or rejected. Remove it and attach the file again.", ar: "أحد الملفات المرفقة لا يخص هذا التفتيش، أو تم استبداله أو رفضه. أزله وأرفق الملف مرة أخرى." },
   evidence_request_id_reused: { en: "This upload id was already used. Start the upload again.", ar: "تم استخدام معرّف الرفع هذا من قبل. ابدأ الرفع من جديد." },
   evidence_scan_required: { en: "The file is still being checked. Try again soon.", ar: "لا يزال الملف قيد الفحص. حاول مرة أخرى قريبًا." },
   evidence_scan_state_invalid: { en: "The file is still being checked. Try again soon.", ar: "لا يزال الملف قيد الفحص. حاول مرة أخرى قريبًا." },
@@ -52,7 +49,7 @@ export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
   flags_only_on_return: { en: "Questions can only be flagged when returning an inspection.", ar: "لا يمكن تحديد أسئلة إلا عند إعادة التفتيش." },
   forbidden: { en: "You do not have permission to do this.", ar: "ليس لديك صلاحية للقيام بذلك." },
   form_approve_not_permitted: { en: "You are not allowed to do this with forms.", ar: "غير مسموح لك بهذا الإجراء على النماذج." },
-  form_approver_must_differ_from_author: { en: "You wrote this form, so someone else must approve it.", ar: "أنت كاتب هذا النموذج، لذلك يجب أن يوافق عليه شخص آخر. (اعرض رسالة الخادم إن وُجدت.)" },
+  form_approver_must_differ_from_author: { en: "You wrote this form, so someone else must approve it.", ar: "أنت كاتب هذا النموذج، لذلك يجب أن يوافق عليه شخص آخر." },
   form_change_note_required: { en: "Write a short reason first.", ar: "اكتب سببًا قصيرًا أولًا." },
   form_content_change_requires_draft: { en: "Only a draft can be edited. Make a new draft first.", ar: "يمكن تعديل المسودة فقط. أنشئ مسودة جديدة أولًا." },
   form_insert_must_be_draft: { en: "A new form must start as a draft.", ar: "يجب أن يبدأ النموذج الجديد كمسودة." },
@@ -86,7 +83,9 @@ export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
   inspector_not_in_tenant: { en: "That person is not a member of this company.", ar: "هذا الشخص ليس عضوًا في هذه الشركة." },
   inspector_unchanged: { en: "That person is already the inspector.", ar: "هذا الشخص هو المفتش بالفعل." },
   invalid_uuid: { en: "The place or the form in this change is not valid.", ar: "المكان أو النموذج في هذا التغيير غير صالح." },
-  no_independent_reviewer: { en: "This inspection cannot be sent yet: no other active reviewer is available to review it. Ask a manager to assign a reviewer.", ar: "لا يمكن إرسال هذا التفتيش بعد: لا يوجد مراجع نشط آخر لمراجعته. اطلب من المدير تعيين مراجع. (machine draft, needs native Arabic review)" },
+  no_independent_reviewer: { en: "This inspection cannot be sent yet: no other active reviewer is available to review it. Ask a manager to assign a reviewer.", ar: "لا يمكن إرسال هذا التفتيش بعد: لا يوجد مراجع نشط آخر لمراجعته. اطلب من المدير تعيين مراجع." },
+  not_editable: { en: "This record can no longer be edited in its current status.", ar: "لم يعد بالإمكان تعديل هذا السجل في حالته الحالية." },
+  not_found: { en: "This record could not be found, or you do not have access to it.", ar: "تعذر العثور على هذا السجل، أو ليست لديك صلاحية الوصول إليه." },
   payload_mismatch: { en: "This upload id was already used for a different file.", ar: "تم استخدام معرّف الرفع هذا لملف مختلف." },
   payload_too_large: { en: "Too many changes at once. Sync again in smaller parts.", ar: "عدد التغييرات كبير دفعة واحدة. زامن مرة أخرى على دفعات أصغر." },
   question_type_not_supported: { en: "One question type is not supported.", ar: "أحد أنواع الأسئلة غير مدعوم." },
@@ -95,8 +94,8 @@ export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
   reason_too_short: { en: "The reason is too short. Add more detail.", ar: "السبب قصير جدًا. أضف المزيد من التفاصيل." },
   reopen_not_available: { en: "Reopening is not available yet.", ar: "إعادة الفتح غير متاحة بعد." },
   reply_invalid: { en: "The reply must be text of at most 2000 characters.", ar: "يجب أن يكون الرد نصًا لا يزيد عن 2000 حرف." },
-  resubmit_no_real_change: { en: "Nothing changed on the flagged questions. Change at least one flagged answer before resubmitting.", ar: "لم يتغير شيء في الأسئلة المحددة. غيّر إجابة واحدة على الأقل من الأسئلة المحددة قبل إعادة الإرسال. (machine draft, needs native Arabic review)" },
-  review_not_independent: { en: "You cannot decide this review: you are not independent of this inspection.", ar: "لا يمكنك اتخاذ قرار في هذه المراجعة: لست مستقلاً عن هذا التفتيش. (machine draft, needs native Arabic review)" },
+  resubmit_no_real_change: { en: "Nothing changed on the flagged questions. Change at least one flagged answer before resubmitting.", ar: "لم يتغير شيء في الأسئلة المحددة. غيّر إجابة واحدة على الأقل من الأسئلة المحددة قبل إعادة الإرسال." },
+  review_not_independent: { en: "You cannot decide this review: you are not independent of this inspection.", ar: "لا يمكنك اتخاذ قرار في هذه المراجعة: لست مستقلًا عن هذا التفتيش." },
   reviewer_not_in_tenant: { en: "The reviewer is not a member of this company.", ar: "المراجع ليس عضوًا في هذه الشركة." },
   reviewer_same_as_inspector: { en: "The reviewer and the inspector must be different people.", ar: "يجب أن يكون المراجع والمفتش شخصين مختلفين." },
   revision_conflict: { en: "This inspection changed on the server. Reload it.", ar: "تغيّر هذا التفتيش على الخادم. أعد تحميله." },
@@ -114,11 +113,13 @@ export const SERVER_ERROR_TEXT: Record<string, { en: string; ar: string }> = {
   schedule_version_unchanged: { en: "The schedule already uses the latest form version.", ar: "الجدول يستخدم بالفعل أحدث إصدار من النموذج." },
   self_review_not_allowed: { en: "You cannot review your own inspection.", ar: "لا يمكنك مراجعة تفتيشك الخاص." },
   site_access_lost: { en: "You no longer have access to this site.", ar: "لم يعد لديك صلاحية الوصول إلى هذا الموقع." },
+  stale_revision: { en: "This record was changed by someone else. Reload and try again.", ar: "قام شخص آخر بتعديل هذا السجل. أعد التحميل وحاول مرة أخرى." },
   sync_log_cap_reached: { en: "Too many changes were sent. Wait a minute and try again.", ar: "تم إرسال عدد كبير من التغييرات. انتظر دقيقة ثم حاول مرة أخرى." },
   template_not_published: { en: "This form is not published, so it cannot be scheduled.", ar: "هذا النموذج غير منشور، لذلك لا يمكن جدولته." },
   template_retired: { en: "This form is not published, so it cannot be scheduled.", ar: "هذا النموذج غير منشور، لذلك لا يمكن جدولته." },
-  template_version_retired_or_missing: { en: "This form is no longer available to you. (Also shown when only the create permission is held.)", ar: "هذا النموذج لم يعد متاحًا لك. (يظهر أيضًا عند امتلاك صلاحية الإنشاء فقط.)" },
+  template_version_retired_or_missing: { en: "This form is no longer available to you.", ar: "هذا النموذج لم يعد متاحًا لك." },
   tenant_mismatch: { en: "This change belongs to a different company.", ar: "هذا التغيير يخص شركة أخرى." },
   too_many_questions: { en: "The form is too large. Remove some questions.", ar: "النموذج كبير جدًا. احذف بعض الأسئلة." },
+  validation_failed: { en: "Please check your entries and fix any errors before trying again.", ar: "يرجى مراجعة المدخلات وتصحيح الأخطاء قبل المحاولة مرة أخرى." },
 }
-export const serverErrorText = (code: string | undefined, language: "en" | "ar"): string => (code && SERVER_ERROR_TEXT[code]?.[language]) || SERVER_ERROR_TEXT.database_error[language]
+export const serverErrorText = (code: string | undefined, language: "en" | "ar"): string => (code && (SERVER_ERROR_TEXT[code]?.[language] ?? SERVER_ERROR_TEXT[code.toLowerCase()]?.[language])) || SERVER_ERROR_TEXT.database_error[language]

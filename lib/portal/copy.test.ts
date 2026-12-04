@@ -29,3 +29,12 @@ test("Arabic strings contain Arabic text", () => {
     if (/^[\s\d{}\w.,:()/-]*$/.test(v) && /[a-z]{4,}/i.test(v)) assert.fail(`ar:${k} looks untranslated: ${v}`)
   }
 })
+
+test("err.inv.noModule Arabic copy uses MSA without colloquialisms", () => {
+  const msg = ar["err.inv.noModule"]
+  assert.match(msg, /[\u0600-\u06FF]/)
+  for (const colloquial of ["لسه", "فيهاش", "تاني"]) {
+    assert.equal(msg.includes(colloquial), false, `Found colloquialism "${colloquial}" in ar["err.inv.noModule"]: ${msg}`)
+  }
+})
+

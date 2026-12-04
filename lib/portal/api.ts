@@ -34,12 +34,15 @@ async function timedFetch(url: string, init: RequestInit): Promise<Response> {
   finally { clearTimeout(timer) }
 }
 
+const backendBase = () => BACKEND_URL.replace(/\/+$/, "")
+const supabaseBase = () => SUPABASE_URL.replace(/\/+$/, "")
+
 async function parse(res: Response) {
   const body = await res.json().catch(() => null)
   if (!res.ok) {
     // Backend answers with a lowercase `code` (for example invalid_tenant_id). Key on it first; PostgREST codes (42501, P0001) are not used.
     const code = body && typeof body.code === "string" && /^[a-z][a-z0-9_]+$/.test(body.code) ? body.code : null
-    const message = code ?? (body && typeof body.message === "string" ? body.message : `request_failed_${res.status}`)
+    const message = code ?? (res.status === 401 ? "request_failed_401" : body && typeof body.message === "string" ? body.message : `request_failed_${res.status}`)
     throw new ApiError(res.status, message)
   }
   return body
@@ -47,18 +50,18 @@ async function parse(res: Response) {
 
 /** Capabilities profile from the trusted backend (verifies the token server-side). */
 export async function getCapabilities(accessToken: string, tenantId: string): Promise<CapabilitiesProfile> {
-  const res = await timedFetch(`${BACKEND_URL}/v1/me/capabilities?tenantId=${tenantId}`, {
+  const res = await timedFetch(`${backendBase()}/v1/me/capabilities?tenantId=${encodeURIComponent(tenantId)}`, {
     headers: { authorization: `Bearer ${accessToken}` },
     cache: "no-store",
   })
   return parse(res)
 }
 
-export async function authorize(accessToken: string, tenantId: string, permissionKey: string, action: string): Promise<boolean> {
-  const res = await timedFetch(`${BACKEND_URL}/v1/authorize`, {
+export async function authorize(accessToken: string, tenantId: string, permissionKey: string, action: string, siteId?: string): Promise<boolean> {
+  const res = await timedFetch(`${backendBase()}/v1/authorize`, {
     method: "POST",
     headers: { authorization: `Bearer ${accessToken}`, "content-type": "application/json" },
-    body: JSON.stringify({ tenantId, permissionKey, action }),
+    body: JSON.stringify({ tenantId, permissionKey, action, ...(siteId ? { siteId } : {}) }),
     cache: "no-store",
   })
   const body = await parse(res)
@@ -67,7 +70,7 @@ export async function authorize(accessToken: string, tenantId: string, permissio
 
 /** Direct audited PostgREST RPC with the caller's own token (RLS enforced in the DB). */
 export async function rpc<T>(fn: string, args: Record<string, unknown>, accessToken: string): Promise<T> {
-  const res = await timedFetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+  const res = await timedFetch(`${supabaseBase()}/rest/v1/rpc/${encodeURIComponent(fn)}`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_ANON_KEY,
@@ -84,7 +87,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>, accessTo
 
 export async function select<T>(resource: string, query: Record<string, string>, accessToken: string): Promise<T> {
   const params = new URLSearchParams(query)
-  const res = await timedFetch(`${SUPABASE_URL}/rest/v1/${resource}?${params}`, {
+  const res = await timedFetch(`${supabaseBase()}/rest/v1/${encodeURIComponent(resource)}?${params}`, {
     headers: { apikey: SUPABASE_ANON_KEY, authorization: `Bearer ${accessToken}`, "Accept-Profile": "api" },
     cache: "no-store",
   })

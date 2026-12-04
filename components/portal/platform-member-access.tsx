@@ -1,10 +1,11 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDown, ChevronRight, Lock, LoaderCircle, MoreHorizontal } from "lucide-react"
 import { rpc } from "@/lib/portal/api"
 import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { permissionLabel } from "@/lib/portal/perm-label"
+import { IsoDateInput } from "@/components/sentriq/iso-date-input"
 import { PortalError, PortalLoading } from "./states"
 import { ROLE_PRESETS, isOperational, presetKeys, type RolePreset } from "@/lib/portal/presets"
 
@@ -66,6 +67,10 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
   const t = useT()
   const fe = useFriendlyError()
   const lang = usePortalLang()
+  const tokenRef = useRef(accessToken)
+  tokenRef.current = accessToken
+  const menuRef = useRef<HTMLDetailsElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [data, setData] = useState<EffectiveAccess | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
@@ -88,26 +93,61 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
   const [addExpires, setAddExpires] = useState("")
   const [addReason, setAddReason] = useState("")
   const [mine, setMine] = useState<GrantRow[]>([])
+  const [delegateLoadError, setDelegateLoadError] = useState<string | null>(null)
   const [delSource, setDelSource] = useState("")
   const [delExpires, setDelExpires] = useState("")
   const [delReason, setDelReason] = useState("")
   const [revokeId, setRevokeId] = useState<string | null>(null)
   const [revokeReason, setRevokeReason] = useState("")
 
+  const selfMembershipId = company?.selfMembershipId ?? null
+
   useEffect(() => {
     let active = true
     setError(null)
-    rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: member.membershipId }, accessToken)
+    const token = tokenRef.current
+    rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: member.membershipId }, token)
       .then((r) => { if (active) { setData(r); setChanges({}) } })
       .catch((e) => { if (active) setError(fe(e)) })
-    if (company?.selfMembershipId) {
-      rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: company.selfMembershipId }, accessToken)
-        .then((r) => { if (active) setMine((r.entitlement_grants ?? []).filter((g) => g.status === "live" && g.can_use && g.can_delegate && !g.delegated_from_grant_id)) })
-        .catch(() => { if (active) setMine([]) })
+    if (selfMembershipId) {
+      setDelegateLoadError(null)
+      rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: selfMembershipId }, token)
+        .then((r) => {
+          if (!active) return
+          setMine((r.entitlement_grants ?? []).filter((g) => g.status === "live" && g.can_use && g.can_delegate && !g.delegated_from_grant_id))
+          setDelegateLoadError(null)
+        })
+        .catch((e) => { if (active) { setMine([]); setDelegateLoadError(fe(e)) } })
+    } else {
+      setMine([])
+      setDelegateLoadError(null)
     }
     return () => { active = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken, tenantId, member.membershipId, tick])
+  }, [tenantId, member.membershipId, tick, selfMembershipId])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && menuRef.current?.open) {
+        menuRef.current.open = false
+        setMenuOpen(false)
+        menuRef.current.querySelector("summary")?.focus()
+      }
+    }
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current?.open && !menuRef.current.contains(e.target as Node)) {
+        menuRef.current.open = false
+        setMenuOpen(false)
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("pointerdown", onPointerDown)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("pointerdown", onPointerDown)
+    }
+  }, [menuOpen])
 
   // A Deny is locked for this person when someone else placed it and that someone is
   // a Superadmin, no longer active, or not in this company. The server enforces the same
@@ -177,6 +217,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
   const saveDecisions = async () => {
     setBusy(true); setActionError(null)
     const entries = Object.entries(changes)
+    const token = tokenRef.current
     let saved = 0
     try {
       for (const [key, choice] of entries) {
@@ -184,18 +225,18 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
           if (choice === "default") {
             await rpc("clear_member_permission_decision", {
               p_tenant_id: tenantId, p_membership_id: member.membershipId, p_permission_key: key, p_reason: reason.trim(),
-            }, accessToken)
+            }, token)
           } else {
             await rpc("set_member_permission_decision", {
               p_tenant_id: tenantId, p_membership_id: member.membershipId, p_permission_key: key,
               p_decision: choice, p_scope_kind: "tenant", p_site_id: null, p_org_unit_id: null, p_task_kind: null, p_task_id: null,
               p_can_read: choice === "allow", p_can_write: choice === "allow", p_ends_at: null, p_exception_kind: null, p_reason: reason.trim(),
-            }, accessToken)
+            }, token)
           }
         } else {
           await rpc("platform_set_member_decision", {
             p_tenant_id: tenantId, p_membership_id: member.membershipId, p_permission_key: key, p_choice: choice, p_reason: reason.trim(),
-          }, accessToken)
+          }, token)
         }
         saved += 1
       }
@@ -227,18 +268,18 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
       p_reason: addReason.trim(), p_can_use: addMode === "exception",
       p_can_delegate: addMode === "exception" && addDelegate,
       p_expires_at: addExpires ? new Date(`${addExpires}T23:59:59Z`).toISOString() : null,
-    }, accessToken)
+    }, tokenRef.current)
   }, () => { setAddReason(""); setAddKey(""); setAddExpires(""); setAddDelegate(false) })
 
   const revoke = () => run(async () => {
-    await rpc(company ? "revoke_delegated_entitlement" : "platform_revoke_member_entitlement", { p_grant_id: revokeId, p_reason: revokeReason.trim() }, accessToken)
+    await rpc(company ? "revoke_delegated_entitlement" : "platform_revoke_member_entitlement", { p_grant_id: revokeId, p_reason: revokeReason.trim() }, tokenRef.current)
   }, () => { setRevokeId(null); setRevokeReason("") })
 
   const delegate = () => run(async () => {
     await rpc("delegate_member_entitlement", {
       p_tenant_id: tenantId, p_source_grant_id: delSource, p_target_membership_id: member.membershipId,
       p_reason: delReason.trim(), p_expires_at: delExpires ? new Date(`${delExpires}T23:59:59Z`).toISOString() : null,
-    }, accessToken)
+    }, tokenRef.current)
   }, () => { setDelSource(""); setDelExpires(""); setDelReason("") })
 
   if (readOnly) {
@@ -252,7 +293,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
 
   return (
     <div className="access-editor" data-testid="effective-access">
-      <h3>{t("ea.title", { name: member.displayName ?? member.email ?? "" })}</h3>
+      <h3><bdi>{t("ea.title", { name: member.displayName ?? member.email ?? "" })}</bdi></h3>
       <p className="access-audit-note">{t("ea.level")}: <strong>{t(`level.${data.membership.role}` as CopyKey)}</strong></p>
       {readOnly ? <p className="access-readonly-note" role="note" data-testid="readonly-note"><Lock size={14} aria-hidden="true" /> {t("ea.managedByOperator")}</p> : null}
 
@@ -285,7 +326,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
               <button key={f} type="button" aria-pressed={permFilter === f} className={`seg-option${permFilter === f ? " seg-on-default" : ""}`} onClick={() => setPermFilter(f)}>{t(`ea.perms.filter.${f}` as CopyKey)}</button>
             ))}
           </div>
-          <details className="row-menu">
+          <details ref={menuRef} className="row-menu" onToggle={(e) => setMenuOpen(e.currentTarget.open)}>
             <summary aria-label={t("more.options")} title={t("more.options")}><MoreHorizontal size={16} aria-hidden="true" /></summary>
             <div className="row-menu-list">
               <label className="access-keys-toggle"><input type="checkbox" checked={showKeys} onChange={(e) => setShowKeys(e.target.checked)} /> {t("ea.perms.showKeys")}</label>
@@ -303,14 +344,15 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
           const restricted = allRows.filter((p) => p.entitlement_state === "restricted").length
           const exceptions = allRows.filter((p) => p.entitlement_state === "personal_exception").length
           const unsaved = allRows.filter((p) => changes[p.permission_key] !== undefined).length
+          const modLabel = tryCopy(lang, `module.${moduleKey}`)
           return (
           <div key={moduleKey} className="access-group">
             <h5 className="access-group-head">
               <button type="button" className="access-group-toggle" aria-expanded={isOpen} aria-controls={bodyId}
                 onClick={() => setOpenGroups((g) => ({ ...g, [moduleKey]: !(searching || g[moduleKey] === true) }))}>
                 {isOpen ? <ChevronDown size={16} aria-hidden="true" className="access-chevron" /> : <ChevronRight size={16} aria-hidden="true" className="access-chevron" />}
-                <strong>{tryCopy(lang, `module.${moduleKey}`) ?? moduleKey}</strong>
-                {showKeys ? <code>{moduleKey}</code> : null}
+                <strong>{modLabel ? <bdi>{modLabel}</bdi> : <bdi dir="ltr">{moduleKey}</bdi>}</strong>
+                {showKeys ? <code><bdi dir="ltr">{moduleKey}</bdi></code> : null}
                 <span className="access-group-summary">
                   <span className="ux-badge b-grey">{t("ea.group.count", { count: allRows.length })}</span>
                   {denied > 0 ? <span className="ux-badge b-red">{t("ea.group.denied", { count: denied })}</span> : null}
@@ -320,15 +362,17 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
                 </span>
               </button>
             </h5>
-            <div id={bodyId} role="region" aria-label={tryCopy(lang, `module.${moduleKey}`) ?? moduleKey} hidden={!isOpen}>
+            <div id={bodyId} role="region" aria-label={modLabel ?? moduleKey} hidden={!isOpen}>
             {rows.map((p) => {
               const choice = changes[p.permission_key] ?? currentChoice(p)
               const canAllow = p.entitlement_state === "company" || p.entitlement_state === "personal_exception"
               const locked = denyLocked(p)
+              const protectedAllow = allowProtected(p)
+              const rowLocked = locked || protectedAllow
               const opts: { v: Choice; label: string; disabled: boolean }[] = [
-                { v: "default", label: t("ea.perms.choice.default"), disabled: locked },
-                { v: "allow", label: t("ea.perms.choice.allow"), disabled: locked || (!canAllow && choice !== "allow") },
-                { v: "deny", label: t("ea.perms.choice.deny"), disabled: locked },
+                { v: "default", label: t("ea.perms.choice.default"), disabled: rowLocked },
+                { v: "allow", label: t("ea.perms.choice.allow"), disabled: rowLocked || (!canAllow && choice !== "allow") },
+                { v: "deny", label: t("ea.perms.choice.deny"), disabled: rowLocked },
               ]
               const setChoice = (v: Choice) => setChanges((c) => {
                 const next = { ...c }
@@ -338,7 +382,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
               return (
                 <div key={p.permission_key} className="access-row" data-permission={p.permission_key}>
                   <div>
-                    <strong>{permLabel(p, moduleKey)}</strong>{showKeys ? <> <code className="platform-muted">{p.permission_key}</code></> : null}
+                    <strong>{permLabel(p, moduleKey)}</strong>{showKeys ? <> <code className="platform-muted"><bdi dir="ltr">{p.permission_key}</bdi></code></> : null}
                     <div>
                       <span className={`ux-badge ${badgeFor(p.entitlement_state)}`}>{t(`ea.ent.${p.entitlement_state}` as CopyKey)}</span>{" "}
                       <span className={`ux-badge ${badgeFor(p.functional_state)}`}>{t(`ea.fn.${p.functional_state}` as CopyKey)}</span>{" "}
@@ -347,7 +391,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
                       </span>
                       {p.lapsed ? <span className="ux-badge b-grey"> {t(p.lapsed.kind === "revoked" ? "ea.lapsed.revoked" : "ea.lapsed.expired", { date: fmt(p.lapsed.at) })}</span> : null}
                     </div>
-                    {p.decision.reason ? <div className="platform-muted">{p.decision.reason}</div> : null}
+                    {p.decision.reason ? <div className="platform-muted"><bdi>{p.decision.reason}</bdi></div> : null}
                   </div>
                   {canPermissions ? (
                     <div>
@@ -358,7 +402,9 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
                             className={`seg-option${choice === o.v ? ` seg-on-${o.v}` : ""}`} onClick={() => setChoice(o.v)}>{o.label}</button>
                         ))}
                       </div>
-                      {locked ? <div className="platform-muted" role="note">{t("ea.lock.deny")}</div> : null}
+                      {locked ? <div className="platform-muted" role="note">{t("ea.lock.deny")}</div>
+                        : protectedAllow ? <div className="platform-muted" role="note">{t("err.operatorOrigin")}</div>
+                        : null}
                     </div>
                   ) : null}
                 </div>
@@ -392,60 +438,71 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
         <summary>{t("ea.advanced.title")}</summary>
       <section aria-label={t("ea.company.title")}>
         <h4>{t("ea.company.title")}</h4>
-        <table className="data-table">
-          <thead><tr><th>{t("ea.module")}</th><th>{t("ea.company.entitled")}</th><th>{t("ea.ent.company")}</th></tr></thead>
-          <tbody>
-            {data.modules.map((m) => (
-              <tr key={m.module_key}>
-                <td><code>{tryCopy(lang, `module.${m.module_key}`) ?? m.module_key}</code></td>
-                <td>{m.company_entitled ? t("ea.company.entitled") : t("ea.company.notEntitled")}</td>
-                <td><span className={`ux-badge ${badgeFor(m.state)}`}>{t(`ea.ent.${m.state}` as CopyKey)}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead><tr><th>{t("ea.module")}</th><th>{t("ea.company.entitled")}</th><th>{t("ea.ent.company")}</th></tr></thead>
+            <tbody>
+              {data.modules.map((m) => {
+                const modLabel = tryCopy(lang, `module.${m.module_key}`)
+                return (
+                  <tr key={m.module_key}>
+                    <td data-label={t("ea.module")}>{modLabel ? <bdi>{modLabel}</bdi> : <code><bdi dir="ltr">{m.module_key}</bdi></code>}</td>
+                    <td data-label={t("ea.company.entitled")}>{m.company_entitled ? t("ea.company.entitled") : t("ea.company.notEntitled")}</td>
+                    <td data-label={t("ea.ent.company")}><span className={`ux-badge ${badgeFor(m.state)}`}>{t(`ea.ent.${m.state}` as CopyKey)}</span></td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section aria-label={t("ea.personal.title")}>
         <h4>{t("ea.personal.title")}</h4>
         {data.entitlement_grants.length === 0 ? <p className="platform-muted">{t("ea.personal.empty")}</p> : (
-          <table className="data-table">
-            <thead><tr><th>{t("ea.personal.kind")}</th><th>{t("ea.personal.target")}</th><th>{t("ea.personal.window")}</th><th>{t("ea.personal.delegate")}</th><th>{t("ea.personal.status")}</th><th>{t("ea.personal.reason")}</th><th></th></tr></thead>
-            <tbody>
-              {data.entitlement_grants.map((g) => (
-                <tr key={g.grant_id}>
-                  <td><span className={`ux-badge ${g.can_use ? "b-blue" : "b-red"}`}>{g.can_use ? t("ea.kind.exception") : t("ea.kind.restriction")}</span></td>
-                  <td><code>{g.feature_key ?? g.module_key}</code>{g.delegated_from_grant_id ? <div className="platform-muted">{t("ea.personal.delegated")}</div> : null}</td>
-                  <td>{g.permanent ? `${fmt(g.starts_at)} · ${t("ea.personal.permanent")}` : t("ea.personal.until", { from: fmt(g.starts_at), to: fmt(g.expires_at) })}</td>
-                  <td>{g.can_delegate ? "✓" : "—"}</td>
-                  <td><span className={`ux-badge ${badgeFor(g.status)}`}>{t(`ea.status.${g.status}` as CopyKey)}</span></td>
-                  <td style={{ overflowWrap: "anywhere", paddingInlineEnd: 12 }}>{g.status === "revoked" && g.revoke_reason ? `${g.reason} / ${g.revoke_reason}` : g.reason}</td>
-                  <td>
-                    {(!readOnly && (company ? (g.status === "live" && !!g.delegated_from_grant_id && g.delegated_by === company.selfUserId) : (canEntitlements && g.status === "live" && !g.delegated_from_grant_id))) ? (
-                      revokeId === g.grant_id ? (
-                        <span className="access-save-row">
-                          <input value={revokeReason} onChange={(e) => setRevokeReason(e.target.value)} placeholder={t("ea.personal.revokeReason")} aria-label={t("ea.personal.revokeReason")} />
-                          <button type="button" className="button-primary" disabled={busy || revokeReason.trim().length < 3} onClick={revoke}>{t("ea.personal.revoke")}</button>
-                        </span>
-                      ) : <button type="button" className="button-outline" onClick={() => setRevokeId(g.grant_id)}>{t("ea.personal.revoke")}</button>
-                    ) : null}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="table-scroll">
+            <table className="data-table">
+              <thead><tr><th>{t("ea.personal.kind")}</th><th>{t("ea.personal.target")}</th><th>{t("ea.personal.window")}</th><th>{t("ea.personal.delegate")}</th><th>{t("ea.personal.status")}</th><th>{t("ea.personal.reason")}</th><th><span className="sr-only">{t("actions.column")}</span></th></tr></thead>
+              <tbody>
+                {data.entitlement_grants.map((g) => (
+                  <tr key={g.grant_id}>
+                    <td data-label={t("ea.personal.kind")}><span className={`ux-badge ${g.can_use ? "b-blue" : "b-red"}`}>{g.can_use ? t("ea.kind.exception") : t("ea.kind.restriction")}</span></td>
+                    <td data-label={t("ea.personal.target")}><div className="cell-stack"><code><bdi dir="ltr">{g.feature_key ?? g.module_key}</bdi></code>{g.delegated_from_grant_id ? <div className="platform-muted">{t("ea.personal.delegated")}</div> : null}</div></td>
+                    <td data-label={t("ea.personal.window")}>{g.permanent ? `${fmt(g.starts_at)} · ${t("ea.personal.permanent")}` : t("ea.personal.until", { from: fmt(g.starts_at), to: fmt(g.expires_at) })}</td>
+                    <td data-label={t("ea.personal.delegate")}>{g.can_delegate ? "✓" : "—"}</td>
+                    <td data-label={t("ea.personal.status")}><span className={`ux-badge ${badgeFor(g.status)}`}>{t(`ea.status.${g.status}` as CopyKey)}</span></td>
+                    <td data-label={t("ea.personal.reason")} style={{ overflowWrap: "anywhere", paddingInlineEnd: 12 }}><bdi>{g.status === "revoked" && g.revoke_reason ? `${g.reason} / ${g.revoke_reason}` : g.reason}</bdi></td>
+                    <td data-label={t("actions.column")}>
+                      {(!readOnly && (company ? (g.status === "live" && !!g.delegated_from_grant_id && g.delegated_by === company.selfUserId) : (canEntitlements && g.status === "live" && !g.delegated_from_grant_id))) ? (
+                        revokeId === g.grant_id ? (
+                          <span className="access-save-row">
+                            <input value={revokeReason} onChange={(e) => setRevokeReason(e.target.value)} placeholder={t("ea.personal.revokeReason")} aria-label={t("ea.personal.revokeReason")} />
+                            <button type="button" className="button-outline" disabled={busy} onClick={() => { setRevokeId(null); setRevokeReason("") }}>{t("companies.cancel")}</button>
+                            <button type="button" className="button-primary" disabled={busy || revokeReason.trim().length < 3} onClick={revoke}>{t("ea.personal.revoke")}</button>
+                          </span>
+                        ) : <button type="button" className="button-outline" onClick={() => { setRevokeId(g.grant_id); setRevokeReason("") }}>{t("ea.personal.revoke")}</button>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         {readOnly ? <p className="platform-muted" role="note">{t("ea.managedByOperator")}</p> : company ? (
           <div role="group" aria-label={t("ea.delegate.title")}>
             <p className="access-audit-note">{t("ea.company.noException")}</p>
-            {member.status !== "active" ? <p className="platform-muted">{t("ea.delegate.inactive")}</p> : mine.length === 0 ? <p className="platform-muted">{t("ea.delegate.none")}</p> : (
+            {member.status !== "active" ? <p className="platform-muted">{t("ea.delegate.inactive")}</p>
+              : delegateLoadError ? <p className="inspection-alert" role="alert">{delegateLoadError}</p>
+              : mine.length === 0 ? <p className="platform-muted">{t("ea.delegate.none")}</p>
+              : (
               <div className="access-save-row">
                 <strong>{t("ea.delegate.title")}</strong>
                 <select value={delSource} onChange={(e) => setDelSource(e.target.value)} aria-label={t("ea.delegate.source")}>
                   <option value="">—</option>
                   {mine.map((g) => <option key={g.grant_id} value={g.grant_id}>{g.feature_key ?? g.module_key}</option>)}
                 </select>
-                <label>{t("ea.add.expires")} <input type="date" min={new Date().toISOString().slice(0, 10)} value={delExpires} onChange={(e) => setDelExpires(e.target.value)} /></label>
+                <label>{t("ea.add.expires")} <IsoDateInput language={lang} value={delExpires} onCommit={setDelExpires} /></label>
                 <input value={delReason} onChange={(e) => setDelReason(e.target.value)} placeholder={t("ea.personal.reason")} aria-label={t("ea.personal.reason")} />
                 <button type="button" className="button-primary" disabled={busy || !delSource || delReason.trim().length < 3} onClick={delegate}>
                   {busy ? <LoaderCircle size={14} className="spin" /> : null} {t("ea.delegate.submit")}
@@ -467,7 +524,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
               <option value="">—</option>
               {targets.map((k) => <option key={k} value={k}>{k}</option>)}
             </select>
-            <label>{t("ea.add.expires")} <input type="date" min={new Date().toISOString().slice(0, 10)} value={addExpires} onChange={(e) => setAddExpires(e.target.value)} /></label>
+            <label>{t("ea.add.expires")} <IsoDateInput language={lang} value={addExpires} onCommit={setAddExpires} /></label>
             {addMode === "exception" ? (
               <label><input type="checkbox" checked={addDelegate} onChange={(e) => setAddDelegate(e.target.checked)} /> {t("ea.add.delegate")}</label>
             ) : null}

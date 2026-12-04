@@ -9,19 +9,45 @@ export interface PortalSession {
   email: string
 }
 
+function sameSession(prev: PortalSession | null, next: PortalSession | null): PortalSession | null {
+  if (!next) return null
+  if (
+    prev &&
+    prev.accessToken === next.accessToken &&
+    prev.userId === next.userId &&
+    prev.email === next.email
+  ) {
+    return prev
+  }
+  return next
+}
+
 export function usePortalSession() {
   const [session, setSession] = useState<PortalSession | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let active = true
-    getSupabase().auth.getSession().then(({ data }) => {
-      if (!active) return
-      setSession(data.session ? { accessToken: data.session.access_token, userId: data.session.user.id, email: data.session.user.email ?? "" } : null)
-      setLoading(false)
-    })
+    getSupabase().auth.getSession()
+      .then(({ data }) => {
+        if (!active) return
+        const next: PortalSession | null = data.session
+          ? { accessToken: data.session.access_token, userId: data.session.user.id, email: data.session.user.email ?? "" }
+          : null
+        setSession((prev) => sameSession(prev, next))
+        setLoading(false)
+      })
+      .catch(() => {
+        if (active) {
+          setSession(null)
+          setLoading(false)
+        }
+      })
     const { data: sub } = getSupabase().auth.onAuthStateChange((_event, s) => {
-      setSession(s ? { accessToken: s.access_token, userId: s.user.id, email: s.user.email ?? "" } : null)
+      const next: PortalSession | null = s
+        ? { accessToken: s.access_token, userId: s.user.id, email: s.user.email ?? "" }
+        : null
+      setSession((prev) => sameSession(prev, next))
     })
     return () => { active = false; sub.subscription.unsubscribe() }
   }, [])

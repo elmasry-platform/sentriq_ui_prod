@@ -244,6 +244,61 @@ export function validateAnswer(question: Question, value: unknown): string | und
   if (question.validation.maxLength && String(value).length > question.validation.maxLength) return `Maximum length is ${question.validation.maxLength}.`
 }
 
+export function localizeAnswerError(question: Question, value: unknown, locale: "en" | "ar"): string | undefined {
+  const err = validateAnswer(question, value)
+  if (!err || locale === "en") return err
+  const exact: Record<string, string> = {
+    "This field is required.": "هذا الحقل مطلوب.",
+    "Enter a whole number.": "أدخل عددًا صحيحًا.",
+    "Enter a number within the configured bounds.": "أدخل رقمًا ضمن الحدود المحددة.",
+    "Number exceeds the configured decimal precision.": "يتجاوز الرقم الدقة العشرية المحددة.",
+    "Enter a valid date.": "أدخل تاريخًا صالحًا.",
+    "Date is outside the configured range.": "التاريخ خارج النطاق المحدد.",
+    "Enter a valid date and time.": "أدخل تاريخًا ووقتًا صالحين.",
+    "Enter a valid time in 24-hour format.": "أدخل وقتًا صالحًا بصيغة 24 ساعة.",
+    "Enter latitude (−90 to 90) and longitude (−180 to 180).": "أدخل خط العرض (90− إلى 90) وخط الطول (180− إلى 180).",
+    "Choose one or more valid options.": "اختر خيارًا صالحًا واحدًا أو أكثر.",
+    "Choose a valid option.": "اختر خيارًا صالحًا.",
+    "Choose one or more files.": "اختر ملفًا واحدًا أو أكثر.",
+    "A selected file exceeds the configured size limit.": "يتجاوز أحد الملفات المختارة الحد الأقصى للحجم المحدد.",
+    "A selected file has an unsupported type.": "نوع أحد الملفات المختارة غير مدعوم.",
+    "Code is longer than the configured maximum.": "الرمز أطول من الحد الأقصى المحدد.",
+    "Code does not match the configured pattern.": "الرمز لا يطابق النمط المحدد.",
+    "Configured pattern is invalid.": "النمط المحدد غير صالح.",
+    "Enter repeating rows.": "أدخل صفوفًا متكررة.",
+    "Row count is outside the configured range.": "عدد الصفوف خارج النطاق المحدد.",
+    "Acknowledgment is required.": "الإقرار مطلوب.",
+    "Choose yes or no.": "اختر نعم أو لا.",
+  }
+  if (exact[err]) return exact[err]
+  if (err.startsWith("Minimum length is ")) {
+    return `الحد الأدنى للطول هو ${localDigits(String(question.config.minLength), "ar")}.`
+  }
+  if (err.startsWith("Maximum length is ")) {
+    const limit = question.type === "short_text" || question.type === "long_text"
+      ? (question.config.maxLength ?? question.validation.maxLength)
+      : question.validation.maxLength
+    return `الحد الأقصى للطول هو ${localDigits(String(limit), "ar")}.`
+  }
+  if (err.startsWith("Choose no more than ")) {
+    return `لا تختر أكثر من ${localDigits(String(question.config.maxFiles), "ar")} ملفات.`
+  }
+  if (question.type === "repeat_group" && Array.isArray(value)) {
+    const children = question.config.children ?? []
+    for (const [rowIndex, row] of value.entries()) {
+      for (const child of children) {
+        const childValue = row && typeof row === "object" ? (row as Record<string, unknown>)[child.id] : undefined
+        const childName = child.label.ar || child.label.en
+        const rowNum = localDigits(String(rowIndex + 1), "ar")
+        if (child.required && (childValue == null || childValue === "")) return `الصف ${rowNum}: ${childName} مطلوب.`
+        if (child.type === "integer" && childValue !== "" && childValue != null && !Number.isInteger(Number(childValue))) return `الصف ${rowNum}: أدخل عددًا صحيحًا لحقل ${childName}.`
+        if (child.type === "decimal" && childValue !== "" && childValue != null && !Number.isFinite(Number(childValue))) return `الصف ${rowNum}: أدخل رقمًا لحقل ${childName}.`
+      }
+    }
+  }
+  return err
+}
+
 export function conditionMatches(rule: Condition, answer: unknown, sourceType?: FieldType): boolean {
   const comparable = (value: unknown): number => {
     if (sourceType === "time") { const [hours, minutes] = String(value).split(":").map(Number); return hours * 60 + minutes }

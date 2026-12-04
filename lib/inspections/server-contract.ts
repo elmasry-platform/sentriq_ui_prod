@@ -33,7 +33,13 @@ export function codeFromHttp(status: number, body: { code?: string; reason?: str
   if (status === 504) return "database_timeout" // Backend 3 s DB timeout: outcome UNKNOWN. Reads and sync may be sent again unchanged; other writes: re-read first. Never a plain failure.
   if (status === 408) return "busy_retry" // timeout: wait and try again, never blocked
   if (status === 502 || status >= 500) return "database_error" // any other 5xx: wait and try again, never blocked
-  return normalizeServerCode(body?.code ?? body?.reason)
+  const raw = body?.code ?? body?.reason
+  if (!raw) {
+    if (status === 403) return "FORBIDDEN"
+    if (status === 404) return "NOT_FOUND"
+    if (status === 400) return "validation_failed"
+  }
+  return normalizeServerCode(raw)
 }
 export const retryAfterMs = (header: string | null | undefined): number => { const n = Number(header); return (Number.isFinite(n) && n > 0 ? Math.min(n, 60) : DEFAULT_RETRY_AFTER_SECONDS) * 1000 }
 

@@ -2,6 +2,7 @@
 
 import { applyLanguage, readLanguage } from "@/lib/sentriq/language"
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from "react"
+import { ApiError } from "./api"
 import { COPY } from "./copy"
 
 export type PortalLang = "en" | "ar"
@@ -125,6 +126,9 @@ export function friendlyErrorLang(lang: PortalLang, error: unknown): string {
     request_timeout: "err.timeout",
     request_offline: "err.offline",
     request_failed_401: "err.session",
+    invalid_or_expired_token: "err.session",
+    http_401: "err.session",
+    session_expired: "err.session",
     request_failed_403: "err.denied",
     request_failed_404: "err.notFound",
     request_failed_429: "err.throttled",
@@ -132,6 +136,14 @@ export function friendlyErrorLang(lang: PortalLang, error: unknown): string {
   if (/Could not find the function|schema cache|PGRST202/i.test(raw)) return t(lang, "err.notReady")
   if (raw && codeMap[raw]) return t(lang, codeMap[raw])
   if (/^[a-z0-9_]+_not_authorized$/.test(raw)) return t(lang, "err.withdrawn")
+  const status = error instanceof ApiError ? error.status
+    : (typeof error === "object" && error !== null && "status" in error && typeof (error as { status: unknown }).status === "number")
+      ? (error as { status: number }).status
+      : undefined
+  if (status === 401) return t(lang, "err.session")
+  if (status === 403) return t(lang, "err.denied")
+  if (status === 404) return t(lang, "err.notFound")
+  if (status === 429) return t(lang, "err.throttled")
   if (/^[a-z0-9_]+$/.test(raw) || !raw) return t(lang, "generic.failed")
   return raw
 }

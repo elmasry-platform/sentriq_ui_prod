@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { MIN_RETIRE_REASON, reasonTooShort, readCompare, versionNumbers, allowedActions, appliedAfter, cleanText, textRequired, buildFormBody, checkNewForm, definitionSummary, isOutcomeUnknown, pickTitle, statusKnown, verifyAfterUnknown } from "./backend-forms.ts"
 import { createBackendClient, type ClientFetch } from "../server/client.ts"
 import { SERVER_ERROR_TEXT } from "../inspections/server-error-text.ts"
+import { defaultConfig } from "./domain.ts"
 
 test("pickTitle: reader language first, then the other, then any, never empty", () => {
   assert.equal(pickTitle({ title: { en: "Fire", ar: "حريق" } }, "ar"), "حريق")
@@ -109,7 +110,7 @@ test("retire reason: 5 or more characters after trimming", () => {
   assert.ok(reasonTooShort("  abcd ") && reasonTooShort("") && !reasonTooShort(" abcde "))
 })
 
-import { toBuilderForm, fromBuilderForm } from "./backend-forms.ts"
+import { toBuilderForm, fromBuilderForm, questionTitleMap } from "./backend-forms.ts"
 import { createQuestion } from "./domain.ts"
 test("builder round trip: questions and sections go to the definition, server columns stay out", () => {
   const form = toBuilderForm({ id: "f1", title: { en: "T", ar: "" }, category: "Safety", revision: 3, definition: {} })
@@ -142,3 +143,133 @@ test("toBuilderForm fills the blocks a partial server definition is missing, so 
   assert.deepEqual(form.sections[0].description, { en: "", ar: "" })
   assert.deepEqual(form.sections[0].title, { en: "", ar: "" })
 })
+
+test("questionTitleMap resolves EN/AR with cross-language fallback and handles invalid definitions defensively", () => {
+  for (const bad of [null, undefined, 42, "str", [], {}, { questions: "not-array" }]) {
+    assert.deepEqual(questionTitleMap(bad, "en"), {})
+    assert.deepEqual(questionTitleMap(bad, "ar"), {})
+  }
+  const def = {
+    questions: [
+      null,
+      { id: "", title: { en: "Ignored" } },
+      { id: "q1", title: { en: "  Fire Exit  ", ar: "مخرج الطوارئ" } },
+      { id: "q2", title: { en: "Only EN" } },
+      { id: "q3", title: { ar: "عربي فقط" } },
+      { id: "q4", title: { fr: "Autre" } },
+      { id: "q5", title: { en: "   ", ar: "" } },
+    ],
+  }
+  assert.deepEqual(questionTitleMap(def, "en"), {
+    q1: "Fire Exit",
+    q2: "Only EN",
+    q3: "عربي فقط",
+    q4: "Autre",
+  })
+  assert.deepEqual(questionTitleMap(def, "ar"), {
+    q1: "مخرج الطوارئ",
+    q2: "Only EN",
+    q3: "عربي فقط",
+    q4: "Autre",
+  })
+})
+
+test("toBuilderForm merges edited metadata over stale definition and defaults missing snapshot revision to 0", () => {
+  const form = toBuilderForm({
+    id: "f-snap",
+    title: { en: "Edited EN Title", ar: "عنوان معدل" },
+    category: "Operations",
+    revision: undefined as never,
+    definition: {
+      title: { en: "Stale Title", ar: "قديم" },
+      category: "OldCategory",
+      status: "Published",
+      revision: 99,
+      sections: [],
+      questions: "bad",
+    },
+  })
+  assert.equal(form.id, "f-snap")
+  assert.deepEqual(form.title, { en: "Edited EN Title", ar: "عنوان معدل" })
+  assert.equal(form.category, "Operations")
+  assert.equal(form.revision, 0)
+  assert.equal(form.status, "Draft")
+  assert.equal(form.sections.length, 1)
+  assert.deepEqual(form.questions, [])
+  assert.deepEqual(form.publishedVersions, [])
+})
+
+test("toBuilderForm defaults missing question scoring, conditions, validation, config, title, and help so InspectionBuilder never throws", () => {
+  const form = toBuilderForm({
+    id: "f-incomplete-q",
+    title: { en: "Server Form", ar: "نموذج" },
+    category: "Safety",
+    revision: 2,
+    definition: {
+      sections: [{ id: "sec-1", title: { en: "Section 1", ar: "" }, description: { en: "", ar: "" }, questionIds: ["q1", "q2", "q3"] }],
+      questions: [
+        // Answerable question omitting scoring, conditions, validation, config, title, help, sectionId, required
+        { id: "q1", type: "short_text" },
+        // Instruction question omitting scoring and optional objects
+        { id: "q2", type: "instruction" },
+        // Partial scoring and malformed nested objects
+        {
+          id: "q3",
+          type: "boolean",
+          required: true,
+          title: null,
+          help: "bad",
+          validation: [],
+          config: null,
+          conditions: "bad",
+          scoring: { weight: 3, passValue: true, denominator: "all" },
+        },
+      ],
+    },
+  })
+
+  assert.equal(form.questions.length, 3)
+
+  const [q1, q2, q3] = form.questions
+  assert.equal(q1.sectionId, "sec-1")
+  assert.equal(q1.required, false)
+  assert.deepEqual(q1.title, { en: "", ar: "" })
+  assert.deepEqual(q1.help, { en: "", ar: "" })
+  assert.deepEqual(q1.validation, {})
+  assert.deepEqual(q1.config, defaultConfig("short_text"))
+  assert.deepEqual(q1.conditions, [])
+  assert.deepEqual(q1.scoring, {
+    weight: 1,
+    included: true,
+    naAllowed: false,
+    unknownAllowed: false,
+    denominator: "answered",
+  })
+
+  assert.deepEqual(q2.scoring, {
+    weight: 1,
+    included: false,
+    naAllowed: false,
+    unknownAllowed: false,
+    denominator: "answered",
+  })
+
+  assert.equal(q3.required, true)
+  assert.deepEqual(q3.title, { en: "", ar: "" })
+  assert.deepEqual(q3.help, { en: "", ar: "" })
+  assert.deepEqual(q3.validation, {})
+  assert.deepEqual(q3.config, defaultConfig("boolean"))
+  assert.deepEqual(q3.conditions, [])
+  assert.deepEqual(q3.scoring, {
+    weight: 3,
+    included: true,
+    passValue: true,
+    naAllowed: false,
+    unknownAllowed: false,
+    denominator: "all",
+  })
+
+  // Regression guard: reading scoring.included on every question must never throw
+  assert.deepEqual(form.questions.map((q) => q.scoring.included), [true, false, true])
+})
+
