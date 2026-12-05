@@ -73,11 +73,11 @@ test("forms wrappers use the doc's verbs and paths", async () => {
 test("evidence wrappers: intent, status, confirm, download, discard use the doc's paths and bodies", async () => {
   const m = mk(Array.from({ length: 5 }, () => ({ status: 200, body: {} })))
   await m.client.evidenceIntent({ tenantId: "t", clientEvidenceId: "c", linkedType: "inspection", linkedId: "i", fileName: "a.png", mimeType: "image/png", bytes: 5 })
-  await m.client.evidenceStatus("e1")
+  await m.client.evidenceStatus("e1", "t")
   await m.client.confirmEvidence("e1", { tenantId: "t", sha256: "ab" })
   await m.client.evidenceDownload("e1", "t")
   await m.client.discardEvidence("e1", { tenantId: "t" })
-  assert.deepEqual(m.calls.map((c) => `${c.init.method} ${c.url.replace("https://be.test", "")}`), ["POST /v1/evidence/intents", "GET /v1/evidence/e1", "POST /v1/evidence/e1/confirm", "GET /v1/evidence/e1/download?tenantId=t", "POST /v1/evidence/e1/discard"])
+  assert.deepEqual(m.calls.map((c) => `${c.init.method} ${c.url.replace("https://be.test", "")}`), ["POST /v1/evidence/intents", "GET /v1/evidence/e1?tenantId=t", "POST /v1/evidence/e1/confirm", "GET /v1/evidence/e1/download?tenantId=t", "POST /v1/evidence/e1/discard"])
   assert.equal(JSON.parse(m.calls[0].init.body!).fileName, "a.png")
 })
 test("21st file and type refusals surface as rejected codes with UI text", async () => {
