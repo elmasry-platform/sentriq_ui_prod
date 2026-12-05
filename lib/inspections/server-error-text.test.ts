@@ -70,3 +70,19 @@ test("SERVER_ERROR_TEXT contains no internal draft or developer notes", () => {
   }
 })
 
+test("DB 084/090 evidence_object_changed and DB 088 schedule date limits have their own text", () => {
+  const changed = SERVER_ERROR_TEXT.evidence_object_changed
+  assert.match(changed.en, /changed after you uploaded/i)
+  assert.match(changed.ar, AR)
+  assert.notEqual(changed.en, SERVER_ERROR_TEXT.evidence_object_mismatch.en, "a changed object is its own state, not a generic mismatch")
+  const start = SERVER_ERROR_TEXT.schedule_start_too_far
+  assert.match(start.en, /two years/i)
+  assert.match(start.ar, AR)
+  const end = SERVER_ERROR_TEXT.schedule_end_too_far
+  assert.match(end.en, /20 years/i)
+  assert.match(end.ar, AR)
+  assert.notEqual(start.en, end.en)
+  // They must not fall back to the generic server-problem text.
+  assert.equal(serverErrorText("evidence_object_changed", "en"), changed.en)
+  assert.equal(serverErrorText("schedule_start_too_far", "ar"), start.ar)
+})
