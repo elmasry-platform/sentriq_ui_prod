@@ -24,7 +24,8 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
   const [statusFilter, setStatusFilter] = useState("")
   const [sites, setSites] = useState<DirectorySite[]>([])
   const [members, setMembers] = useState<DirectoryMember[]>([])
-  const [canManage, setCanManage] = useState(false)
+  // Manage is a site-scoped decision, so it is asked per site the findings belong to, not once for the company.
+  const [manageSites, setManageSites] = useState<Set<string>>(new Set())
   const [note, setNote] = useState<string | null>(null)
 
   const [openId, setOpenId] = useState<string | null>(null)
@@ -68,17 +69,24 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
       .catch(() => {
         if (live) setMembers([])
       })
-    authorize(tokenRef.current, tenantId, "hse.actions.manage", "create")
-      .then((allowed) => {
-        if (live) setCanManage(allowed)
-      })
-      .catch(() => {
-        if (live) setCanManage(false)
-      })
     return () => {
       live = false
     }
   }, [tenantId])
+
+  useEffect(() => {
+    if (!rows || rows.length === 0) return
+    const siteIds = Array.from(new Set(rows.map((r) => r.siteId)))
+    let live = true
+    Promise.all(
+      siteIds.map((siteId) => authorize(tokenRef.current, tenantId, "hse.actions.manage", "create", siteId).catch(() => false)),
+    ).then((allowed) => {
+      if (live) setManageSites(new Set(siteIds.filter((_, i) => allowed[i])))
+    })
+    return () => {
+      live = false
+    }
+  }, [rows, tenantId])
 
   const siteNames = useMemo(() => siteNameMap(sites), [sites])
   const owners = useMemo(
@@ -170,7 +178,7 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
                   <td>{t(`fstatus.${r.status}` as never)}</td>
                   <td className="platform-muted">{new Date(r.createdAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")}</td>
                   <td>
-                    {canManage && r.status === "open" ? (
+                    {manageSites.has(r.siteId) && r.status === "open" ? (
                       <button type="button" className="button-primary" onClick={() => startAction(r.id)}>
                         {t("findings.create")}
                       </button>
