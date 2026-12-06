@@ -51,6 +51,7 @@ import { evaluateConditions, getQuestionRuntimeStates, type Question } from "@/l
 import { failMessage } from "@/lib/forms/fail-text"
 import { publishedFormsOnly, publishedFormsQuery } from "@/lib/inspections/published-forms"
 import { getCapabilities, select } from "@/lib/portal/api"
+import { memberLabel, memberNameMap, siteLabel, siteNameMap, siteOptions, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
 import type { PortalRole } from "@/lib/portal/identity"
 import { dateLocale, friendlyErrorLang, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { BACKEND_URL } from "@/lib/portal/supabase"
@@ -162,6 +163,10 @@ export function InspectionsReal({
   const [observedSiteIds, setObservedSiteIds] = useState<string[]>([])
   const [resolvedMembershipId, setResolvedMembershipId] = useState<string | null>(membershipId ?? null)
   const [capsError, setCapsError] = useState<unknown>(null)
+  // Names for the ids the read routes return. Both reads are best effort: an empty or failed one
+  // leaves every screen on the id it shows today, never on a blank or a broken row.
+  const [sites, setSites] = useState<DirectorySite[] | null>(null)
+  const [directory, setDirectory] = useState<DirectoryMember[] | null>(null)
 
   const [rows, setRows] = useState<InspectionListItem[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
@@ -201,6 +206,32 @@ export function InspectionsReal({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantId])
+
+  useEffect(() => {
+    let active = true
+    client
+      .listSites(tenantId)
+      .then((r) => {
+        if (active) setSites(r.ok && Array.isArray(r.data) ? r.data : [])
+      })
+      .catch(() => {
+        if (active) setSites([])
+      })
+    select<DirectoryMember[]>(
+      "v_memberships",
+      { workspaceId: `eq.${tenantId}`, status: "eq.active", select: "id,membershipId,role,status,displayName,email" },
+      tokenRef.current,
+    )
+      .then((list) => {
+        if (active) setDirectory(Array.isArray(list) ? list : [])
+      })
+      .catch(() => {
+        if (active) setDirectory([])
+      })
+    return () => {
+      active = false
+    }
+  }, [client, tenantId])
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -269,6 +300,8 @@ export function InspectionsReal({
     () => extractSiteIds(capsSiteIds, rows ?? [], observedSiteIds),
     [capsSiteIds, rows, observedSiteIds],
   )
+  const siteNames = useMemo(() => siteNameMap(sites), [sites])
+  const memberNames = useMemo(() => memberNameMap(directory), [directory])
 
   if (openId) {
     const currentRow = rows?.find((r) => r.id === openId)
@@ -284,6 +317,8 @@ export function InspectionsReal({
         userId={userId}
         membershipId={resolvedMembershipId}
         role={role}
+        siteNames={siteNames}
+        memberNames={memberNames}
         failText={failText}
         initialMsg={openMsg}
         onBack={() => {
@@ -334,6 +369,7 @@ export function InspectionsReal({
             client={client}
             tenantId={tenantId}
             capsSiteIds={capsSiteIds}
+            sites={sites ?? []}
             discoveredSiteIds={allSiteIds}
             failText={failText}
             onStarted={(newId, first) => {
@@ -380,7 +416,7 @@ export function InspectionsReal({
             <option value="">{t("inspections.allSites")}</option>
             {allSiteIds.map((sid) => (
               <option key={sid} value={sid}>
-                {`\u2068${sid}\u2069`}
+                {`\u2068${siteLabel(siteNames, sid)}\u2069`}
               </option>
             ))}
           </select>
@@ -443,7 +479,7 @@ export function InspectionsReal({
                       {stKey ? t(stKey) : r.currentStage ? r.currentStage : "—"}
                     </td>
                     <td data-label={t("inspections.col.site")}>
-                      <bdi dir="ltr">{r.siteId}</bdi>
+                      <bdi>{siteLabel(siteNames, r.siteId)}</bdi>
                     </td>
                     <td data-label={t("inspections.col.revision")}>{localDigits(String(r.revision), lang)}</td>
                     <td data-label={t("inspections.col.updated")}>
@@ -499,6 +535,7 @@ function StartInspectionForm({
   client,
   tenantId,
   capsSiteIds,
+  sites,
   discoveredSiteIds,
   failText,
   onStarted,
@@ -507,6 +544,7 @@ function StartInspectionForm({
   client: Client
   tenantId: string
   capsSiteIds: string[]
+  sites: DirectorySite[]
   discoveredSiteIds: string[]
   failText: FailFn
   onStarted: (inspectionId: string, msg?: Msg) => void
@@ -523,11 +561,14 @@ function StartInspectionForm({
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<Msg>(null)
 
+  // Named sites when GET /v1/sites answered, the capability ids when it did not.
+  const siteChoices = useMemo(() => siteOptions(sites, capsSiteIds), [sites, capsSiteIds])
+
   useEffect(() => {
-    if (capsSiteIds.length > 0 && !siteId) {
-      setSiteId(capsSiteIds[0])
+    if (siteChoices.length > 0 && !siteId) {
+      setSiteId(siteChoices[0].id)
     }
-  }, [capsSiteIds, siteId])
+  }, [siteChoices, siteId])
 
   useEffect(() => {
     let active = true
@@ -653,11 +694,11 @@ function StartInspectionForm({
           </label>
           <label>
             {t("inspections.start.site")}
-            {capsSiteIds.length > 0 ? (
+            {siteChoices.length > 0 ? (
               <select value={siteId} onChange={(e) => setSiteId(e.target.value)} disabled={busy} required>
-                {capsSiteIds.map((sid) => (
-                  <option key={sid} value={sid}>
-                    {`\u2068${sid}\u2069`}
+                {siteChoices.map((choice) => (
+                  <option key={choice.id} value={choice.id}>
+                    {`\u2068${choice.label}\u2069`}
                   </option>
                 ))}
               </select>
@@ -722,6 +763,8 @@ function InspectionDetailView({
   userId,
   membershipId,
   role,
+  siteNames,
+  memberNames,
   failText,
   initialMsg,
   onBack,
@@ -736,6 +779,8 @@ function InspectionDetailView({
   userId: string
   membershipId: string | null
   role: PortalRole
+  siteNames: Map<string, string>
+  memberNames: Map<string, string>
   failText: FailFn
   initialMsg: Msg
   onBack: () => void
@@ -1711,13 +1756,13 @@ function InspectionDetailView({
             <div className="inspection-meta">
               <span>{t("inspections.col.site")}</span>
               <strong>
-                <bdi dir="ltr">{d.siteId}</bdi>
+                <bdi>{siteLabel(siteNames, d.siteId)}</bdi>
               </strong>
             </div>
             <div className="inspection-meta">
               <span>{t("inspections.detail.inspector")}</span>
               <strong>
-                <bdi dir="ltr">{d.inspectorMembershipId || d.inspectorId || "—"}</bdi>
+                <bdi>{memberLabel(memberNames, d.inspectorMembershipId || d.inspectorId)}</bdi>
               </strong>
             </div>
             <div className="inspection-meta">
