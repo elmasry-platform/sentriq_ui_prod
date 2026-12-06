@@ -230,3 +230,93 @@ export function addActionComment(accessToken: string, id: string, body: { tenant
     body: JSON.stringify(body),
   })
 }
+
+/* ---- Dashboard and reports: the numbers the database computes for this caller ---- */
+
+export interface DashboardSummary {
+  inspectionsTotal: number
+  inspectionsByStatus: Record<string, number>
+  findingsTotal: number
+  findingsBySite: { siteId: string | null; site: string; count: number }[]
+  findingsByPriority: Record<string, number>
+  actionsTotal: number
+  actionsByStatus: Record<string, number>
+  actionsOverdue: number
+  recentInspections: {
+    id: string
+    title: string
+    status: string
+    site: string
+    submittedAt: string | null
+    inspectorName: string
+  }[]
+}
+
+export interface FindingReportRow {
+  id: string
+  site: string
+  title: string
+  answer: string
+  priority: string
+  status: string
+  raisedAt: string
+  inspectionTitle: string
+}
+
+export interface ActionReportRow {
+  id: string
+  site: string
+  title: string
+  ownerName: string
+  priority: string
+  status: string
+  dueAt: string | null
+  overdue: boolean
+  openedAt: string
+  lastMovedAt: string
+}
+
+export interface ReportFilters {
+  siteId?: string
+  from?: string
+  to?: string
+}
+
+/**
+ * The dashboard counts. Every number is aggregated by the database under the caller's own policies, so the
+ * screen shows what that person may see, not a total shared with everyone else.
+ */
+export function getDashboard(accessToken: string, tenantId: string): Promise<DashboardSummary> {
+  return backendCall<DashboardSummary>(`/v1/dashboard${qs({ tenantId })}`, accessToken)
+}
+
+export function getFindingReport(accessToken: string, tenantId: string, filters: ReportFilters = {}): Promise<FindingReportRow[]> {
+  return backendCall<FindingReportRow[]>(`/v1/reports/findings${qs({ tenantId, ...filters })}`, accessToken)
+}
+
+export function getActionReport(accessToken: string, tenantId: string, filters: ReportFilters = {}): Promise<ActionReportRow[]> {
+  return backendCall<ActionReportRow[]>(`/v1/reports/actions${qs({ tenantId, ...filters })}`, accessToken)
+}
+
+/**
+ * The CSV a report downloads. It comes from the same route the table reads, with the same filters, so the file
+ * and the screen can never disagree; the rows are already scoped to the caller by the database.
+ */
+export async function getReportCsv(
+  accessToken: string,
+  kind: "findings" | "actions",
+  tenantId: string,
+  filters: ReportFilters = {},
+): Promise<{ blob: Blob; filename: string }> {
+  const res = await timedFetch(`${backendBase()}/v1/reports/${kind}.csv${qs({ tenantId, ...filters })}`, {
+    headers: { authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
+  })
+  if (!res.ok) {
+    await parse(res)
+    throw new ApiError(res.status, `request_failed_${res.status}`)
+  }
+  const disposition = res.headers.get("content-disposition") ?? ""
+  const match = /filename="([^"]+)"/.exec(disposition)
+  return { blob: await res.blob(), filename: match ? match[1] : `${kind}.csv` }
+}
