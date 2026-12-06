@@ -644,3 +644,24 @@ button.avatar-menu-lang { display: inline-flex; align-items: center; justify-con
   .platform-panel .data-table td .ux-badge { white-space: normal; }
   .table-scroll { overflow: visible; }
 }
+
+/* Findings and corrective actions: the two chips the registers use, so a status or a priority reads at a glance. */
+.priority-chip,
+.status-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.priority-critical { color: #b42318; }
+.priority-high { color: #b54708; }
+.priority-medium { color: #175cd3; }
+.priority-low { color: #475467; }
+.status-open { color: #b54708; }
+.status-in_progress { color: #175cd3; }
+.status-closure_requested { color: #7a5af8; }
+.status-closed { color: #067647; }
+.platform-inline-check { display: inline-flex; align-items: center; gap: 6px; }

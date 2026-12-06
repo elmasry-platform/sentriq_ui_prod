@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   MailPlus, Building2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, LogOut, Menu, ShieldCheck, UsersRound, X, KeyRound,
-  PackageCheck, Languages, ClipboardList, type LucideIcon,
+  PackageCheck, Languages, ClipboardList, AlertTriangle, ListChecks, type LucideIcon,
 } from "lucide-react"
 import { usePortalSession } from "@/lib/portal/session"
 import { ApiError, select } from "@/lib/portal/api"
@@ -45,16 +45,25 @@ const platformNav: Record<PortalRole, NavItem[]> = {
     { labelKey: "nav.entitlements", href: "/portal/superadmin/entitlements", icon: PackageCheck },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+
   ],
   admin: [
     { labelKey: "nav.team", href: "/portal/admin", icon: UsersRound },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+
   ],
   employee: [
     { labelKey: "nav.myAccess", href: "/portal/employee", icon: KeyRound },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+
   ],
 }
 

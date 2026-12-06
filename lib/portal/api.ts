@@ -101,3 +101,129 @@ export function moduleExplicitlyDisabled(caps: CapabilitiesProfile | null | unde
   const row = rows.find((r) => r && (r.entitlement_key === key || r.entitlement_key === `module.${key}`) && (r.entitlement_kind === "module" || r.entitlement_kind === "module_key"))
   return Boolean(row && row.entitled === false)
 }
+
+/* ---- Findings and corrective actions: the HSE loop the inspection feeds ---- */
+
+export interface FindingRow {
+  id: string
+  workspaceId: string
+  siteId: string
+  inspectionId: string
+  questionId: string | null
+  title: string
+  description: string | null
+  priority: string
+  status: string
+  createdAt: string
+}
+
+export interface ActionRow {
+  id: string
+  workspaceId: string
+  siteId: string
+  findingId: string
+  inspectionId: string
+  title: string
+  description: string | null
+  ownerMembershipId: string | null
+  ownerId: string | null
+  priority: string
+  status: string
+  responseDueAt: string | null
+  planDueAt: string | null
+  closureDueAt: string | null
+  revision: number
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ActionUpdateRow {
+  id: string
+  workspaceId: string
+  actionId: string
+  actorId: string | null
+  status: string
+  comment: string | null
+  at: string
+}
+
+async function backendCall<T>(path: string, accessToken: string, init?: RequestInit): Promise<T> {
+  const res = await timedFetch(`${backendBase()}${path}`, {
+    ...init,
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      ...(init?.body ? { "content-type": "application/json" } : {}),
+    },
+    cache: "no-store",
+  })
+  return (await parse(res)) as T
+}
+
+const qs = (params: Record<string, string | number | undefined>) => {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === "") continue
+    search.set(key, String(value))
+  }
+  const text = search.toString()
+  return text ? `?${text}` : ""
+}
+
+export function getFindings(
+  accessToken: string,
+  tenantId: string,
+  opts: { inspectionId?: string; status?: string; limit?: number; offset?: number } = {},
+): Promise<FindingRow[]> {
+  return backendCall<FindingRow[]>(`/v1/findings${qs({ tenantId, ...opts })}`, accessToken)
+}
+
+export function getActions(
+  accessToken: string,
+  tenantId: string,
+  opts: { inspectionId?: string; findingId?: string; status?: string; mine?: "true" | "false"; limit?: number; offset?: number } = {},
+): Promise<ActionRow[]> {
+  return backendCall<ActionRow[]>(`/v1/actions${qs({ tenantId, ...opts })}`, accessToken)
+}
+
+export function getAction(accessToken: string, tenantId: string, id: string): Promise<ActionRow> {
+  return backendCall<ActionRow>(`/v1/actions/${encodeURIComponent(id)}${qs({ tenantId })}`, accessToken)
+}
+
+export function getActionUpdates(accessToken: string, tenantId: string, id: string): Promise<ActionUpdateRow[]> {
+  return backendCall<ActionUpdateRow[]>(`/v1/actions/${encodeURIComponent(id)}/updates${qs({ tenantId })}`, accessToken)
+}
+
+export function createAction(
+  accessToken: string,
+  body: {
+    tenantId: string
+    findingId: string
+    ownerMembershipId: string
+    title?: string
+    description?: string
+    priority?: string
+    responseDueAt?: string
+    planDueAt?: string
+    closureDueAt?: string
+  },
+): Promise<{ id: string }> {
+  return backendCall<{ id: string }>(`/v1/actions`, accessToken, { method: "POST", body: JSON.stringify(body) })
+}
+
+export function updateAction(
+  accessToken: string,
+  id: string,
+  body: { tenantId: string; expectedRevision: number; status?: string; ownerMembershipId?: string; responseDueAt?: string; planDueAt?: string; closureDueAt?: string },
+): Promise<{ revision: number }> {
+  return backendCall<{ revision: number }>(`/v1/actions/${encodeURIComponent(id)}`, accessToken, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  })
+}
+
+export function addActionComment(accessToken: string, id: string, body: { tenantId: string; comment: string }): Promise<unknown> {
+  return backendCall<unknown>(`/v1/actions/${encodeURIComponent(id)}/comments`, accessToken, {
+    method: "POST",
+    body: JSON.stringify(body),
+  })
+}
