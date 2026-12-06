@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import Link from "next/link"
 import { ChevronDown, ChevronUp, KeyRound, LoaderCircle, Lock, UserRound } from "lucide-react"
 import { isReadOnlyTarget } from "@/lib/portal/access-lock"
+import { rosterRows } from "@/lib/portal/directory"
 import { ApiError, rpc, select } from "@/lib/portal/api"
 import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { PortalEmpty, PortalError, PortalLoading } from "./states"
@@ -26,7 +27,7 @@ const CATALOG_TO_CAPABILITY: Record<string, string> = Object.fromEntries(
   CAPABILITIES.flatMap((c) => c.catalogKeys.map((k) => [k, c.key])),
 )
 
-interface MemberRow { id: string; membershipId: string; role: string; status: string; displayName: string | null; email: string | null }
+interface MemberRow { id: string; membershipId: string; role: string; status: string; displayName: string | null; email: string | null; isSelf?: boolean }
 interface DecisionRow { id: string; membership_id: string; permission_key: string; decision: "allow" | "deny"; reason: string | null; created_at: string }
 
 type Choice = "default" | "allow" | "deny"
@@ -189,7 +190,7 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
       .then(([members, decRows]) => {
         if (!active) return
         setEveryone(members)
-        setRows(members.filter((m) => m.id !== selfUserId))
+        setRows(rosterRows(members, selfUserId))
         setDecisions(decRows)
       })
       .catch((e) => { if (active) setError(fe(e)) })
@@ -286,7 +287,9 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
                   <td data-label={t("people.level")}>{tryCopy(lang, `level.${m.role}`) ?? m.role}</td>
                   <td data-label={t("people.status")}><span className={`ux-badge platform-capitalize ${m.status === "active" ? "ux-badge-approved" : "ux-badge-returned"}`}>{tryCopy(lang, `status.${m.status}`) ?? m.status}</span></td>
                   <td data-label={t("actions.column")}>
-                    {locked
+                    {m.isSelf
+                      ? <span className="platform-muted" data-testid="row-self">{t("people.you")}</span>
+                      : locked
                       ? <span className="platform-muted" data-testid="row-locked" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Lock size={14} aria-hidden="true" /> {t("ea.managedByOperator")}</span>
                       : manageHref ? <Link className="button-outline" href={`${manageHref}?member=${encodeURIComponent(m.membershipId)}`}><KeyRound size={13} aria-hidden="true" /> {t("people.manage")}</Link> : null}
                   </td>
@@ -317,7 +320,7 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
         <tbody>
           {filtered.map((m) => {
             const s = summary(m)
-            const locked = isReadOnlyTarget(true, m.role)
+            const locked = m.isSelf === true || isReadOnlyTarget(true, m.role)
             const open = !locked && openId === m.membershipId
             return (
               <Fragment key={m.membershipId}>
@@ -344,7 +347,7 @@ export function MembersPanel({ accessToken, tenantId, selfUserId, moduleEditor =
                   </td>
                   <td data-label={t("actions.column")}>
                     {locked ? (
-                      <span className="platform-muted" data-testid="row-locked" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Lock size={14} aria-hidden="true" /> {t("ea.managedByOperator")}</span>
+                      <span className="platform-muted" data-testid={m.isSelf ? "row-self" : "row-locked"} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Lock size={14} aria-hidden="true" /> {m.isSelf ? t("people.you") : t("ea.managedByOperator")}</span>
                     ) : (
                       <button type="button" className="button-outline" onClick={() => setOpenId(open ? null : m.membershipId)} aria-expanded={open}>
                         {open ? t("people.hideAccess") : t("people.viewAccess")} {open ? <ChevronUp size={13} /> : <ChevronDown size={13} />}

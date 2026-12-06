@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { memberLabel, memberNameMap, siteLabel, siteNameMap, siteOptions } from "./directory.ts"
+import { memberLabel, memberNameMap, rosterRows, siteLabel, siteNameMap, siteOptions } from "./directory.ts"
 
 test("site names come from the route, and an unknown id still renders as the id", () => {
   const names = siteNameMap([
@@ -47,4 +47,15 @@ test("member names resolve by membership id and by user id", () => {
   assert.equal(memberLabel(names, "mem-2"), "mem-2")
   assert.equal(memberLabel(names, ""), "—")
   assert.equal(memberLabel(memberNameMap(null), "mem-9"), "mem-9")
+})
+
+test("the roster keeps the caller, so a company with one member is not reported empty", () => {
+  const solo = rosterRows([{ id: "u1", role: "company_superadmin" }], "u1")
+  assert.equal(solo.length, 1)
+  assert.equal(solo[0].isSelf, true)
+  assert.equal(solo[0].role, "company_superadmin")
+  const pair = rosterRows([{ id: "u1" }, { id: "u2" }], "u1")
+  assert.deepEqual(pair.map((r) => r.isSelf), [true, false])
+  assert.deepEqual(rosterRows([], "u1"), [])
+  assert.deepEqual(rosterRows(null, "u1"), [])
 })

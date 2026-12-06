@@ -14,6 +14,16 @@ export interface DirectorySite {
   status?: string | null
 }
 
+/**
+ * The company roster with the signed-in user marked. A company whose only member is the
+ * caller still has a member, so the roster keeps that row and flags it instead of dropping
+ * it and reporting an empty company.
+ */
+export function rosterRows<T extends { id: string }>(members: readonly T[] | null | undefined, selfUserId: string): (T & { isSelf: boolean })[] {
+  if (!Array.isArray(members)) return []
+  return members.map((member) => ({ ...member, isSelf: member.id === selfUserId }))
+}
+
 /** A row of the members directory the People & access screen already reads (api.v_memberships). */
 export interface DirectoryMember {
   id?: string | null
