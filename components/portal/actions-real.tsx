@@ -265,7 +265,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId, role 
                     <strong>{t(`astatus.${h.status}` as never)}</strong>
                     <span className="platform-muted">
                       {" · "}
-                      {memberNames.get(h.actorId ?? "") ?? "—"}
+                      {h.actorName || memberNames.get(h.actorMembershipId ?? "") || memberNames.get(h.actorId ?? "") || "—"}
                       {" · "}
                       {new Date(h.at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}
                     </span>

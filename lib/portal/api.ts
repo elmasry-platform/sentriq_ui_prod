@@ -145,6 +145,9 @@ export interface ActionUpdateRow {
   status: string
   comment: string | null
   at: string
+  /** The acting person's name, resolved by the database for anyone who may read this history. */
+  actorName?: string | null
+  actorMembershipId?: string | null
 }
 
 async function backendCall<T>(path: string, accessToken: string, init?: RequestInit): Promise<T> {
