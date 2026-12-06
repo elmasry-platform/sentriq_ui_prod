@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { PortalEmpty, PortalError, PortalLoading } from "@/components/portal/states"
 import { friendlyErrorLang, usePortalLang, useT } from "@/lib/portal/i18n"
-import { authorize, createAction, getFindings, select, type FindingRow } from "@/lib/portal/api"
+import { createAction, getFindings, select, type FindingRow } from "@/lib/portal/api"
+import { mayCreateAction } from "@/lib/portal/actions-gate"
+import type { PortalRole } from "@/lib/portal/identity"
 import { siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
 
 const PRIORITIES = ["low", "medium", "high", "critical"] as const
@@ -13,7 +15,7 @@ const PRIORITIES = ["low", "medium", "high", "critical"] as const
  * action that closes it. The backend decides what the caller may see and do; this screen only
  * reflects that, so a person without the manage permission never sees a create form that would fail.
  */
-export function FindingsReal({ accessToken, tenantId }: { accessToken: string; tenantId: string }) {
+export function FindingsReal({ accessToken, tenantId, role }: { accessToken: string; tenantId: string; role: PortalRole }) {
   const t = useT()
   const lang = usePortalLang()
   const tokenRef = useRef(accessToken)
@@ -24,8 +26,6 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
   const [statusFilter, setStatusFilter] = useState("")
   const [sites, setSites] = useState<DirectorySite[]>([])
   const [members, setMembers] = useState<DirectoryMember[]>([])
-  // Manage is a site-scoped decision, so it is asked per site the findings belong to, not once for the company.
-  const [manageSites, setManageSites] = useState<Set<string>>(new Set())
   const [note, setNote] = useState<string | null>(null)
 
   const [openId, setOpenId] = useState<string | null>(null)
@@ -74,20 +74,7 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
     }
   }, [tenantId])
 
-  useEffect(() => {
-    if (!rows || rows.length === 0) return
-    const siteIds = Array.from(new Set(rows.map((r) => r.siteId)))
-    let live = true
-    Promise.all(
-      siteIds.map((siteId) => authorize(tokenRef.current, tenantId, "hse.actions.manage", "create", siteId).catch(() => false)),
-    ).then((allowed) => {
-      if (live) setManageSites(new Set(siteIds.filter((_, i) => allowed[i])))
-    })
-    return () => {
-      live = false
-    }
-  }, [rows, tenantId])
-
+  const mayCreate = mayCreateAction(role)
   const siteNames = useMemo(() => siteNameMap(sites), [sites])
   const owners = useMemo(
     () => members.filter((m) => typeof m.membershipId === "string" && m.membershipId.length > 0),
@@ -178,7 +165,7 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
                   <td>{t(`fstatus.${r.status}` as never)}</td>
                   <td className="platform-muted">{new Date(r.createdAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")}</td>
                   <td>
-                    {manageSites.has(r.siteId) && r.status === "open" ? (
+                    {mayCreate && r.status === "open" ? (
                       <button type="button" className="button-primary" onClick={() => startAction(r.id)}>
                         {t("findings.create")}
                       </button>

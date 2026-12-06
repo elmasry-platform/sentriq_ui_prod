@@ -16,7 +16,7 @@ export default function PortalFindingsPage() {
         if (!identity.tenantId) {
           return <PortalEmpty titleKey="emp.noMembership.title" hintKey="emp.noMembership.hint" />
         }
-        return <FindingsReal accessToken={session.accessToken} tenantId={identity.tenantId} />
+        return <FindingsReal accessToken={session.accessToken} tenantId={identity.tenantId} role={identity.role} />
       }}
     </PlatformShell>
   )

@@ -21,6 +21,8 @@ export default function PortalActionsPage() {
             accessToken={session.accessToken}
             tenantId={identity.tenantId}
             membershipId={identity.membershipId ?? null}
+            userId={session.userId}
+            role={identity.role}
           />
         )
       }}

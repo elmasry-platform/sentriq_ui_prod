@@ -5,7 +5,6 @@ import { PortalEmpty, PortalError, PortalLoading } from "@/components/portal/sta
 import { friendlyErrorLang, usePortalLang, useT } from "@/lib/portal/i18n"
 import {
   addActionComment,
-  authorize,
   getActionUpdates,
   getActions,
   select,
@@ -14,13 +13,15 @@ import {
   type ActionUpdateRow,
 } from "@/lib/portal/api"
 import { memberNameMap, siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
+import { mayCloseAction, mayWorkAction } from "@/lib/portal/actions-gate"
+import type { PortalRole } from "@/lib/portal/identity"
 
 /**
  * The corrective actions register: what was assigned, to whom, by when, and where each one stands.
  * The moves are the ones the database guard allows, offered only to the people it allows them to:
  * the owner starts the work and asks for closure, the reviewer closes it after review.
  */
-export function ActionsReal({ accessToken, tenantId, membershipId }: { accessToken: string; tenantId: string; membershipId: string | null }) {
+export function ActionsReal({ accessToken, tenantId, membershipId, userId, role }: { accessToken: string; tenantId: string; membershipId: string | null; userId: string; role: PortalRole }) {
   const t = useT()
   const lang = usePortalLang()
   const tokenRef = useRef(accessToken)
@@ -36,11 +37,6 @@ export function ActionsReal({ accessToken, tenantId, membershipId }: { accessTok
 
   const [openId, setOpenId] = useState<string | null>(null)
   const [history, setHistory] = useState<ActionUpdateRow[] | null>(null)
-  const [perms, setPerms] = useState<{ manage: boolean; assigned: boolean; review: boolean }>({
-    manage: false,
-    assigned: false,
-    review: false,
-  })
   const [comment, setComment] = useState("")
   const [busy, setBusy] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
@@ -101,11 +97,6 @@ export function ActionsReal({ accessToken, tenantId, membershipId }: { accessTok
       getActionUpdates(tokenRef.current, tenantId, row.id)
         .then((list) => setHistory(Array.isArray(list) ? list : []))
         .catch(() => setHistory([]))
-      Promise.all([
-        authorize(tokenRef.current, tenantId, "hse.actions.manage", "update", row.siteId).catch(() => false),
-        authorize(tokenRef.current, tenantId, "hse.actions.update_assigned", "update", row.siteId).catch(() => false),
-        authorize(tokenRef.current, tenantId, "hse.actions.close_review", "update", row.siteId).catch(() => false),
-      ]).then(([manage, assigned, review]) => setPerms({ manage, assigned, review }))
     },
     [tenantId],
   )
@@ -148,9 +139,10 @@ export function ActionsReal({ accessToken, tenantId, membershipId }: { accessTok
   if (rows === null && !error) return <PortalLoading label={t("nav.actions")} />
   if (error) return <PortalError message={error} onRetry={load} />
 
-  const mayStart = perms.manage || perms.assigned
-  const mayRequest = perms.manage || perms.assigned
-  const mayClose = perms.manage || perms.review
+  const mine = mayWorkAction(open?.ownerId, userId)
+  const mayStart = mine
+  const mayRequest = mine
+  const mayClose = mayCloseAction(role)
 
   return (
     <div className="platform-stack">
@@ -255,7 +247,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId }: { accessTok
                   {t("actions.close")}
                 </button>
               ) : null}
-              {open.status === "closure_requested" && (perms.manage || perms.review) ? (
+              {open.status === "closure_requested" && mayCloseAction(role) ? (
                 <button type="button" className="button-outline" onClick={() => move("in_progress")} disabled={busy}>
                   {t("actions.return")}
                 </button>
