@@ -40,7 +40,7 @@ export interface ValidateFormRequest { tenantId: Uuid; title: Record<string, str
 interface SyncOpBase { clientOpId: Uuid /* stable across retries, one per op */; inspectionId: Uuid; deviceNowAtSend?: IsoDateTimeWithZone; tenantId?: Uuid /* if set it must equal the batch tenantId */ }
 export interface SyncStartOp extends SyncOpBase { op: 'start'; templateId: Uuid; siteId: Uuid; title?: string /* max 300 */ } // no expectedRevision
 export interface SyncAnswersOp extends SyncOpBase { op: 'answers'; expectedRevision: number; answers: Array<{ questionId: string; value: unknown }> }
-export interface SyncFinding { id: Uuid; questionId?: string; title: string /* 1-200 */; description?: string /* max 4000 */; priority: 'low' | 'medium' | 'high' | 'critical'; photoRefs?: string[] /* text labels, 1-200 chars each, max 10; proof of nothing */ }
+export interface SyncFinding { id: Uuid; questionId?: string; title: string /* 1-200 */; description?: string /* max 4000 */; priority: 'low' | 'medium' | 'high' | 'critical'; photoRefs?: Uuid[] /* evidence UUIDs verified against caller's api.v_evidence (max 10) */ }
 export interface SyncFindingsOp extends SyncOpBase { op: 'findings'; expectedRevision: number; findings: SyncFinding[]; removeFindingIds?: Uuid[]; confirmHiddenQuestionIds?: string[] }
 export interface SyncSubmitOp extends SyncOpBase { op: 'submit'; expectedRevision: number; confirmHiddenQuestionIds?: string[] }
 export type SyncOp = SyncStartOp | SyncAnswersOp | SyncFindingsOp | SyncSubmitOp;
@@ -97,8 +97,8 @@ export interface InspectionHistoryEvent {
   changedQuestionIds: string[]; flaggedQuestionIds: string[]; noChange: boolean; resumed: boolean; forcedReview: boolean;
   fromMembershipId: Uuid | null; toMembershipId: Uuid | null; createdAt: string;
 }
-/** GET /v1/inspections/:id/findings (oldest first). INSPECTORS WITHOUT findings.manage/read GET AN EMPTY LIST even for their own findings: keep findings from the sync result, do not rely on this route. Needs findings.read or findings.manage; after DB 070 a holder of the review key also reads the findings of the inspections they can review (until 070 is applied that reviewer sees zero). photoRefs (text[], labels only) exists only after DB 070. */
-export interface InspectionFinding { id: Uuid; workspaceId: Uuid; siteId: Uuid; inspectionId: Uuid; questionId: string | null; title: string; description: string | null; priority: 'low' | 'medium' | 'high' | 'critical'; status: 'open' | 'action_created' | 'resolved'; createdAt: string; photoRefs?: string[] /* DB 070 only */ }
+/** GET /v1/inspections/:id/findings (oldest first). INSPECTORS WITHOUT findings.manage/read GET AN EMPTY LIST even for their own findings: keep findings from the sync result, do not rely on this route. Needs findings.read or findings.manage; after DB 070 a holder of the review key also reads the findings of the inspections they can review (until 070 is applied that reviewer sees zero). photoRefs (evidence UUIDs verified via api.v_evidence) exists only after DB 070. */
+export interface InspectionFinding { id: Uuid; workspaceId: Uuid; siteId: Uuid; inspectionId: Uuid; questionId: string | null; title: string; description: string | null; priority: 'low' | 'medium' | 'high' | 'critical'; status: 'open' | 'action_created' | 'resolved'; createdAt: string; photoRefs?: Uuid[] /* DB 070+ evidence UUIDs */ }
 // Review queue: before DB 070 use GET /v1/inspections?status=submitted,in_review (RLS limits a reviewer to the stages they hold). The 070 queue is typed at the end of this file.
 
 // ---- Evidence discard (POST /v1/evidence/:id/discard, 204). DB 068, spec only.
