@@ -17,7 +17,8 @@ const CAPABILITIES: { key: string; catalogKeys: string[] }[] = [
   { key: "hse.dashboard", catalogKeys: ["hse.dashboard.read"] },
   { key: "hse.inspections", catalogKeys: ["hse.inspections.read", "hse.inspections.create", "hse.inspections.review"] },
   { key: "hse.forms", catalogKeys: ["hse.forms.read", "hse.forms.manage"] },
-  { key: "hse.actions", catalogKeys: ["hse.actions.read", "hse.actions.manage"] },
+  { key: "hse.findings", catalogKeys: ["hse.findings.read", "hse.findings.manage"] },
+  { key: "hse.actions", catalogKeys: ["hse.actions.read", "hse.actions.manage", "hse.actions.update_assigned", "hse.actions.close_review"] },
   { key: "hse.reports", catalogKeys: ["hse.reports.read"] },
 ]
 type PermKey = string

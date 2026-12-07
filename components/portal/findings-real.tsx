@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { PortalEmpty, PortalError, PortalLoading } from "@/components/portal/states"
 import { friendlyErrorLang, usePortalLang, useT } from "@/lib/portal/i18n"
-import { createAction, getFindings, select, type FindingRow } from "@/lib/portal/api"
-import { mayCreateAction } from "@/lib/portal/actions-gate"
+import { authorize, createAction, getFindings, select, type FindingRow } from "@/lib/portal/api"
+import { resolveActionCreateAccess } from "@/lib/portal/actions-gate"
 import type { PortalRole } from "@/lib/portal/identity"
 import { siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
 
@@ -15,7 +15,7 @@ const PRIORITIES = ["low", "medium", "high", "critical"] as const
  * action that closes it. The backend decides what the caller may see and do; this screen only
  * reflects that, so a person without the manage permission never sees a create form that would fail.
  */
-export function FindingsReal({ accessToken, tenantId, role }: { accessToken: string; tenantId: string; role: PortalRole }) {
+export function FindingsReal({ accessToken, tenantId }: { accessToken: string; tenantId: string; role?: PortalRole }) {
   const t = useT()
   const lang = usePortalLang()
   const tokenRef = useRef(accessToken)
@@ -74,7 +74,21 @@ export function FindingsReal({ accessToken, tenantId, role }: { accessToken: str
     }
   }, [tenantId])
 
-  const mayCreate = mayCreateAction(role)
+  const [createBySite, setCreateBySite] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    if (!rows || rows.length === 0) {
+      setCreateBySite({})
+      return
+    }
+    let cancelled = false
+    setCreateBySite({})
+    resolveActionCreateAccess(authorize, accessToken, tenantId, rows.map((r) => r.siteId)).then((map) => {
+      if (!cancelled) setCreateBySite(map)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, tenantId, rows])
   const siteNames = useMemo(() => siteNameMap(sites), [sites])
   const owners = useMemo(
     () => members.filter((m) => typeof m.membershipId === "string" && m.membershipId.length > 0),
@@ -165,7 +179,7 @@ export function FindingsReal({ accessToken, tenantId, role }: { accessToken: str
                   <td>{t(`fstatus.${r.status}` as never)}</td>
                   <td className="platform-muted">{new Date(r.createdAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB")}</td>
                   <td>
-                    {mayCreate && r.status === "open" ? (
+                    {Boolean(createBySite[r.siteId]) && r.status === "open" ? (
                       <button type="button" className="button-primary" onClick={() => startAction(r.id)}>
                         {t("findings.create")}
                       </button>

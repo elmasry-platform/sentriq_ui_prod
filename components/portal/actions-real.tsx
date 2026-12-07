@@ -5,6 +5,7 @@ import { PortalEmpty, PortalError, PortalLoading } from "@/components/portal/sta
 import { friendlyErrorLang, usePortalLang, useT } from "@/lib/portal/i18n"
 import {
   addActionComment,
+  authorize,
   getActionUpdates,
   getActions,
   select,
@@ -13,7 +14,7 @@ import {
   type ActionUpdateRow,
 } from "@/lib/portal/api"
 import { memberNameMap, siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
-import { mayCloseAction, mayWorkAction } from "@/lib/portal/actions-gate"
+import { mayWorkActionByOwner, resolveActionCloseAccess } from "@/lib/portal/actions-gate"
 import type { PortalRole } from "@/lib/portal/identity"
 
 /**
@@ -21,7 +22,7 @@ import type { PortalRole } from "@/lib/portal/identity"
  * The moves are the ones the database guard allows, offered only to the people it allows them to:
  * the owner starts the work and asks for closure, the reviewer closes it after review.
  */
-export function ActionsReal({ accessToken, tenantId, membershipId, userId, role }: { accessToken: string; tenantId: string; membershipId: string | null; userId: string; role: PortalRole }) {
+export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { accessToken: string; tenantId: string; membershipId: string | null; userId: string; role?: PortalRole }) {
   const t = useT()
   const lang = usePortalLang()
   const tokenRef = useRef(accessToken)
@@ -87,6 +88,24 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId, role 
   const siteNames = useMemo(() => siteNameMap(sites), [sites])
   const memberNames = useMemo(() => memberNameMap(members), [members])
   const open = useMemo(() => (rows ?? []).find((r) => r.id === openId) ?? null, [rows, openId])
+  const [mayClose, setMayClose] = useState(false)
+  const openIdValue = open?.id
+  const openSiteId = open?.siteId
+  const openStatus = open?.status
+  useEffect(() => {
+    if (!openIdValue || openStatus !== "closure_requested") {
+      setMayClose(false)
+      return
+    }
+    let cancelled = false
+    setMayClose(false)
+    resolveActionCloseAccess(authorize, accessToken, tenantId, openSiteId).then((allowed) => {
+      if (!cancelled) setMayClose(allowed)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, tenantId, openIdValue, openSiteId, openStatus])
 
   const openDetail = useCallback(
     (row: ActionRow) => {
@@ -139,10 +158,9 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId, role 
   if (rows === null && !error) return <PortalLoading label={t("nav.actions")} />
   if (error) return <PortalError message={error} onRetry={load} />
 
-  const mine = mayWorkAction(open?.ownerId, userId)
+  const mine = mayWorkActionByOwner(open?.ownerMembershipId, membershipId, open?.ownerId, userId)
   const mayStart = mine
   const mayRequest = mine
-  const mayClose = mayCloseAction(role)
 
   return (
     <div className="platform-stack">
@@ -247,7 +265,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId, role 
                   {t("actions.close")}
                 </button>
               ) : null}
-              {open.status === "closure_requested" && mayCloseAction(role) ? (
+              {open.status === "closure_requested" && mayClose ? (
                 <button type="button" className="button-outline" onClick={() => move("in_progress")} disabled={busy}>
                   {t("actions.return")}
                 </button>
