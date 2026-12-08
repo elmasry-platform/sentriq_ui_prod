@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --experimental-strip-types --test lib/forms/backend-forms.test.ts lib/forms/builder-i18n.test.ts lib/forms/check-result.test.ts lib/forms/domain.test.ts lib/forms/fail-text.test.ts lib/forms/own-work.test.ts lib/inspections/ar-plural.test.ts lib/inspections/backend-inspections.test.ts lib/inspections/server-error-text.test.ts lib/no-mock.test.ts lib/portal/accept-flow.test.ts lib/portal/access-lock.test.ts lib/portal/api.test.ts lib/portal/copy.test.ts lib/portal/env-check.test.ts lib/portal/errors.test.ts lib/portal/identity.test.ts lib/portal/invite-error.test.ts lib/portal/invite-token.test.ts lib/portal/membership-rank.test.ts lib/portal/mfa.test.ts lib/portal/perm-label.test.ts lib/portal/restore-report.test.ts lib/security/headers.test.ts lib/sentriq/language.test.ts lib/server/client.test.ts lib/ui/modal-keys.test.ts",
+    "test": "node --experimental-strip-types --test lib/forms/backend-forms.test.ts lib/forms/builder-i18n.test.ts lib/forms/check-result.test.ts lib/forms/domain.test.ts lib/forms/fail-text.test.ts lib/forms/own-work.test.ts lib/inspections/ar-plural.test.ts lib/inspections/backend-inspections.test.ts lib/inspections/published-forms.test.ts lib/inspections/server-error-text.test.ts lib/no-mock.test.ts lib/portal/accept-flow.test.ts lib/portal/access-lock.test.ts lib/portal/api.test.ts lib/portal/copy.test.ts lib/portal/env-check.test.ts lib/portal/errors.test.ts lib/portal/identity.test.ts lib/portal/invite-error.test.ts lib/portal/invite-token.test.ts lib/portal/membership-rank.test.ts lib/portal/mfa.test.ts lib/portal/perm-label.test.ts lib/portal/restore-report.test.ts lib/security/headers.test.ts lib/sentriq/language.test.ts lib/server/client.test.ts lib/ui/modal-keys.test.ts",
     "typecheck": "tsc --noEmit",
     "test:e2e": "node tests-e2e/forms-builder.journey.mjs",
     "test:e2e:published": "node tests-e2e/forms-published-edit.journey.mjs"
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^24",
+    "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "playwright-core": "^1.65.2",

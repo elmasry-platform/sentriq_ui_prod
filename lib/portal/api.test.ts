@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { rpc, select, getCapabilities, ApiError, PORTAL_TIMEOUT_MS, setPortalTimeoutForTest } from "./api.ts"
+import { rpc, select, getCapabilities, ApiError, moduleExplicitlyDisabled, PORTAL_TIMEOUT_MS, setPortalTimeoutForTest } from "./api.ts"
 import { friendlyError } from "./errors.ts"
 import { COPY } from "./copy.ts"
 
@@ -118,3 +118,14 @@ test("codeless 401 JSON body throws ApiError(401, request_failed_401) without le
   } finally { globalThis.fetch = realFetch }
 })
 
+
+test("moduleExplicitlyDisabled only refuses a module the backend explicitly turned off", () => {
+  const caps = (entitlements: unknown) => ({ user: { id: "u" }, tenantId: "t", membership: null, entitlements }) as never
+  assert.equal(moduleExplicitlyDisabled(caps([{ entitlement_kind: "module", entitlement_key: "hse", entitled: false }]), "hse"), true)
+  assert.equal(moduleExplicitlyDisabled(caps([{ entitlement_kind: "module", entitlement_key: "module.hse", entitled: false }]), "hse"), true)
+  assert.equal(moduleExplicitlyDisabled(caps([{ entitlement_kind: "module", entitlement_key: "hse", entitled: true }]), "hse"), false)
+  assert.equal(moduleExplicitlyDisabled(caps([]), "hse"), false, "an absent row is not a refusal")
+  assert.equal(moduleExplicitlyDisabled(caps(null), "hse"), false)
+  assert.equal(moduleExplicitlyDisabled(null, "hse"), false)
+  assert.equal(moduleExplicitlyDisabled(caps([{ entitlement_kind: "feature", entitlement_key: "hse", entitled: false }]), "hse"), false, "a feature row does not gate the module")
+})
