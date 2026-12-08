@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import test from "node:test"
 import { createQuestion, emptyForm } from "../forms/domain.ts"
 import type { ApiResult, InspectionDetail, InspectionReview, SyncResponse } from "./backend-inspections.ts"
@@ -305,7 +306,7 @@ test("latestReturnedContext returns the most recent returned review or null", ()
   })
 })
 
-test("missingRequiredQuestionIds respects conditional visibility, dynamic require rules, instruction skip, non-deadlocking photo/file placeholders, and maxFiles", () => {
+test("missingRequiredQuestionIds respects conditional visibility, dynamic require rules, instruction skip, required photo/file evidence, and maxFiles", () => {
   const form = emptyForm()
   const secId = form.sections[0].id
   const qTrigger = createQuestion("boolean", secId); qTrigger.required = true
@@ -336,14 +337,14 @@ test("missingRequiredQuestionIds respects conditional visibility, dynamic requir
   form.sections[0].questionIds = form.questions.map((q) => q.id)
 
   // When trigger is false: qHiddenReq is hidden (not missing), qDynReq is dynamically required (missing),
-  // and empty/undefined photo/file placeholders must NOT deadlock submission.
+  // and the required photo/file questions with no evidence are missing too.
   assert.deepEqual(
     missingRequiredQuestionIds(form, { [qTrigger.id]: false, [qPhoto.id]: [] }),
-    [qDynReq.id],
+    [qDynReq.id, qPhoto.id, qFile.id],
   )
   assert.deepEqual(
     missingRequiredQuestionIds(form, { [qTrigger.id]: false, [qDynReq.id]: "ok", [qPhoto.id]: "", [qFile.id]: [] }),
-    [],
+    [qPhoto.id, qFile.id],
   )
 
   // When trigger is true: qHiddenReq is shown & required (missing), qDynReq is optional,
@@ -363,6 +364,89 @@ test("missingRequiredQuestionIds respects conditional visibility, dynamic requir
   )
 })
 
+test("required photo/file evidence blocks submission when empty and passes with evidence ids (P1)", () => {
+  const form = emptyForm()
+  const secId = form.sections[0].id
+  const qPhoto = createQuestion("photo", secId); qPhoto.required = true; qPhoto.config.maxFiles = 3
+  const qFile = createQuestion("file", secId); qFile.required = true; qFile.config.maxFiles = 1
+  const qOptional = createQuestion("photo", secId); qOptional.required = false
+  const qTrigger = createQuestion("boolean", secId); qTrigger.required = true
+  const qConditional = createQuestion("photo", secId); qConditional.required = true
+  qConditional.conditions.push({
+    id: "c-photo",
+    sourceQuestionId: qTrigger.id,
+    operator: "equals",
+    value: true,
+    targetQuestionId: qConditional.id,
+    effect: "show",
+  })
+  form.questions = [qTrigger, qPhoto, qFile, qOptional, qConditional]
+  form.sections[0].questionIds = form.questions.map((q) => q.id)
+
+  // Failure mode A: a required photo/file question with no evidence used to pass submission.
+  for (const empty of [undefined, null, "", []]) {
+    assert.deepEqual(
+      missingRequiredQuestionIds(form, { [qTrigger.id]: true, [qPhoto.id]: empty, [qFile.id]: empty, [qConditional.id]: ["ev-c"] }),
+      [qPhoto.id, qFile.id],
+    )
+  }
+  assert.deepEqual(
+    missingRequiredQuestionIds(form, { [qTrigger.id]: true, [qPhoto.id]: ["ev-1"], [qFile.id]: ["doc-1"], [qConditional.id]: ["ev-c"] }),
+    [],
+  )
+
+  // Failure mode B guard: evidence ids are the accepted answer shape and are not blocked.
+  assert.deepEqual(
+    missingRequiredQuestionIds(form, { [qTrigger.id]: true, [qPhoto.id]: ["ev-1", "ev-2"], [qFile.id]: ["doc-1"], [qConditional.id]: ["ev-c"] }),
+    [],
+  )
+
+  // An optional empty photo question never blocks, and a hidden conditional photo is not missing.
+  assert.deepEqual(
+    missingRequiredQuestionIds(form, { [qTrigger.id]: false, [qPhoto.id]: ["ev-1"], [qFile.id]: ["doc-1"], [qOptional.id]: [] }),
+    [],
+  )
+
+  // Limits and shapes still apply on top of the required check.
+  assert.deepEqual(
+    missingRequiredQuestionIds(form, { [qTrigger.id]: true, [qPhoto.id]: ["ev-1", "ev-2", "ev-3", "ev-4"], [qFile.id]: ["doc-1"], [qConditional.id]: ["ev-c"] }),
+    [qPhoto.id],
+  )
+  assert.deepEqual(
+    missingRequiredQuestionIds(form, { [qTrigger.id]: true, [qPhoto.id]: [{ name: "a.jpg" }], [qFile.id]: ["doc-1"], [qConditional.id]: ["ev-c"] }),
+    [qPhoto.id],
+  )
+})
+
+test("the runner's submit path gates every submit branch on missingRequiredQuestionIds", () => {
+  const src = readFileSync(new URL("../../components/portal/inspections-real.tsx", import.meta.url), "utf8")
+  const start = src.indexOf("async function submitInspection()")
+  assert.ok(start > 0, "submitInspection not found")
+  const rest = src.slice(start)
+  const nextFn = rest.slice(1).search(/\n  (async )?function /)
+  const body = nextFn > 0 ? rest.slice(0, nextFn + 1) : rest
+
+  const guardAt = body.indexOf("missingRequiredQuestionIds(formDef, answers)")
+  assert.ok(guardAt > 0, "submitInspection does not call missingRequiredQuestionIds")
+
+  // The guard must block: it sets the required-missing message, scrolls to the first missing
+  // question, and returns before any network op.
+  const guardBlock = body.slice(guardAt, guardAt + 700)
+  assert.match(guardBlock, /missingIds\.length > 0/)
+  assert.match(guardBlock, /requiredMissing/)
+  assert.match(guardBlock, /return/)
+
+  for (const call of ["client.sync(", "client.resubmitInspection("]) {
+    const callAt = body.indexOf(call)
+    assert.ok(callAt > 0, `${call} not found in submitInspection`)
+    assert.ok(guardAt < callAt, `${call} runs before the required-question guard`)
+  }
+
+  // The guard runs before the submit ops are built for either branch (draft submit and resubmit).
+  const opsAt = body.indexOf("buildSubmitOps(")
+  if (opsAt > 0) assert.ok(guardAt < opsAt, "buildSubmitOps runs before the required-question guard")
+})
+
 test("formatAnswerError validates photo/file placeholders, string-ref maxFiles overflow, repeat_group, and Arabic-Indic digits in EN and AR", () => {
   const qPhoto = createQuestion("photo", "s1")
   qPhoto.required = true
@@ -371,12 +455,19 @@ test("formatAnswerError validates photo/file placeholders, string-ref maxFiles o
   qFile.required = true
   qFile.config.maxFiles = 3
 
-  // Unuploadable photo/file placeholders never block submission even when required.
+  // A required photo/file question with no evidence reports the required error, so the runner
+  // shows it on the question and submission is blocked; the same value on an optional one stays silent.
   for (const empty of [undefined, null, "", []]) {
-    assert.equal(formatAnswerError(qPhoto, empty, "en"), undefined)
-    assert.equal(formatAnswerError(qPhoto, empty, "ar"), undefined)
-    assert.equal(formatAnswerError(qFile, empty, "en"), undefined)
-    assert.equal(formatAnswerError(qFile, empty, "ar"), undefined)
+    assert.equal(formatAnswerError(qPhoto, empty, "en"), "This field is required.")
+    assert.equal(formatAnswerError(qPhoto, empty, "ar"), "هذا الحقل مطلوب.")
+    assert.equal(formatAnswerError(qFile, empty, "en"), "This field is required.")
+    assert.equal(formatAnswerError(qFile, empty, "ar"), "هذا الحقل مطلوب.")
+  }
+  const qOptionalPhoto = createQuestion("photo", "s1")
+  qOptionalPhoto.required = false
+  for (const empty of [undefined, null, "", []]) {
+    assert.equal(formatAnswerError(qOptionalPhoto, empty, "en"), undefined)
+    assert.equal(formatAnswerError(qOptionalPhoto, empty, "ar"), undefined)
   }
 
   // Valid string-ref arrays within maxFiles pass.

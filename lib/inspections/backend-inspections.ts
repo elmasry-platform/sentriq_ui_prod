@@ -397,9 +397,12 @@ export async function verifyInspectionAfterUnknown(
 
 export function formatAnswerError(question: Question, value: unknown, lang: Lang): string | undefined {
   if (question.type === "photo" || question.type === "file") {
-    if (value == null || value === "") return undefined
+    // An empty answer is a required-missing error when the question is required, and silent
+    // when it is optional. Evidence refs are string ids; the Backend checks each ref's state
+    // (accepted, not duplicate) when the answers op is submitted.
+    const empty = value == null || value === "" || (Array.isArray(value) && value.length === 0)
+    if (empty) return localizeAnswerError(question, value, lang)
     if (Array.isArray(value)) {
-      if (value.length === 0) return undefined
       if (value.every((x) => typeof x === "string")) {
         const maxFilesRaw = question.config?.maxFiles
         const maxFiles = maxFilesRaw != null ? Number(maxFilesRaw) : undefined
