@@ -58,6 +58,26 @@ export async function resolveActionCloseAccess(
   }
 }
 
+/**
+ * Resolve whether the caller may work an action they are assigned. `private.guard_action_update` requires
+ * BOTH the assignee membership match and `hse.actions.update_assigned` at the action's site, so ownership
+ * alone is not enough: without this check the screen offers Start and Request closure to an owner the
+ * database then refuses with `action_transition_not_permitted`.
+ */
+export async function resolveActionWorkAccess(
+  auth: AuthorizeFn,
+  accessToken: string,
+  tenantId: string,
+  siteId?: string | null,
+): Promise<boolean> {
+  if (!accessToken || !tenantId) return false
+  try {
+    return Boolean(await auth(accessToken, tenantId, "hse.actions.update_assigned", "write", siteId || undefined))
+  } catch {
+    return false
+  }
+}
+
 /** Working an action is the owner's job, matched by user ID when membership ID is unavailable. */
 export function mayWorkAction(ownerId: string | null | undefined, userId: string | null | undefined): boolean {
   return Boolean(ownerId) && Boolean(userId) && ownerId === userId

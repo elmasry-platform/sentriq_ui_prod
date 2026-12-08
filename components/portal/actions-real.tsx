@@ -14,7 +14,7 @@ import {
   type ActionUpdateRow,
 } from "@/lib/portal/api"
 import { memberNameMap, siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
-import { mayWorkActionByOwner, resolveActionCloseAccess } from "@/lib/portal/actions-gate"
+import { mayWorkActionByOwner, resolveActionCloseAccess, resolveActionWorkAccess } from "@/lib/portal/actions-gate"
 import type { PortalRole } from "@/lib/portal/identity"
 
 /**
@@ -92,6 +92,27 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
   const openIdValue = open?.id
   const openSiteId = open?.siteId
   const openStatus = open?.status
+  // The database guard needs the assignee match AND hse.actions.update_assigned at the site, so the
+  // owner's moves are offered only when both hold; anything else would be a button that always fails.
+  const isOwner = useMemo(
+    () => mayWorkActionByOwner(open?.ownerMembershipId, membershipId, open?.ownerId, userId),
+    [open, membershipId, userId],
+  )
+  const [mayWork, setMayWork] = useState(false)
+  useEffect(() => {
+    if (!openIdValue || !isOwner) {
+      setMayWork(false)
+      return
+    }
+    let cancelled = false
+    setMayWork(false)
+    resolveActionWorkAccess(authorize, accessToken, tenantId, openSiteId).then((allowed) => {
+      if (!cancelled) setMayWork(allowed)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, tenantId, openIdValue, openSiteId, isOwner])
   useEffect(() => {
     if (!openIdValue || openStatus !== "closure_requested") {
       setMayClose(false)
@@ -158,9 +179,8 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
   if (rows === null && !error) return <PortalLoading label={t("nav.actions")} />
   if (error) return <PortalError message={error} onRetry={load} />
 
-  const mine = mayWorkActionByOwner(open?.ownerMembershipId, membershipId, open?.ownerId, userId)
-  const mayStart = mine
-  const mayRequest = mine
+  const mayStart = isOwner && mayWork
+  const mayRequest = isOwner && mayWork
 
   return (
     <div className="platform-stack">

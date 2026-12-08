@@ -5,6 +5,7 @@ import {
   mayWorkActionByOwner,
   resolveActionCloseAccess,
   resolveActionCreateAccess,
+  resolveActionWorkAccess,
   type AuthorizeFn,
 } from "./actions-gate.ts"
 
@@ -66,4 +67,28 @@ test("mayWorkAction and mayWorkActionByOwner enforce assignee ownership strictly
   assert.equal(mayWorkActionByOwner("mem-1", "mem-1", "user-2", "user-1"), true)
   assert.equal(mayWorkActionByOwner("mem-2", "mem-1", "user-1", "user-1"), false)
   assert.equal(mayWorkActionByOwner(null, "mem-1", "user-1", "user-1"), true)
+})
+
+test("resolveActionWorkAccess asks for update_assigned at the action's site and fails closed", async () => {
+  const calls: Array<{ key: string; action: string; siteId?: string }> = []
+  const allow: AuthorizeFn = async (_tok, _tenant, key, action, siteId) => {
+    calls.push({ key, action, siteId })
+    return key === "hse.actions.update_assigned"
+  }
+  assert.equal(await resolveActionWorkAccess(allow, "tok", "tenant-1", "site-a"), true)
+  assert.deepEqual(calls, [{ key: "hse.actions.update_assigned", action: "write", siteId: "site-a" }])
+
+  const deny: AuthorizeFn = async () => false
+  assert.equal(await resolveActionWorkAccess(deny, "tok", "tenant-1", "site-a"), false)
+
+  const throwing: AuthorizeFn = async () => {
+    throw new Error("network_down")
+  }
+  assert.equal(await resolveActionWorkAccess(throwing, "tok", "tenant-1", "site-a"), false)
+  assert.equal(await resolveActionWorkAccess(allow, "", "tenant-1", "site-a"), false)
+  assert.equal(await resolveActionWorkAccess(allow, "tok", "", "site-a"), false)
+
+  // No site on the action: the query goes out unscoped rather than being skipped.
+  assert.equal(await resolveActionWorkAccess(allow, "tok", "tenant-1", null), true)
+  assert.deepEqual(calls[1], { key: "hse.actions.update_assigned", action: "write", siteId: undefined })
 })
