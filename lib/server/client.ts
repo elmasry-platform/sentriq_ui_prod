@@ -9,6 +9,8 @@ import { codeFromHttp, retryAfterMs } from "../inspections/server-contract.ts"
 /** Evidence shapes from Backend's response-shape doc (TEST catalog + local migration text). NOT verified on a real database: 068 was not on TEST at the last check (3:20 PM Cairo, Main). Re-check. */
 export type EvidenceIntentRequest = { tenantId: string; clientEvidenceId: string; linkedType: "inspection" | "finding" | "action" | "follow_up"; linkedId: string; fileName: string; mimeType: string; bytes: number; originalSha256?: string; supersedes?: string }
 export type EvidenceScanState = "not_scanned" | "clean" | "rejected"
+/** GET /v1/evidence/:id?tenantId= (Backend GET /v1/evidence/:id, DB 084 api.evidence_get_status). tenantId is required: without it the API answers 400. */
+export type EvidenceStatus = { id: string; status: string; scanState: EvidenceScanState; fileName: string; sizeBytes: number }
 export type EvidenceDownload = { url: string; expiresInSeconds: number; evidenceId: string; fileName: string; mimeType: string; sizeBytes: number; sha256: string; supersededBy: string | null }
 
 export type ClientFetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal }) => Promise<{ status: number; headers: { get(name: string): string | null }; text(): Promise<string> }>
@@ -100,7 +102,7 @@ export function createBackendClient(options: BackendClientOptions) {
     compareForm: (id: string, params: Record<string, string | undefined>) => request<unknown>("GET", `/v1/forms/${encodeURIComponent(id)}/compare${q(params)}`),
     reviewQueue: (params: Record<string, string | undefined> = {}) => request<unknown[]>("GET", `/v1/inspections/review-queue${q(params)}`),
     evidenceIntent: (body: EvidenceIntentRequest) => request<Record<string, unknown>>("POST", "/v1/evidence/intents", body),
-    evidenceStatus: (id: string) => request<{ scanState: EvidenceScanState }>("GET", `/v1/evidence/${encodeURIComponent(id)}`),
+    evidenceStatus: (id: string, tenantId: string) => request<EvidenceStatus>("GET", `/v1/evidence/${encodeURIComponent(id)}${q({ tenantId })}`),
     confirmEvidence: (id: string, body: { tenantId: string; sha256: string }) => request<Record<string, unknown>>("POST", `/v1/evidence/${encodeURIComponent(id)}/confirm`, body),
     evidenceDownload: (id: string, tenantId: string) => request<EvidenceDownload>("GET", `/v1/evidence/${encodeURIComponent(id)}/download${q({ tenantId })}`),
     discardEvidence: (id: string, body: EvidenceDiscardRequest) => request<undefined>("POST", `/v1/evidence/${encodeURIComponent(id)}/discard`, body),
