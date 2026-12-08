@@ -13,7 +13,7 @@
     "test:e2e:published": "node tests-e2e/forms-published-edit.journey.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.5.0",
+    "@base-ui/react": "^1.9.0",
     "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "1.6.1",
     "class-variance-authority": "^0.7.1",
