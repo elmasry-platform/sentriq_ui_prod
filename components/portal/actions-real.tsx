@@ -300,7 +300,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
             <tbody>
               {(rows ?? []).map((r) => (
                 <tr key={r.id}>
-                  <td>{r.title}</td>
+                  <td><bdi dir="auto">{r.title}</bdi></td>
                   <td>{siteLabel(siteNames, r.siteId)}</td>
                   <td>{memberNames.get(r.ownerMembershipId ?? "") ?? "—"}</td>
                   <td>
@@ -327,7 +327,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
       {open ? (
         <div className="panel platform-panel">
           <div className="panel-header">
-            <h2>{open.title}</h2>
+            <h2><bdi dir="auto">{open.title}</bdi></h2>
             <div className="platform-actions">
               <button type="button" className="button-outline" onClick={() => setOpenId(null)}>
                 {t("actions.detail.close")}
@@ -336,7 +336,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
           </div>
           <div className="platform-stack">
             {detailError ? <p className="inspection-alert" role="alert">{detailError}</p> : null}
-            <p className="platform-muted">{open.description || "—"}</p>
+            <p className="platform-muted"><bdi dir="auto">{open.description || "—"}</bdi></p>
             <div className="inspection-meta">
               <span>{t("actions.col.owner")}: {memberNames.get(open.ownerMembershipId ?? "") ?? "—"}</span>
               <span>{t("actions.col.status")}: {t(`astatus.${open.status}` as never)}</span>
@@ -413,13 +413,17 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
                 {history.map((h) => (
                   <li key={h.id}>
                     <strong>{t(`astatus.${h.status}` as never)}</strong>
-                    <span className="platform-muted">
-                      {" · "}
-                      {h.actorName || memberNames.get(h.actorMembershipId ?? "") || memberNames.get(h.actorId ?? "") || "—"}
-                      {" · "}
-                      {new Date(h.at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}
+                    {/* The actor and the timestamp are separate runs on their own lines, each isolated, so neither
+                        can reorder the other's punctuation or squeeze the other out of the row in RTL. */}
+                    <span className="platform-muted history-actor">
+                      <bdi>{h.actorName || memberNames.get(h.actorMembershipId ?? "") || memberNames.get(h.actorId ?? "") || "—"}</bdi>
                     </span>
-                    {h.comment ? <div>{h.comment}</div> : null}
+                    <span className="platform-muted history-time">
+                      <time dateTime={new Date(h.at).toISOString()} dir="auto">
+                        {new Date(h.at).toLocaleString(lang === "ar" ? "ar-EG" : "en-GB")}
+                      </time>
+                    </span>
+                    {h.comment ? <div><bdi dir="auto">{h.comment}</bdi></div> : null}
                   </li>
                 ))}
               </ul>

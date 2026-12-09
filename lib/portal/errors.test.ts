@@ -182,3 +182,17 @@ test("the action detail reloads a conflicting action instead of retrying with a 
   assert.match(src, /ownerMembershipId/)
   assert.match(src, /expectedRevision: open\.revision/)
 })
+
+test("action history isolates the timestamp from the RTL row and keeps it a semantic time element", async () => {
+  const { readFileSync } = await import("node:fs")
+  const src = readFileSync(new URL("../../components/portal/actions-real.tsx", import.meta.url), "utf8")
+  // A real <time> with a machine-readable instant, so the row carries the value and not only its format.
+  assert.match(src, /<time dateTime=\{new Date\(h\.at\)\.toISOString\(\)\} dir="auto">/)
+  // The timestamp keeps the locale formatting the owner asked for.
+  assert.match(src, /toLocaleString\(lang === "ar" \? "ar-EG" : "en-GB"\)/)
+  // Actor and timestamp are separate isolated runs, and the old single span with inline separators is gone.
+  assert.match(src, /<bdi>\{h\.actorName \|\|/)
+  assert.doesNotMatch(src, /\{" · "\}/)
+  // The row itself is not forced to one direction.
+  assert.doesNotMatch(src, /className="inspection-history"[^>]*dir=/)
+})

@@ -170,8 +170,8 @@ export function FindingsReal({ accessToken, tenantId }: { accessToken: string; t
             <tbody>
               {(rows ?? []).map((r) => (
                 <tr key={r.id}>
-                  <td>{r.title}</td>
-                  <td className="platform-muted">{r.description || "—"}</td>
+                  <td><bdi dir="auto">{r.title}</bdi></td>
+                  <td className="platform-muted"><bdi dir="auto">{r.description || "—"}</bdi></td>
                   <td>{siteLabel(siteNames, r.siteId)}</td>
                   <td>
                     <span className={`priority-chip priority-${r.priority}`}>{t(`priority.${r.priority}` as never)}</span>

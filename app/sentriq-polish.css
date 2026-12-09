@@ -711,3 +711,13 @@ button.avatar-menu-lang { display: inline-flex; align-items: center; justify-con
   .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dash-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Action history rows: status, then the actor, then the timestamp, each on its own line. Separate lines mean
+   neither run can squeeze the other: the Arabic timestamp is never clipped, and the row keeps the same order
+   in both directions. */
+.inspection-history li { display: block; padding-inline: 10px; }
+.inspection-history li > strong, .inspection-history li > span, .inspection-history li > div { display: block; }
+.history-actor { margin-top: 2px; }
+.history-time { margin-top: 1px; }
+.history-time > time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .history-time > time { white-space: normal; } }
