@@ -78,6 +78,25 @@ export async function resolveActionWorkAccess(
   }
 }
 
+/**
+ * Resolve whether the caller may manage an action at its site: reassign it or change its due dates.
+ * `private.guard_action_update` lets a manager change any field; the assignee may only move the status,
+ * so the assignment editor is shown from this answer, not from ownership.
+ */
+export async function resolveActionManageAccess(
+  auth: AuthorizeFn,
+  accessToken: string,
+  tenantId: string,
+  siteId?: string | null,
+): Promise<boolean> {
+  if (!accessToken || !tenantId) return false
+  try {
+    return Boolean(await auth(accessToken, tenantId, "hse.actions.manage", "write", siteId || undefined))
+  } catch {
+    return false
+  }
+}
+
 /** Working an action is the owner's job, matched by user ID when membership ID is unavailable. */
 export function mayWorkAction(ownerId: string | null | undefined, userId: string | null | undefined): boolean {
   return Boolean(ownerId) && Boolean(userId) && ownerId === userId

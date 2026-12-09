@@ -599,3 +599,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .insp-todo-card a { min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center; }
 @media(min-width:640px) { .insp-todo-card { flex-direction:row;align-items:center;justify-content:space-between; } }
 .is-rtl .workspace-label, .is-rtl .nav-section-label, .is-rtl .sidebar-version, .is-rtl .role-caption, .is-rtl .eyebrow, .is-rtl .platform-metric-label, .is-rtl .admin-eyebrow, .is-rtl .admin-kicker, .is-rtl .admin-demo-pill, .is-rtl .admin-table th, .is-rtl .admin-kind, .is-rtl .ib-kicker, .is-rtl .ib-list-title, .is-rtl .fb-structure-title, .is-rtl .data-table th, .is-rtl .metric-title, .is-rtl .runner-section-heading > span, .is-rtl .inspection-page .eyebrow, .is-rtl .inspection-runner .eyebrow { letter-spacing:0; }
+/* Assignment and due dates on an action: stacked labels so the four fields read like the rest of the portal forms. */
+.action-assign-form label { display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px;font-weight:600; }
+.action-assign-form input,.action-assign-form select { min-height:38px;max-width:280px;padding:8px 10px;border:1px solid var(--border);border-radius:3px;background:#fff;color:var(--text);font:inherit;font-size:13px; }
+.action-assign-form .platform-actions { display:flex;align-items:center;gap:12px;flex-wrap:wrap; }

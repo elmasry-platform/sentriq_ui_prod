@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { PortalEmpty, PortalError, PortalLoading } from "@/components/portal/states"
 import { friendlyErrorLang, usePortalLang, useT } from "@/lib/portal/i18n"
 import {
+  ApiError,
   addActionComment,
   authorize,
   getActionUpdates,
@@ -14,7 +15,7 @@ import {
   type ActionUpdateRow,
 } from "@/lib/portal/api"
 import { memberNameMap, siteLabel, siteNameMap, type DirectoryMember, type DirectorySite } from "@/lib/portal/directory"
-import { mayWorkActionByOwner, resolveActionCloseAccess, resolveActionWorkAccess } from "@/lib/portal/actions-gate"
+import { mayWorkActionByOwner, resolveActionCloseAccess, resolveActionManageAccess, resolveActionWorkAccess } from "@/lib/portal/actions-gate"
 import type { PortalRole } from "@/lib/portal/identity"
 
 /**
@@ -41,6 +42,13 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
   const [comment, setComment] = useState("")
   const [busy, setBusy] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
+  // Assignment and due dates are a manager's move (private.guard_action_update lets the assignee change
+  // only the status), so the editor opens from the live hse.actions.manage answer for the action's site.
+  const [mayManage, setMayManage] = useState(false)
+  const [editOwner, setEditOwner] = useState("")
+  const [editResponse, setEditResponse] = useState("")
+  const [editPlan, setEditPlan] = useState("")
+  const [editClosure, setEditClosure] = useState("")
 
   const load = useCallback(() => {
     setError(null)
@@ -128,17 +136,46 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
     }
   }, [accessToken, tenantId, openIdValue, openSiteId, openStatus])
 
+  useEffect(() => {
+    if (!openIdValue || !openSiteId) {
+      setMayManage(false)
+      return
+    }
+    let cancelled = false
+    setMayManage(false)
+    resolveActionManageAccess(authorize, accessToken, tenantId, openSiteId).then((allowed) => {
+      if (!cancelled) setMayManage(allowed)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [accessToken, tenantId, openIdValue, openSiteId])
+
   const openDetail = useCallback(
     (row: ActionRow) => {
       setOpenId(row.id)
       setHistory(null)
       setComment("")
       setDetailError(null)
+      setEditOwner("")
+      setEditResponse("")
+      setEditPlan("")
+      setEditClosure("")
       getActionUpdates(tokenRef.current, tenantId, row.id)
         .then((list) => setHistory(Array.isArray(list) ? list : []))
         .catch(() => setHistory([]))
     },
     [tenantId],
+  )
+
+  const refreshOpen = useCallback(
+    (id: string) => {
+      getActionUpdates(tokenRef.current, tenantId, id)
+        .then((list) => setHistory(Array.isArray(list) ? list : []))
+        .catch(() => setHistory([]))
+      load()
+    },
+    [tenantId, load],
   )
 
   const move = async (to: string) => {
@@ -154,6 +191,42 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
         .catch(() => setHistory([]))
     } catch (e) {
       setDetailError(friendlyErrorLang(lang, e))
+      // 409: someone else moved this action. Reload it and its history so the next attempt carries the
+      // revision the row now has, instead of retrying with the stale one.
+      if (e instanceof ApiError && e.status === 409) refreshOpen(open.id)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveAssignment = async () => {
+    if (!open) return
+    const body: { tenantId: string; expectedRevision: number; ownerMembershipId?: string; responseDueAt?: string; planDueAt?: string; closureDueAt?: string } = {
+      tenantId,
+      expectedRevision: open.revision,
+    }
+    if (editOwner && editOwner !== open.ownerMembershipId) body.ownerMembershipId = editOwner
+    const day = (value: string) => (value ? new Date(`${value}T12:00:00`).toISOString() : undefined)
+    const response = day(editResponse)
+    const plan = day(editPlan)
+    const closure = day(editClosure)
+    if (response) body.responseDueAt = response
+    if (plan) body.planDueAt = plan
+    if (closure) body.closureDueAt = closure
+    if (Object.keys(body).length === 2) return
+    setBusy(true)
+    setDetailError(null)
+    try {
+      await updateAction(tokenRef.current, open.id, body)
+      setNote(t("actions.assign.saved"))
+      setEditOwner("")
+      setEditResponse("")
+      setEditPlan("")
+      setEditClosure("")
+      refreshOpen(open.id)
+    } catch (e) {
+      setDetailError(friendlyErrorLang(lang, e))
+      if (e instanceof ApiError && e.status === 409) refreshOpen(open.id)
     } finally {
       setBusy(false)
     }
@@ -262,7 +335,7 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
             </div>
           </div>
           <div className="platform-stack">
-            {detailError ? <div className="inspection-alert">{detailError}</div> : null}
+            {detailError ? <p className="inspection-alert" role="alert">{detailError}</p> : null}
             <p className="platform-muted">{open.description || "—"}</p>
             <div className="inspection-meta">
               <span>{t("actions.col.owner")}: {memberNames.get(open.ownerMembershipId ?? "") ?? "—"}</span>
@@ -291,6 +364,45 @@ export function ActionsReal({ accessToken, tenantId, membershipId, userId }: { a
                 </button>
               ) : null}
             </div>
+            {mayManage ? (
+              <div className="panel platform-panel">
+                <div className="panel-header">
+                  <h3>{t("actions.assign.title")}</h3>
+                </div>
+                <div className="platform-stack action-assign-form">
+                  <label>
+                    {t("actions.assign.owner")}
+                    <select value={editOwner || open.ownerMembershipId || ""} onChange={(e) => setEditOwner(e.target.value)} disabled={busy}>
+                      {members
+                        .filter((m) => typeof m.membershipId === "string" && m.membershipId)
+                        .map((m) => (
+                          <option key={m.membershipId} value={m.membershipId ?? ""}>
+                            {m.displayName || m.membershipId}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("actions.assign.response")}
+                    <input type="date" value={editResponse || (open.responseDueAt ? open.responseDueAt.slice(0, 10) : "")} onChange={(e) => setEditResponse(e.target.value)} disabled={busy} />
+                  </label>
+                  <label>
+                    {t("actions.assign.plan")}
+                    <input type="date" value={editPlan || (open.planDueAt ? open.planDueAt.slice(0, 10) : "")} onChange={(e) => setEditPlan(e.target.value)} disabled={busy} />
+                  </label>
+                  <label>
+                    {t("actions.assign.closure")}
+                    <input type="date" value={editClosure || (open.closureDueAt ? open.closureDueAt.slice(0, 10) : "")} onChange={(e) => setEditClosure(e.target.value)} disabled={busy} />
+                  </label>
+                  <div className="platform-actions">
+                    <button type="button" className="button-outline" onClick={saveAssignment} disabled={busy}>
+                      {t("actions.assign.save")}
+                    </button>
+                    <span className="platform-muted">{t("actions.assign.hint")}</span>
+                  </div>
+                </div>
+              </div>
+            ) : null}
             <h3>{t("actions.detail.history")}</h3>
             {history === null ? (
               <PortalLoading label={t("actions.detail.history")} />
