@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Dependency audit (runtime packages, high and above)
+        run: pnpm audit --prod --audit-level=high
+      - name: Build (placeholder public settings, no secrets)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_BACKEND_URL: https://example.invalid
+        run: pnpm build
+
+  journey:
+    # Real journeys on deployed staging: the two existing form journeys, plus the findings/actions release journeys
+    # (inspection to finding, corrective actions with revisions and history, dashboard and reports, tenant isolation,
+    # and the portal screens in English and Arabic). Every assertion runs against the deployed staging UI, the staging
+    # backend and the TEST database with a real signed-in session. Nothing here is mocked.
+    #
+    # A missing E2E_* secret FAILS this job instead of skipping it: a green run has to mean the release was exercised.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: checks
+    env:
+      E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      E2E_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
+      E2E_TENANT_ID: ${{ secrets.E2E_TENANT_ID }}
+      E2E_TENANT_B_ID: ${{ secrets.E2E_TENANT_B_ID }}
+      E2E_SITE_ID: ${{ secrets.E2E_SITE_ID }}
+      E2E_TEMPLATE_ID: ${{ secrets.E2E_TEMPLATE_ID }}
+      E2E_FINDING_QUESTION_ID: ${{ secrets.E2E_FINDING_QUESTION_ID }}
+      E2E_FINDING_CHOICE_ID: ${{ secrets.E2E_FINDING_CHOICE_ID }}
+      E2E_OWNER_MEMBERSHIP_ID: ${{ secrets.E2E_OWNER_MEMBERSHIP_ID }}
+      E2E_B_ACTION_ID: ${{ secrets.E2E_B_ACTION_ID }}
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://sentriq-staging-ui.pages.dev' }}
+    steps:
+      - name: Require the staging E2E secrets
+        run: |
+          set -euo pipefail
+          missing=""
+          for v in E2E_EMAIL E2E_PASSWORD E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL \
+                   E2E_TENANT_ID E2E_TENANT_B_ID E2E_SITE_ID E2E_TEMPLATE_ID E2E_FINDING_QUESTION_ID \
+                   E2E_FINDING_CHOICE_ID E2E_OWNER_MEMBERSHIP_ID E2E_B_ACTION_ID; do
+            [ -n "${!v:-}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Staging E2E blocked::Missing repository secret(s):$missing. The release is NOT covered by this run."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Forms journeys (the two that already existed)
+        env:
+          E2E_BASE_URL: http://localhost:4310
+          E2E_NO_RELAY: "0"
+          E2E_SHOTS: e2e-out/forms
+        run: |
+          node scripts/serve-out.mjs out 4310 &
+          sleep 2
+          pnpm test:e2e
+          pnpm test:e2e:published
+      - name: Findings and actions journey (writes real TEST data)
+        env:
+          E2E_NO_RELAY: "1"
+          E2E_SHOTS: e2e-out/findings-actions
+        run: node tests-e2e/findings-actions.journey.mjs
+      - name: Findings and actions journey (read-only)
+        env:
+          E2E_NO_RELAY: "1"
+          E2E_SHOTS: e2e-out/findings-actions-read
+        run: node tests-e2e/findings-actions-read.journey.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: journey-screenshots
+          path: e2e-out
