@@ -1,80 +1,105 @@
 # SENTRIQ staging E2E: Findings and Corrective Actions
 
 Two real journeys for the findings/actions release, written for the framework already in `sentriq_ui_prod`
-(`tests-e2e/*.journey.mjs`, plain node + playwright-core, real backend, no mocks), plus the CI change that makes a
-missing credential a red job instead of a green skip.
-
-Nothing here has been committed or pushed. Apply it yourself.
+(`tests-e2e/*.journey.mjs`, plain node + playwright-core, real backend, no mocks), the site fixture they need, and the
+CI change that makes a missing credential a red job instead of a green skip.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `tests-e2e/findings-actions.journey.mjs` | The full journey: scenarios 1-6, including the writes (inspection submit, finding derivation, action create/update/comment/history). Needs the full fixture set below. |
-| `tests-e2e/findings-actions-read.journey.mjs` | The read-only journey: authorization, tenant isolation, findings register and filters, dashboard and reports, and the three portal screens in English and Arabic/RTL. Writes nothing, so it can run against any TEST company that already holds data. |
-| `ci-journey-jobs.patch.md` | The exact `ci.yml` change: fail instead of skip, the new secrets, the two new journey steps. |
+| `tests-e2e/findings-actions.journey.mjs` | The writing journey: inspection to finding with derivation and retry idempotency, action create, transitions, stale revision, comment, history, dashboard and reports, permission denial, tenant isolation. |
+| `tests-e2e/findings-actions-read.journey.mjs` | The read-only journey, kept separate: three real sessions (company A, company B, a restricted account of A), two-way tenant isolation against both companies' real ids, the permission denial, register and filters, dashboard and reports compared exactly, and the portal screens in English and Arabic. Writes nothing. |
+| `tests-e2e/seed_sites.sql` | The TEST-only site fixture. Not executed. See `SEED_REVIEW.md`. |
+| `tests-e2e/seed_sites.sh` | Its runner and shell preflight. Dry run by default. |
+| `tests-e2e/SEED_REVIEW.md` | Expected rows, idempotency key, second-run behaviour, preflight, rollback. |
 
-Both journeys exit `0` on pass, `1` on a real assertion failure, and `2` when they cannot be attempted (a missing env
-name is printed). They never skip a step silently and never substitute a mock.
+Its eventual home for the seed is the database repo (`sentriq`, `supabase/e2e/`); it travels in this PR so the journeys
+and their fixture are reviewed together.
+
+## Sessions
+
+Each journey opens its own real sign-in per company. Nothing falls back to one account, and no check is reported as
+covered when the account behind it was the same one.
+
+| Session | Credentials, or a captured storage state | Who it must be |
+| --- | --- | --- |
+| company A | `E2E_EMAIL` + `E2E_PASSWORD`, or `E2E_STORAGE_STATE` | an account of company A that may manage findings and actions |
+| company B | `E2E_B_EMAIL` + `E2E_B_PASSWORD`, or `E2E_B_STORAGE_STATE` | an account of company B, a different TEST company |
+| restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD`, or `E2E_RESTRICTED_STORAGE_STATE` | an account of company A that does NOT hold `hse.corrective_actions.manage` |
+
+## Environment, and where each value is used
+
+| Variable | Used by | For what |
+| --- | --- | --- |
+| `E2E_BASE_URL` | both journeys | the deployed UI origin the browser drives |
+| `E2E_BACKEND_URL` | both journeys | the backend every API assertion calls |
+| `E2E_TENANT_ID` | both journeys | company A's tenant, on every scoped call |
+| `E2E_TENANT_B_ID` | both journeys | company B's tenant, for the isolation attempts and the foreign site filter |
+| `E2E_A_FINDING_ID`, `E2E_A_ACTION_ID` | read journey | the real company A records company B must fail to reach |
+| `E2E_B_FINDING_ID`, `E2E_B_ACTION_ID` | both journeys | the real company B records company A must fail to reach |
+| `E2E_SITE_ID` | write journey | the site the inspection is started on |
+| `E2E_TEMPLATE_ID`, `E2E_FINDING_QUESTION_ID`, `E2E_FINDING_CHOICE_ID` | write journey | the published template and the answer that derives a finding |
+| `E2E_OWNER_MEMBERSHIP_ID` | write journey | the membership the action is assigned to |
+| `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_B_EMAIL`, `E2E_B_PASSWORD`, `E2E_RESTRICTED_EMAIL`, `E2E_RESTRICTED_PASSWORD` | both journeys | the three real sign-ins |
+| `E2E_STORAGE_STATE`, `E2E_B_STORAGE_STATE`, `E2E_RESTRICTED_STORAGE_STATE` | both journeys | alternative to the credentials above, for a run that must not hold a password |
+| `E2E_SHOTS` | both journeys | screenshot folder for the evidence |
+| `E2E_NO_RELAY` | both journeys | `1` for the deployed origin, which the backend already allows for CORS |
+| `CHROME_PATH` | both journeys | browser executable, default `/usr/bin/google-chrome` |
+
+A missing value exits `2` with its name. A missing fixture fails the step that needed it. There is no warning path and
+no skipped assertion.
+
+## Fixtures the journeys need
+
+- **Company A** with a site (from the seed), a published template whose answer derives a finding, one real finding and
+  one real action, and an owner membership.
+- **Company B** with a real finding and a real action of its own. Without them the two-way isolation cannot be tested
+  in the A-to-B direction, and the read journey fails by name rather than pretending one direction covers both.
+- **A restricted account of company A** that genuinely lacks `hse.corrective_actions.manage`.
+
+## Known fixture blocker: the permission matrix in QA Co 1
+
+Checked on 2026-12-13 with real sessions, before writing any assertion:
+
+- `POST /v1/authorize` returns `{"allowed":false}` for **every** permission key tried (`hse.findings.read`,
+  `hse.actions.read`, `hse.dashboard.read`, `hse.findings.manage`, `hse.corrective_actions.manage`,
+  `hse.actions.manage`), for the company_admin account as well as for an employee. So the tenant does not carry the
+  role and permission configuration the release expects, and the endpoint cannot be used to tell "allowed" from "not
+  configured".
+- `POST /v1/actions` with a non-existent finding id returns **404 `finding_not_found`** for both accounts, so a 404
+  says nothing about permission: the finding is looked up before the guard speaks. That is exactly why the restricted
+  check asserts **403** and fails on 404.
+
+Consequence: until company A has its role and permission grants (roles, published role versions, membership role
+assignments, and the HSE permission keys), the "authorized create" half of the write journey will be refused, and the
+restricted-account denial cannot be distinguished from "nobody has any permission". That fixture is a decision, not
+something these journeys should invent.
 
 ## Running them by hand
 
 ```bash
-# read-only, against the deployed staging UI and backend
 E2E_BASE_URL=https://sentriq-staging-ui.pages.dev \
 E2E_BACKEND_URL=https://sentriq-backend-staging.vercel.app \
-E2E_TENANT_ID=<company A> E2E_TENANT_B_ID=<company B> E2E_B_ACTION_ID=<an action of company B> \
-E2E_EMAIL=<fixture> E2E_PASSWORD=<fixture> E2E_NO_RELAY=1 E2E_SHOTS=e2e-out \
+E2E_TENANT_ID=<company A> E2E_TENANT_B_ID=<company B> \
+E2E_A_FINDING_ID=<id> E2E_A_ACTION_ID=<id> E2E_B_FINDING_ID=<id> E2E_B_ACTION_ID=<id> \
+E2E_EMAIL=<fixture> E2E_PASSWORD=<fixture> \
+E2E_B_EMAIL=<fixture> E2E_B_PASSWORD=<fixture> \
+E2E_RESTRICTED_EMAIL=<fixture> E2E_RESTRICTED_PASSWORD=<fixture> \
+E2E_NO_RELAY=1 E2E_SHOTS=e2e-out \
 node tests-e2e/findings-actions-read.journey.mjs
 ```
 
-The full journey takes the same variables plus `E2E_SITE_ID`, `E2E_TEMPLATE_ID`, `E2E_FINDING_QUESTION_ID`,
-`E2E_FINDING_CHOICE_ID`, `E2E_OWNER_MEMBERSHIP_ID`.
+`E2E_NO_RELAY=1` is correct for the deployed origin: the backend already lists it, so the browser talks to the backend
+directly, CORS and all. The relay inside the journeys exists only for a run served from localhost.
 
-`E2E_NO_RELAY=1` is correct for the deployed origin: the backend already lists it for CORS, so the browser talks to
-the backend directly. The relay inside the journeys exists only for a run served from localhost.
+## The derivation contract the write journey asserts
 
-## Fixtures the full journey needs
+From migration `202612050004` (`inspection_derive_findings`): a `single_select` choice with `finding: true` and
+`score: 0` derives a `critical` finding, a `multi_select` choice with `finding: true` derives a `high` one, and a
+`boolean` question with `config.findingOn: true` answered `false` derives a `medium` one. The description is the choice
+label (or the boolean's `noLabel`).
 
-- **Company A** with a **site**, and a **published template** holding a question whose answer is flagged as a finding.
-  The derivation contract (migration `202612050004`, `inspection_derive_findings`) is: a `single_select` choice with
-  `finding: true` and `score: 0` derives a `critical` finding, a `multi_select` choice with `finding: true` derives a
-  `high` one, and a `boolean` question with `config.findingOn: true` answered `false` derives a `medium` one. The
-  finding's description is the choice label (or the boolean's `noLabel`).
-- **An owner membership** in company A (a membership id, not a user id).
-- **Company B**, a second TEST company, with at least one action, so the cross-tenant read can be attempted against a
-  real id.
-
-## What the TEST fixtures look like today (checked 2026-12-13)
-
-- `hse-admin` (company_admin), `hse-inspector`, `hse-author`, `hse-approver`, `hse-reviewer1/2` are all members of
-  **QA Co 1**, tenant `991c4017-5906-416c-9081-04d93923ca46`. That company has **no sites**, **no findings**, **no
-  actions**, and one published template ("E2E published probe") whose only question is a `short_text`.
-- `hse-company2` is an employee of tenant `8be466fa-897f-4c3a-a77b-b312926d5b8b`, which also has no sites, findings
-  or actions.
-- There is no way to create a site from any surface I can reach: `GET /v1/sites` exists, `POST /v1/sites` does not,
-  `api.sites` is not exposed through PostgREST (`PGRST205: Could not find the table 'api.sites'`), and the portal has
-  no site management screen. A `start` sync op without a site is rejected by the database with `site_access_lost`.
-
-So scenarios 1 and 3 cannot run in the dedicated fixture tenant until a site fixture exists there. That is a fixture
-gap, not a test that was skipped quietly: the full journey fails at scenario 1 with a named env var or with the
-`site_access_lost` rejection.
-
-## The template fixture that now exists (created 2026-12-13 through the real API)
-
-In QA Co 1, published as version 1, both languages:
-
-- template `E2E finding probe`, id `4644d3d9-93d3-48f9-add9-0921da8c9c48`
-- question `q1` (`single_select`, "Panel cover intact?")
-- choice `c_bad` ("Exposed live wire", `finding: true`, `score: 0`) -> the database derives a `critical` finding
-- choice `c_ok` ("Covered", `finding: false`, `score: 10`)
-
-So `E2E_TEMPLATE_ID=4644d3d9-93d3-48f9-add9-0921da8c9c48`, `E2E_FINDING_QUESTION_ID=q1`, `E2E_FINDING_CHOICE_ID=c_bad`.
-
-Two things the form API insists on, learned by doing it: the definition needs both languages on the template title,
-every section title, every question title and every choice label, and a question belongs to a section only when that
-section's `questionIds` lists it (a `sectionId` on the question alone is not enough). Publishing also needs the
-approver permission, which `hse-admin` does not hold; `hse-approver` does.
-
-Still missing: a site in QA Co 1 (`E2E_SITE_ID`), and an action in company B for the by-id isolation check
-(`E2E_B_ACTION_ID`).
+A published template with exactly that shape already exists in QA Co 1, created through the real forms API on
+2026-12-13 and published by the approver account: template `4644d3d9-93d3-48f9-add9-0921da8c9c48`, question `q1`,
+failing choice `c_bad`.
