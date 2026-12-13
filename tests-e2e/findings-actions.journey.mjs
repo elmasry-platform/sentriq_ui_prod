@@ -41,6 +41,7 @@ const QID = need("E2E_FINDING_QUESTION_ID")
 const CHOICE = need("E2E_FINDING_CHOICE_ID")
 const OWNER = need("E2E_OWNER_MEMBERSHIP_ID")
 const B_ACTION = need("E2E_B_ACTION_ID")
+const B_FINDING = need("E2E_B_FINDING_ID")
 const SHOTS = process.env.E2E_SHOTS || ""
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)
 const uuid = () => crypto.randomUUID()
@@ -106,11 +107,11 @@ async function supa(resource, query) {
   return { status: r.status, json, text }
 }
 
-/** Waits for the portal shell to finish resolving the session, then for the page's own content. */
+/** Waits for the portal shell to stop resolving, then for the page's own content. A page that never renders fails here. */
 async function openPortal(path, ready) {
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" })
-  await page.getByRole("status", { name: /Checking your session|Resolving your access/i }).waitFor({ state: "hidden", timeout: 45000 }).catch(() => { })
-  if (ready) await ready()
+  await page.getByRole("status", { name: /Checking your session|Resolving your access/i }).waitFor({ state: "hidden", timeout: 45000 })
+  await ready()
 }
 
 let step = "start"
@@ -167,8 +168,10 @@ try {
   evidence.crossTenant.actionsList = { status: crossActions.status, rows: crossActionRows.length }
 
   const crossOne = await api("GET", `/v1/actions/${B_ACTION}?tenantId=${TENANT_B}`)
-  assert.ok(crossOne.status !== 200, `GET /v1/actions/<company B action> with company A's token returned 200: another tenant's action is readable`)
+  assert.notEqual(crossOne.status, 200, `GET /v1/actions/<company B action> with company A's token returned 200: another tenant's action is readable`)
   evidence.crossTenant.actionById = { status: crossOne.status }
+  const crossByInspection = await api("GET", `/v1/findings?tenantId=${TENANT_B}&inspectionId=${B_FINDING}&limit=100`)
+  assert.equal((Array.isArray(crossByInspection.json) ? crossByInspection.json : []).length, 0, "company A reached company B's finding through an inspection filter")
 
   const crossUpdate = await api("PATCH", `/v1/actions/${B_ACTION}`, { tenantId: TENANT_B, expectedRevision: 1, status: "in_progress" })
   assert.ok(crossUpdate.status !== 200, `PATCH /v1/actions/<company B action> with company A's token returned 200: another tenant's action is writable`)
@@ -274,16 +277,35 @@ try {
   assert.ok((siteFiltered.json ?? []).every((f) => f.inspectionId === inspectionId), "the inspection filter returned a finding from another inspection")
   evidence.finding.filters = { all: listRows.length, open: openRows.length, resolved: resolvedRows.length }
 
-  step = "scenario 2: a caller without hse.corrective_actions.manage cannot create an action"
-  const unauthorisedCreate = await api("POST", "/v1/actions", { tenantId, findingId: finding.id, ownerMembershipId: OWNER, priority: "high" })
-  if (unauthorisedCreate.status === 201 || unauthorisedCreate.status === 200) {
-    // The fixture account holds the permission, so this half of the matrix cannot be tested with it. Say so instead of pretending.
-    evidence.permissionMatrix.create = { status: unauthorisedCreate.status, note: "the journey account may manage actions, so the refusal half of the matrix needs a second, read-only account (E2E_READONLY_STORAGE_STATE) - NOT TESTED" }
-    console.log(JSON.stringify({ warn: "the journey account can create actions: the permission-refusal half of scenario 5 is NOT covered by this run" }))
+  step = "scenario 2/5: a second TEST account that lacks hse.corrective_actions.manage is refused, and the refusal is asserted"
+  // Its own context, its own real sign-in. A 404 here would mean authorization passed and only the finding lookup
+  // failed, which is not a denial, so the expected status is exactly 403.
+  const restrictedCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", ...(process.env.E2E_RESTRICTED_STORAGE_STATE ? { storageState: process.env.E2E_RESTRICTED_STORAGE_STATE } : {}) })
+  const restrictedPage = await restrictedCtx.newPage()
+  if (process.env.E2E_RESTRICTED_EMAIL && process.env.E2E_RESTRICTED_PASSWORD) {
+    await restrictedPage.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await restrictedPage.locator('input[type="email"]').fill(process.env.E2E_RESTRICTED_EMAIL)
+    await restrictedPage.locator('input[type="password"]').fill(process.env.E2E_RESTRICTED_PASSWORD)
+    await restrictedPage.locator('button[type="submit"]').click()
+    await restrictedPage.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+  } else if (process.env.E2E_RESTRICTED_STORAGE_STATE) {
+    await restrictedPage.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
   } else {
-    assert.ok([403, 404].includes(unauthorisedCreate.status), `an unauthorised create returned ${unauthorisedCreate.status}, expected 403`)
-    evidence.permissionMatrix.create = { status: unauthorisedCreate.status }
+    console.error("missing E2E_RESTRICTED_STORAGE_STATE, or E2E_RESTRICTED_EMAIL + E2E_RESTRICTED_PASSWORD")
+    process.exit(2)
   }
+  const restrictedToken = await restrictedPage.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
+  assert.ok(restrictedToken, "the restricted account got no session token")
+  const restrictedCall = async (method, path, body) => {
+    const r = await fetch(`${API}${path}`, { method, headers: { accept: "application/json", authorization: `Bearer ${restrictedToken}`, ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined })
+    return { status: r.status, text: await r.text() }
+  }
+  const unauthorisedCreate = await restrictedCall("POST", "/v1/actions", { tenantId, findingId: finding.id, ownerMembershipId: OWNER, priority: "high" })
+  assert.equal(unauthorisedCreate.status, 403, `the restricted account's create returned ${unauthorisedCreate.status} (${unauthorisedCreate.text.slice(0, 120)}), expected 403`)
+  const restrictedRead = await restrictedCall("GET", `/v1/findings?tenantId=${tenantId}&limit=5`)
+  assert.equal(restrictedRead.status, 200, `the restricted account cannot read its own company's findings (status ${restrictedRead.status}); the denial above would then prove nothing`)
+  evidence.permissionMatrix = { create: unauthorisedCreate.status, read: restrictedRead.status }
+  await restrictedCtx.close()
 
   // ---------------------------------------------------------------- scenario 3: the corrective action lifecycle
   step = "scenario 3: create an action linked to the finding, with an owner, a priority and a due date"
@@ -358,36 +380,32 @@ try {
   }
 
   // ---------------------------------------------------------------- scenario 4: dashboard and reports against the real records
-  step = "scenario 4: the dashboard counts match the records this journey just wrote"
+  step = "scenario 4: the dashboard counts equal what the reports return, exactly"
   const dash = await api("GET", `/v1/dashboard?tenantId=${tenantId}`)
   assert.equal(dash.status, 200, `GET /v1/dashboard returned ${dash.status}`)
   const summary = dash.json ?? {}
-  const allFindings = await api("GET", `/v1/findings?tenantId=${tenantId}&limit=100`)
-  const allActions = await api("GET", `/v1/actions?tenantId=${tenantId}&limit=100`)
-  const findingCount = (allFindings.json ?? []).length
-  const actionCount = (allActions.json ?? []).length
-  assert.ok(Number(summary.findingsTotal) >= findingCount, `dashboard findingsTotal ${summary.findingsTotal} is below the ${findingCount} findings the API returns`)
-  assert.ok(Number(summary.actionsTotal) >= actionCount, `dashboard actionsTotal ${summary.actionsTotal} is below the ${actionCount} actions the API returns`)
+  const reportF = await api("GET", `/v1/reports/findings?tenantId=${tenantId}`)
+  const reportFRows = Array.isArray(reportF.json) ? reportF.json : []
+  const reportA = await api("GET", `/v1/reports/actions?tenantId=${tenantId}`)
+  const reportARows = Array.isArray(reportA.json) ? reportA.json : []
+  assert.equal(Number(summary.findingsTotal), reportFRows.length, `dashboard findingsTotal ${summary.findingsTotal} does not equal the ${reportFRows.length} findings the report returns`)
+  assert.equal(Number(summary.actionsTotal), reportARows.length, `dashboard actionsTotal ${summary.actionsTotal} does not equal the ${reportARows.length} actions the report returns`)
+  assert.equal(Object.values(summary.actionsByStatus ?? {}).reduce((n, v) => n + Number(v), 0), Number(summary.actionsTotal), "actionsByStatus does not sum to actionsTotal")
+  assert.ok(reportFRows.some((r) => r.id === finding.id), "the findings report is missing the finding this journey derived")
+  assert.ok(reportARows.some((r) => r.id === actionId), "the actions report is missing the action this journey created")
   assert.ok(Number(summary.actionsByStatus?.in_progress ?? 0) >= 1, "the dashboard does not count the in-progress action this journey created")
-  evidence.dashboard = { findingsTotal: summary.findingsTotal, actionsTotal: summary.actionsTotal, actionsByStatus: summary.actionsByStatus, findingsByPriority: summary.findingsByPriority, apiFindings: findingCount, apiActions: actionCount }
+  evidence.dashboard = { findingsTotal: summary.findingsTotal, reportFindings: reportFRows.length, actionsTotal: summary.actionsTotal, reportActions: reportARows.length, actionsByStatus: summary.actionsByStatus }
 
   step = "scenario 4: the reports return this company's rows and no other company's"
-  const reportF = await api("GET", `/v1/reports/findings?tenantId=${tenantId}`)
-  assert.equal(reportF.status, 200, `GET /v1/reports/findings returned ${reportF.status}`)
-  const reportFRows = Array.isArray(reportF.json) ? reportF.json : []
   assert.ok(reportFRows.some((r) => r.id === finding.id), "the findings report is missing the finding this journey derived")
-  const reportA = await api("GET", `/v1/reports/actions?tenantId=${tenantId}`)
-  assert.equal(reportA.status, 200, `GET /v1/reports/actions returned ${reportA.status}`)
-  const reportARows = Array.isArray(reportA.json) ? reportA.json : []
-  assert.ok(reportARows.some((r) => r.id === actionId), "the actions report is missing the action this journey created")
   const csv = await fetch(`${API}/v1/reports/findings.csv?tenantId=${tenantId}`, { headers: { authorization: `Bearer ${token}` } })
   assert.equal(csv.status, 200, `the findings CSV returned ${csv.status}`)
   const csvText = await csv.text()
-  assert.ok(csvText.split("\n").length > 1, "the findings CSV has no data rows")
+  const csvRows = csvText.split("\n").filter(Boolean).length - 1
+  assert.equal(csvRows, reportFRows.length, `the CSV has ${csvRows} data rows but the report has ${reportFRows.length}`)
   const foreignSite = await api("GET", `/v1/reports/findings?tenantId=${tenantId}&siteId=${TENANT_B}`)
-  const foreignRows = Array.isArray(foreignSite.json) ? foreignSite.json : []
-  assert.ok([400, 403, 404].includes(foreignSite.status) || foreignRows.length === 0, "a site filter with another company's id returned rows")
-  evidence.reports = { findings: reportFRows.length, actions: reportARows.length, csvRows: csvText.split("\n").length - 1, foreignSiteFilter: { status: foreignSite.status, rows: foreignRows.length } }
+  assert.equal((Array.isArray(foreignSite.json) ? foreignSite.json : []).length, 0, "a site filter with another company's id returned rows")
+  evidence.reports = { findings: reportFRows.length, actions: reportARows.length, csvRows, foreignSiteFilter: 0 }
 
   // ---------------------------------------------------------------- scenario 6: the real UI journeys, English then Arabic
   step = "scenario 6: /portal/findings shows the derived finding"
