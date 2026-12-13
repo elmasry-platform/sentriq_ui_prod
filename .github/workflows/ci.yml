@@ -49,6 +49,9 @@ jobs:
       - name: Check secrets
         id: have
         run: echo "ok=${{ env.E2E_EMAIL != '' && env.E2E_PASSWORD != '' && env.NEXT_PUBLIC_BACKEND_URL != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Notice when staging E2E secrets are absent
+        if: steps.have.outputs.ok != 'true'
+        run: echo "::notice::Live staging journey E2E was skipped because E2E_* staging secrets are not configured in this run."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.have.outputs.ok == 'true'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
