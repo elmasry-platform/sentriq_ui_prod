@@ -100,8 +100,7 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
         }, token).then((rows) => {
           if (!active) return []
           setEveryone(rows)
-          return rows.filter((m) => m.id !== ownSelfUserId)
-            .map((m) => ({ id: m.membershipId, user_id: m.id, member_role: m.role, status: m.status, display_name: m.displayName, email: m.email }))
+          return rows.map((m) => ({ id: m.membershipId, user_id: m.id, member_role: m.role, status: m.status, display_name: m.displayName, email: m.email }))
         })
       : rpc<{ rows?: MemberRow[] } | MemberRow[]>("platform_read_company", { p_tenant_id: companyId, p_resource: "iam.memberships", p_limit: 100 }, token)
           .then((res) => (Array.isArray(res) ? res : res.rows ?? []))
@@ -177,13 +176,17 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
         {error ? <PortalError message={error} onRetry={reload} /> : !members ? <PortalLoading label={t("detail.loading")} />
           : shown.length === 0 ? <p className="platform-muted">{t("access.members.empty")}</p> : (
           <div className="access-person-list">
-            {shown.map((m) => (
+            {shown.map((m) => {
+              const isSelf = !!ownSelfUserId && m.user_id === ownSelfUserId
+              return (
               <button
                 key={m.id}
                 type="button"
                 className="access-person"
+                disabled={isSelf}
                 aria-current={m.id === memberId}
                 onClick={() => {
+                  if (isSelf) return
                   setMemberId(m.id)
                   updateUrlParams({ member: m.id })
                 }}
@@ -193,10 +196,11 @@ export function MemberAccessPage({ accessToken, canLifecycle = true, canPermissi
                   <strong>
                     {m.display_name ? <bdi>{m.display_name}</bdi> : m.email ? <bdi dir="ltr">{m.email}</bdi> : <bdi>{t("people.memberFallback")}</bdi>}
                   </strong>
-                  <small>{LEVEL_KEY[m.member_role] ? t(LEVEL_KEY[m.member_role]) : m.member_role} · {t(`status.${m.status}` as CopyKey)}</small>
+                  <small>{LEVEL_KEY[m.member_role] ? t(LEVEL_KEY[m.member_role]) : m.member_role} · {t(`status.${m.status}` as CopyKey)}{isSelf ? ` · ${t("people.you")}` : ""}</small>
                 </span>
               </button>
-            ))}
+              )
+            })}
           </div>
         )}
       </aside>

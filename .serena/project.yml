@@ -1,0 +1,14 @@
+project_name: sentriq_ui_prod
+encoding: utf-8
+ignore_all_files_in_gitignore: true
+languages:
+  - typescript
+read_only: false
+ignored_paths:
+  - "**/node_modules/**"
+  - "**/.next/**"
+  - "**/out/**"
+initial_prompt: |
+  Production frontend (`elmasry-platform/sentriq_ui_prod`, Next.js 16 static export).
+  Read `mem:core` first. Never confuse with the demo `sentriq_ui` repository.
+  Merging into `main` triggers Cloudflare Pages staging deploy (`deploy-staging.yml`).

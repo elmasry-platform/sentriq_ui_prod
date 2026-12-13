@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   MailPlus, Building2, ChevronDown, ChevronLeft, ChevronRight, ClipboardCheck, LogOut, Menu, ShieldCheck, UsersRound, X, KeyRound,
-  PackageCheck, Languages, ClipboardList, type LucideIcon,
+  PackageCheck, Languages, ClipboardList, AlertTriangle, ListChecks, Gauge, Table2, type LucideIcon,
 } from "lucide-react"
 import { usePortalSession } from "@/lib/portal/session"
 import { ApiError, select } from "@/lib/portal/api"
@@ -43,18 +43,33 @@ const platformNav: Record<PortalRole, NavItem[]> = {
     { labelKey: "nav.access", href: "/portal/superadmin/access", icon: KeyRound },
     { labelKey: "nav.invitations", href: "/portal/superadmin/invitations", icon: MailPlus },
     { labelKey: "nav.entitlements", href: "/portal/superadmin/entitlements", icon: PackageCheck },
+    { labelKey: "nav.dashboard", href: "/portal/dashboard", icon: Gauge },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+    { labelKey: "nav.reports", href: "/portal/reports", icon: Table2 },
+
   ],
   admin: [
     { labelKey: "nav.team", href: "/portal/admin", icon: UsersRound },
+    { labelKey: "nav.dashboard", href: "/portal/dashboard", icon: Gauge },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+    { labelKey: "nav.reports", href: "/portal/reports", icon: Table2 },
+
   ],
   employee: [
     { labelKey: "nav.myAccess", href: "/portal/employee", icon: KeyRound },
+    { labelKey: "nav.dashboard", href: "/portal/dashboard", icon: Gauge },
     { labelKey: "nav.forms", href: "/portal/forms", icon: ClipboardList },
     { labelKey: "nav.inspections", href: "/portal/inspections", icon: ClipboardCheck },
+    { labelKey: "nav.findings", href: "/portal/findings", icon: AlertTriangle },
+    { labelKey: "nav.actions", href: "/portal/actions", icon: ListChecks },
+    { labelKey: "nav.reports", href: "/portal/reports", icon: Table2 },
+
   ],
 }
 

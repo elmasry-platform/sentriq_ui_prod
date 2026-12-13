@@ -644,3 +644,80 @@ button.avatar-menu-lang { display: inline-flex; align-items: center; justify-con
   .platform-panel .data-table td .ux-badge { white-space: normal; }
   .table-scroll { overflow: visible; }
 }
+
+/* Findings and corrective actions: the two chips the registers use, so a status or a priority reads at a glance. */
+.priority-chip,
+.status-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.priority-critical { color: #b42318; }
+.priority-high { color: #b54708; }
+.priority-medium { color: #175cd3; }
+.priority-low { color: #475467; }
+.status-open { color: #b54708; }
+.status-in_progress { color: #175cd3; }
+.status-closure_requested { color: #7a5af8; }
+.status-closed { color: #067647; }
+.platform-inline-check { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Dashboard: the four figures, then one panel per cut of the same data. Bars carry the proportion; the number is always printed. */
+.dash-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dash-stat { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--border); background: var(--page); }
+.dash-stat-label { color: var(--muted-strong); font-size: 12px; font-weight: 600; }
+.dash-stat-value { font-size: 26px; font-weight: 600; line-height: 1.1; }
+.dash-stat-alert { border-color: #E6C8C2; background: #FBF1EF; }
+.dash-stat-alert .dash-stat-value { color: #8A2F29; }
+.dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dash-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dash-bars li { display: grid; grid-template-columns: minmax(96px, 34%) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.dash-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-bar-track { height: 10px; background: #EAE7DF; border-radius: 999px; overflow: hidden; }
+.dash-bar-fill { display: block; height: 100%; background: #6B7C93; border-radius: 999px; min-width: 2px; }
+.dash-bar-value { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2ch; text-align: end; }
+.dash-findings { background: #8A5A2B; }
+.dash-priority-critical { background: #b42318; }
+.dash-priority-high { background: #b54708; }
+.dash-priority-medium { background: #175cd3; }
+.dash-priority-low { background: #667085; }
+.dash-istatus-approved { background: #067647; }
+.dash-istatus-submitted { background: #345A50; }
+.dash-istatus-in_review { background: #2A4A58; }
+.dash-istatus-returned { background: #8A3A31; }
+.dash-istatus-draft { background: #98A2B3; }
+.dash-astatus-closed { background: #067647; }
+.dash-astatus-open { background: #b54708; }
+.dash-astatus-in_progress { background: #175cd3; }
+.dash-astatus-closure_requested { background: #7a5af8; }
+.dash-note { margin: 10px 0 0; color: var(--muted-strong); font-size: 12px; }
+
+/* Reports: the filter bar sits above the table and wraps rather than scrolling sideways. */
+.report-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 10px; }
+.report-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted-strong); }
+.report-filters select, .report-filters input { min-height: 32px; }
+.button-outline.is-active { border-color: var(--text); color: var(--text); font-weight: 600; }
+.inspection-status-draft { color: #475467; }
+.inspection-status-submitted { color: #345A50; }
+.inspection-status-in_review { color: #2A4A58; }
+.inspection-status-returned { color: #8A3A31; }
+.inspection-status-approved { color: #067647; }
+
+@media (max-width: 900px) {
+  .dash-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dash-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Action history rows: status, then the actor, then the timestamp, each on its own line. Separate lines mean
+   neither run can squeeze the other: the Arabic timestamp is never clipped, and the row keeps the same order
+   in both directions. */
+.inspection-history li { display: block; padding-inline: 10px; }
+.inspection-history li > strong, .inspection-history li > span, .inspection-history li > div { display: block; }
+.history-actor { margin-top: 2px; }
+.history-time { margin-top: 1px; }
+.history-time > time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .history-time > time { white-space: normal; } }

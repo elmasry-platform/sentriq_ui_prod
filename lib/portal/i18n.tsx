@@ -132,6 +132,16 @@ export function friendlyErrorLang(lang: PortalLang, error: unknown): string {
     request_failed_403: "err.denied",
     request_failed_404: "err.notFound",
     request_failed_429: "err.throttled",
+    action_not_found: "err.act.notFound",
+    finding_not_found: "err.act.notFound",
+    action_owner_invalid: "err.act.invalid",
+    action_status_invalid: "err.act.invalid",
+    action_comment_invalid: "err.act.invalid",
+    action_revision_conflict: "err.act.conflict",
+    action_manage_not_permitted: "err.act.denied",
+    action_read_not_permitted: "err.act.denied",
+    action_transition_not_permitted: "err.act.transition",
+    action_reference_invalid: "err.act.reference",
   }
   if (/Could not find the function|schema cache|PGRST202/i.test(raw)) return t(lang, "err.notReady")
   if (raw && codeMap[raw]) return t(lang, codeMap[raw])
@@ -143,6 +153,7 @@ export function friendlyErrorLang(lang: PortalLang, error: unknown): string {
   if (status === 401) return t(lang, "err.session")
   if (status === 403) return t(lang, "err.denied")
   if (status === 404) return t(lang, "err.notFound")
+  if (status === 409) return t(lang, "err.act.conflict")
   if (status === 429) return t(lang, "err.throttled")
   if (/^[a-z0-9_]+$/.test(raw) || !raw) return t(lang, "generic.failed")
   return raw

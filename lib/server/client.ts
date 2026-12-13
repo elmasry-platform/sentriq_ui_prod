@@ -1,4 +1,4 @@
-import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionFinding, InspectionHistoryEvent, InspectionListItem, InspectionReview, ReassignRequest, ReassignResponse, ResubmitRequest, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest } from "./contract-types.ts"
+import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionFinding, InspectionHistoryEvent, InspectionListItem, InspectionReview, ReassignRequest, ReassignResponse, ResubmitRequest, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest, SiteRow } from "./contract-types.ts"
 import { codeFromHttp, retryAfterMs } from "../inspections/server-contract.ts"
 
 // Backend client for Forms & Inspections. Built against Backend's route doc rev 2 (DRAFT). MOCK-TESTED ONLY: no real call has been made.
@@ -79,6 +79,7 @@ export function createBackendClient(options: BackendClientOptions) {
     request,
     health: () => request<unknown>("GET", "/health", undefined, false),
     listInspections: (params: Record<string, string | undefined> = {}) => request<InspectionListItem[]>("GET", `/v1/inspections${q(params)}`),
+    listSites: (tenantId: string) => request<SiteRow[]>("GET", `/v1/sites${q({ tenantId })}`),
     getInspection: (id: string) => request<InspectionDetail>("GET", `/v1/inspections/${encodeURIComponent(id)}`),
     listInspectionReviews: (id: string) => request<InspectionReview[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/reviews`),
     listInspectionHistory: (id: string) => request<InspectionHistoryEvent[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/history`),
