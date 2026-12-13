@@ -57,6 +57,11 @@ jobs:
       E2E_FINDING_CHOICE_ID: ${{ secrets.E2E_FINDING_CHOICE_ID }}
       E2E_OWNER_MEMBERSHIP_ID: ${{ secrets.E2E_OWNER_MEMBERSHIP_ID }}
       E2E_B_ACTION_ID: ${{ secrets.E2E_B_ACTION_ID }}
+      E2E_A_FINDING_ID: ${{ secrets.E2E_A_FINDING_ID }}
+      E2E_A_ACTION_ID: ${{ secrets.E2E_A_ACTION_ID }}
+      E2E_B_FINDING_ID: ${{ secrets.E2E_B_FINDING_ID }}
+      E2E_RESTRICTED_EMAIL: ${{ secrets.E2E_RESTRICTED_EMAIL }}
+      E2E_RESTRICTED_PASSWORD: ${{ secrets.E2E_RESTRICTED_PASSWORD }}
       E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://sentriq-staging-ui.pages.dev' }}
     steps:
       - name: Require the staging E2E secrets
@@ -65,7 +70,8 @@ jobs:
           missing=""
           for v in E2E_EMAIL E2E_PASSWORD E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL \
                    E2E_TENANT_ID E2E_TENANT_B_ID E2E_SITE_ID E2E_TEMPLATE_ID E2E_FINDING_QUESTION_ID \
-                   E2E_FINDING_CHOICE_ID E2E_OWNER_MEMBERSHIP_ID E2E_B_ACTION_ID; do
+                   E2E_FINDING_CHOICE_ID E2E_OWNER_MEMBERSHIP_ID E2E_B_ACTION_ID E2E_A_FINDING_ID \
+                   E2E_A_ACTION_ID E2E_B_FINDING_ID E2E_RESTRICTED_EMAIL E2E_RESTRICTED_PASSWORD; do
             [ -n "${!v:-}" ] || missing="$missing $v"
           done
           if [ -n "$missing" ]; then
