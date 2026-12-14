@@ -13,11 +13,17 @@
 //   E2E_FINDING_CHOICE_ID    the choice id on that question that is flagged `finding: true`
 //   E2E_OWNER_MEMBERSHIP_ID  an active membership of company A the action is assigned to (uuid)
 //   E2E_B_ACTION_ID       one action that belongs to company B (uuid) - the cross-tenant read must refuse it
+//   E2E_B_FINDING_ID      one finding that belongs to company B (uuid) - the cross-tenant filter must not return it
+//   E2E_SUPABASE_URL      the TEST project REST base, e.g. https://<ref>.supabase.co (used for the direct
+//                         PostgREST identity read; the anon key and the caller's own token, never a service key)
+//   E2E_SUPABASE_ANON_KEY the TEST project anon key for that same read
 // and either
 //   E2E_EMAIL + E2E_PASSWORD   a TEST fixture account of company A that may manage findings and actions
 // or
 //   E2E_STORAGE_STATE          a Playwright storage state file holding a real session for that same account
 //                              (used for an evidence run where the credential cannot be read into the process)
+// and company B needs its own session, never company A's:
+//   E2E_B_EMAIL + E2E_B_PASSWORD   or E2E_B_STORAGE_STATE
 // Optional:
 //   E2E_SHOTS             folder for screenshots, e.g. e2e-out
 //   E2E_NO_RELAY=1        when the app is served from an origin the backend already lists (the deployed UI is)
@@ -42,6 +48,11 @@ const CHOICE = need("E2E_FINDING_CHOICE_ID")
 const OWNER = need("E2E_OWNER_MEMBERSHIP_ID")
 const B_ACTION = need("E2E_B_ACTION_ID")
 const B_FINDING = need("E2E_B_FINDING_ID")
+const SUPA_URL = need("E2E_SUPABASE_URL").replace(/\/$/, "")
+const SUPA_ANON = need("E2E_SUPABASE_ANON_KEY")
+const B_EMAIL = process.env.E2E_B_EMAIL || ""
+const B_PASSWORD = process.env.E2E_B_PASSWORD || ""
+const startedAtMs = Date.now()
 const SHOTS = process.env.E2E_SHOTS || ""
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)
 const uuid = () => crypto.randomUUID()
@@ -83,23 +94,16 @@ async function api(method, path, body, opts = {}) {
   return { status: r.status, json, text }
 }
 
-/** A direct PostgREST read with the caller's own token: RLS is the same RLS the UI is subject to. */
+/** A direct PostgREST read with the caller's own token: RLS is the same RLS the UI is subject to.
+ *  The project URL and anon key come from the environment. Nothing is scraped out of a frontend bundle. */
 async function supa(resource, query) {
-  const url = `${new URL(BASE).origin ? "" : ""}`
   const sb = await page.evaluate(() => {
     const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
     return k ? JSON.parse(localStorage.getItem(k)).access_token : ""
   })
-  const key = await page.evaluate(async () => {
-    for (const s of [...document.querySelectorAll("script[src]")].map((e) => e.src)) {
-      try { const t = await (await fetch(s)).text(); const i = t.indexOf("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."); if (i >= 0) return t.slice(i).split('"')[0] } catch { }
-    }
-    return ""
-  })
-  void url
-  const base = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-")); return k ? k.replace(/^sb-/, "").replace(/-auth-token$/, "") : "" })
-  const r = await fetch(`https://${base}.supabase.co/rest/v1/${resource}?${new URLSearchParams(query)}`, {
-    headers: { apikey: key, authorization: `Bearer ${sb}`, "Accept-Profile": "api" },
+  assert.ok(sb, "no session token in the page for a PostgREST read")
+  const r = await fetch(`${SUPA_URL}/rest/v1/${resource}?${new URLSearchParams(query)}`, {
+    headers: { apikey: SUPA_ANON, authorization: `Bearer ${sb}`, "Accept-Profile": "api" },
   })
   const text = await r.text()
   let json = null
@@ -141,6 +145,41 @@ try {
   membershipId = row.membershipId
   evidence.identity = { tenantId, membershipId, role: row.role, displayName: row.displayName }
   evidence.steps.push("identity")
+
+  // ---------------------------------------------------------------- company B: a second real session, never company A's
+  step = "company B signs in with its own session"
+  if (!(process.env.E2E_B_STORAGE_STATE || (B_EMAIL && B_PASSWORD))) {
+    console.error("missing env E2E_B_STORAGE_STATE, or E2E_B_EMAIL + E2E_B_PASSWORD")
+    process.exit(2)
+  }
+  const ctxB = await browser.newContext({ viewport: { width: 1440, height: 950 }, locale: "en-US", ...(process.env.E2E_B_STORAGE_STATE ? { storageState: process.env.E2E_B_STORAGE_STATE } : {}) })
+  const pageB = await ctxB.newPage()
+  if (B_EMAIL && B_PASSWORD) {
+    await pageB.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await pageB.locator('input[type="email"]').fill(B_EMAIL)
+    await pageB.locator('input[type="password"]').fill(B_PASSWORD)
+    await pageB.locator('button[type="submit"]').click()
+    await pageB.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+  } else {
+    await pageB.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
+  }
+  const tokenB = await pageB.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
+  assert.ok(tokenB, "company B has no session token")
+  assert.notEqual(tokenB, token, "company B's session token is the same token as company A's: this is one account, not two")
+  const callB = async (method, path, body) => {
+    const r = await fetch(`${API}${path}`, {
+      method,
+      headers: { accept: "application/json", ...(body ? { "content-type": "application/json" } : {}), authorization: `Bearer ${tokenB}` },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const text = await r.text()
+    let json = null
+    try { json = text ? JSON.parse(text) : null } catch { json = null }
+    return { status: r.status, json, text }
+  }
+  const ownB = await callB("GET", `/v1/findings?tenantId=${TENANT_B}&limit=5`)
+  assert.equal(ownB.status, 200, `company B cannot read its own findings (status ${ownB.status}); the isolation checks would then prove nothing`)
+  evidence.identityB = { tenantId: TENANT_B, ownFindingsStatus: ownB.status, ownFindings: (ownB.json ?? []).length }
 
   // ---------------------------------------------------------------- scenario 5a: unauthenticated requests are rejected
   step = "scenario 5: unauthenticated requests are rejected"
@@ -349,11 +388,26 @@ try {
   const rev1 = Number(moved1.json?.revision ?? 0)
   assert.equal(rev1, rev0 + 1, `the revision after one update is ${rev1}, expected ${rev0 + 1}`)
 
-  step = "scenario 3: a stale revision is rejected"
-  const stale = await api("PATCH", `/v1/actions/${actionId}`, { tenantId, expectedRevision: rev0, status: "closure_requested" })
-  assert.ok([409, 400, 412, 422].includes(stale.status), `a stale revision returned ${stale.status}, expected a conflict (409)`)
+  step = "scenario 3: a stale revision is rejected as a revision conflict, not as an invalid request"
+  // The body below is a plain field update with no status transition in it, so the only thing wrong with it is the
+  // revision: a conflict here cannot be an invalid transition in disguise.
+  const staleBody = { tenantId, expectedRevision: rev0, planDueAt: `${duePlan}T16:00:00.000Z` }
+  const stale = await api("PATCH", `/v1/actions/${actionId}`, staleBody)
+  assert.equal(stale.status, 409, `a stale revision returned ${stale.status} (${stale.text.slice(0, 160)}), expected 409`)
+  assert.match(`${stale.json ? JSON.stringify(stale.json) : ""} ${stale.text}`, /revision|conflict|stale/i,
+    `the 409 does not name a revision conflict: ${stale.text.slice(0, 200)}`)
   const afterStale = await api("GET", `/v1/actions/${actionId}?tenantId=${tenantId}`)
-  assert.equal(Number(afterStale.json?.revision), rev1, "the rejected stale update still changed the action")
+  assert.equal(Number(afterStale.json?.revision), rev1, "the rejected stale update still changed the revision")
+  assert.notEqual(afterStale.json?.planDueAt, staleBody.planDueAt, "the rejected stale update still changed the due date")
+  assert.equal(afterStale.json?.status, "in_progress", "the rejected stale update still changed the status")
+  // Control: a request that is genuinely invalid, at the current revision, must come back as a validation error and
+  // never as 409. That is what makes the 409 above specific to the revision rather than to any bad request.
+  const invalid = await api("PATCH", `/v1/actions/${actionId}`, { tenantId, expectedRevision: rev1, ownerMembershipId: "not-a-uuid" })
+  assert.ok([400, 422].includes(invalid.status), `an invalid owner id returned ${invalid.status}, expected 400 or 422`)
+  assert.notEqual(invalid.status, 409, "an invalid request was reported as a revision conflict")
+  const afterInvalid = await api("GET", `/v1/actions/${actionId}?tenantId=${tenantId}`)
+  assert.equal(Number(afterInvalid.json?.revision), rev1, "the invalid request changed the revision")
+  evidence.action.staleRevision = { staleStatus: stale.status, staleBody: stale.text.slice(0, 160), invalidStatus: invalid.status, revisionHeld: rev1 }
 
   step = "scenario 3: the owner and the due date can be reassigned"
   const reassign = await api("PATCH", `/v1/actions/${actionId}`, { tenantId, expectedRevision: rev1, ownerMembershipId: OWNER, planDueAt: `${duePlan}T15:00:00.000Z` })
@@ -370,14 +424,44 @@ try {
   const history = Array.isArray(updates.json) ? updates.json : []
   const commentRow = history.find((u) => (u.comment ?? "").includes(comment))
   assert.ok(commentRow, "the comment is not in the action history")
-  assert.ok(commentRow.actorId || commentRow.actorName, "the comment row carries no actor")
-  assert.ok(commentRow.at, "the comment row carries no timestamp")
-  assert.ok(!Number.isNaN(Date.parse(commentRow.at)), `the comment timestamp is not a date: ${commentRow.at}`)
-  assert.ok(history.some((u) => u.status === "in_progress"), "the status change is not in the history")
+  const nameOf = (u) => [u.actorName, u.actor_name, u.actorDisplayName, u.actor_display_name].find((v) => typeof v === "string" && v.trim())
+  const atOf = (u) => [u.at, u.createdAt, u.created_at, u.occurredAt, u.occurred_at].find((v) => typeof v === "string" && v)
+  const actorName = nameOf(commentRow)
+  assert.ok(actorName, `the persisted comment row carries no actor display name; its keys are ${Object.keys(commentRow).join(",")}`)
+  assert.ok(!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(actorName), `the persisted actor is an id, not a display name: ${actorName}`)
+  assert.equal(actorName, evidence.identity.displayName,
+    `the persisted actor "${actorName}" is not the signed-in account "${evidence.identity.displayName}"`)
+  const commentAt = atOf(commentRow)
+  assert.ok(commentAt && !Number.isNaN(Date.parse(commentAt)), `the persisted comment row has no readable timestamp; its keys are ${Object.keys(commentRow).join(",")}`)
+  const commentAtMs = Date.parse(commentAt)
+  assert.ok(commentAtMs >= startedAtMs - 120000, `the comment timestamp ${commentAt} is older than this run`)
+  assert.ok(commentAtMs <= Date.now() + 300000, `the comment timestamp ${commentAt} is in the future`)
+  const statusRow = history.find((u) => u.status === "in_progress")
+  assert.ok(statusRow, "the status change is not in the history")
+  assert.equal(nameOf(statusRow), actorName, "the status row and the comment row name different actors in one session")
+  const statusAt = atOf(statusRow)
+  assert.ok(statusAt && !Number.isNaN(Date.parse(statusAt)), `the status row has no readable timestamp; its keys are ${Object.keys(statusRow).join(",")}`)
+  assert.ok(Date.parse(statusAt) <= commentAtMs + 60000, `the status change (${statusAt}) is stamped after the comment (${commentAt}) that followed it`)
   evidence.action = {
     id: actionId, revisions: [rev0, rev1, rev2], statuses: history.map((u) => u.status),
-    actorName: commentRow.actorName ?? null, actorId: commentRow.actorId ?? null, at: commentRow.at, historyRows: history.length,
+    actorName, actorDisplayNameSource: "v_memberships.displayName of the same session",
+    commentAt, statusAt, historyRows: history.length,
   }
+
+  // ---------------------------------------------------------------- scenario 5c: company B cannot reach company A
+  step = "scenario 5: company B cannot reach company A, even by supplying company A's real ids"
+  const bToAFindings = await callB("GET", `/v1/findings?tenantId=${tenantId}`)
+  assert.ok([400, 403, 404].includes(bToAFindings.status) || (Array.isArray(bToAFindings.json) ? bToAFindings.json : []).length === 0,
+    `GET /v1/findings?tenantId=<company A> from company B returned ${bToAFindings.status} with rows`)
+  const bToAFinding = await callB("GET", `/v1/findings/${finding.id}?tenantId=${tenantId}`)
+  assert.notEqual(bToAFinding.status, 200, "company B read company A's finding by id")
+  const bToAAction = await callB("GET", `/v1/actions/${actionId}?tenantId=${tenantId}`)
+  assert.notEqual(bToAAction.status, 200, "company B read company A's action by id")
+  const bToADash = await callB("GET", `/v1/dashboard?tenantId=${tenantId}`)
+  assert.ok(bToADash.status !== 200 || Number(bToADash.json?.findingsTotal ?? -1) === 0,
+    `company B got company A's dashboard counts (status ${bToADash.status}, findingsTotal ${bToADash.json?.findingsTotal})`)
+  evidence.crossTenant.bToA = { findingsList: bToAFindings.status, findingById: bToAFinding.status, actionById: bToAAction.status, dashboard: bToADash.status }
+  await ctxB.close()
 
   // ---------------------------------------------------------------- scenario 4: dashboard and reports against the real records
   step = "scenario 4: the dashboard counts equal what the reports return, exactly"

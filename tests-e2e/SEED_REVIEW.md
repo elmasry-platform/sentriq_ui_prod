@@ -42,6 +42,8 @@ Database (`seed_sites.sql`), inside the same transaction:
 12. The membership list is a comma separated list of uuids, and every one of them exists, is `active`, and belongs to
     one of the two target companies. A single bad entry refuses the whole run and names it.
 
+The journeys read the database through PostgREST with `E2E_SUPABASE_URL` and `E2E_SUPABASE_ANON_KEY` from the environment, not by scraping a frontend bundle, and always with the caller's own token. The seed itself never uses the anon key: it needs the privileged connection, and nothing else.
+
 How to obtain the fingerprint, once, from the TEST project:
 
 ```sql

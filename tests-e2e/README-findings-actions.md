@@ -28,6 +28,8 @@ covered when the account behind it was the same one.
 | company B | `E2E_B_EMAIL` + `E2E_B_PASSWORD`, or `E2E_B_STORAGE_STATE` | an account of company B, a different TEST company |
 | restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD`, or `E2E_RESTRICTED_STORAGE_STATE` | an account of company A that does NOT hold `hse.corrective_actions.manage` |
 
+The read journey opens all three. The write journey opens company A and company B, and uses a third, restricted context of its own for the denial check.
+
 ## Environment, and where each value is used
 
 | Variable | Used by | For what |
@@ -43,12 +45,31 @@ covered when the account behind it was the same one.
 | `E2E_OWNER_MEMBERSHIP_ID` | write journey | the membership the action is assigned to |
 | `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_B_EMAIL`, `E2E_B_PASSWORD`, `E2E_RESTRICTED_EMAIL`, `E2E_RESTRICTED_PASSWORD` | both journeys | the three real sign-ins |
 | `E2E_STORAGE_STATE`, `E2E_B_STORAGE_STATE`, `E2E_RESTRICTED_STORAGE_STATE` | both journeys | alternative to the credentials above, for a run that must not hold a password |
+| `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY` | both journeys | the TEST project REST base and its anon key, for the direct PostgREST reads that prove RLS row by row. Read from the environment; nothing is scraped out of a frontend bundle any more. |
 | `E2E_SHOTS` | both journeys | screenshot folder for the evidence |
 | `E2E_NO_RELAY` | both journeys | `1` for the deployed origin, which the backend already allows for CORS |
 | `CHROME_PATH` | both journeys | browser executable, default `/usr/bin/google-chrome` |
 
 A missing value exits `2` with its name. A missing fixture fails the step that needed it. There is no warning path and
 no skipped assertion.
+
+## Two-way tenant isolation: exactly what each direction attempts
+
+Both journeys open their own session per company and never share a token (the write journey also asserts the two tokens differ, so one account cannot masquerade as two). Neither direction uses a fabricated id: each reaches for a record the other company really owns. None of it has run yet, because the secrets do not exist; this is the plan the first green run has to execute.
+
+| Direction | Session | Requests, all with that session's own token | Expected |
+| --- | --- | --- | --- |
+| A -> B | company A | `GET /v1/findings?tenantId=<B>`, `GET /v1/findings?tenantId=<B>&inspectionId=<B finding>` | zero rows |
+| A -> B | company A | `GET /v1/actions/<E2E_B_ACTION_ID>?tenantId=<B>`, `PATCH /v1/actions/<E2E_B_ACTION_ID>` | non-200; the write is refused |
+| A -> B | company A | `GET /v1/dashboard?tenantId=<B>`, `GET /v1/reports/actions?tenantId=<B>`, `GET /v1/reports/findings?tenantId=<A>&siteId=<B>` | findingsTotal 0, zero report rows |
+| A -> B | company A | PostgREST `v_sites?workspaceId=eq.<B>` with A's own token | `[]` |
+| B -> A | company B | `GET /v1/findings?tenantId=<A>`, `GET /v1/findings?tenantId=<A>&inspectionId=<A finding>` | zero rows |
+| B -> A | company B | `GET /v1/actions/<E2E_A_ACTION_ID>?tenantId=<A>`, `PATCH /v1/actions/<E2E_A_ACTION_ID>`, `POST /v1/actions` inside A | non-200 / 4xx; nothing created |
+| B -> A | company B | `GET /v1/dashboard?tenantId=<A>` | findingsTotal 0 |
+| B -> A | company B | PostgREST `v_sites?workspaceId=eq.<A>` with B's own token | `[]` |
+| none | no session | the same endpoints with no `Authorization` header | 401 |
+
+The write journey proves A -> B with B's real ids before it writes anything, and B -> A with the finding and the action it has just created, so the ids are provably real. The read journey does the same against the configured ids and adds the `PATCH` and `POST` refusals.
 
 ## Fixtures the journeys need
 

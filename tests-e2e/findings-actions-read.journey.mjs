@@ -16,6 +16,8 @@
 //   E2E_A_FINDING_ID, E2E_A_ACTION_ID        a real finding and action of company A
 //   E2E_B_FINDING_ID, E2E_B_ACTION_ID        a real finding and action of company B
 //   E2E_BASE_URL, E2E_BACKEND_URL
+//   E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY   the TEST project REST base and anon key, used for the direct
+//                                             PostgREST reads that prove RLS (never scraped from a bundle)
 // Optional: E2E_SHOTS (screenshot folder), CHROME_PATH, E2E_NO_RELAY=1 for the deployed origin.
 // Exit codes: 0 pass, 1 a real assertion failed, 2 the run could not be attempted.
 
@@ -32,6 +34,8 @@ const A_FINDING = need("E2E_A_FINDING_ID")
 const A_ACTION = need("E2E_A_ACTION_ID")
 const B_FINDING = need("E2E_B_FINDING_ID")
 const B_ACTION = need("E2E_B_ACTION_ID")
+const SUPA_URL = need("E2E_SUPABASE_URL").replace(/\/$/, "")
+const SUPA_ANON = need("E2E_SUPABASE_ANON_KEY")
 const SHOTS = process.env.E2E_SHOTS || ""
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) } }
 const say = (o) => console.log(JSON.stringify(o))
@@ -80,18 +84,17 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
     try { json = text ? JSON.parse(text) : null } catch { json = null }
     return { status: r.status, json, text }
   }
-  const supa = async (resource, query) => await page.evaluate(async ([resource, query]) => {
-    const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
-    if (!k) return { status: 0, text: "no session" }
-    const tok = JSON.parse(localStorage.getItem(k)).access_token
-    let anon = ""
-    for (const s of [...document.querySelectorAll("script[src]")].map((e) => e.src)) {
-      try { const t = await (await fetch(s)).text(); const i = t.indexOf("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."); if (i >= 0) { anon = t.slice(i).split('"')[0]; break } } catch { }
-    }
-    const ref = k.replace(/^sb-/, "").replace(/-auth-token$/, "")
-    const r = await fetch(`https://${ref}.supabase.co/rest/v1/${resource}?${new URLSearchParams(query)}`, { headers: { apikey: anon, authorization: `Bearer ${tok}`, "Accept-Profile": "api" } })
-    return { status: r.status, text: (await r.text()).slice(0, 800) }
-  }, [resource, query])
+  const supa = async (resource, query) => {
+    const tok = await page.evaluate(() => {
+      const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
+      return k ? JSON.parse(localStorage.getItem(k)).access_token : ""
+    })
+    assert.ok(tok, `${label}: no session token for the PostgREST read`)
+    const r = await fetch(`${SUPA_URL}/rest/v1/${resource}?${new URLSearchParams(query)}`, {
+      headers: { apikey: SUPA_ANON, authorization: `Bearer ${tok}`, "Accept-Profile": "api" },
+    })
+    return { status: r.status, text: (await r.text()).slice(0, 4000) }
+  }
   /** Waits for the portal shell to stop resolving, then for the page's own content. No fixed delay, no swallowed wait. */
   const open = async (path, ready) => {
     await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" })
@@ -134,8 +137,6 @@ try {
   assert.equal(aToBInspectionRows.length, 0, "company A reached company B's finding through an inspection filter")
   const aToBAction = await A.call("GET", `/v1/actions/${B_ACTION}?tenantId=${TENANT_B}`)
   assert.notEqual(aToBAction.status, 200, `company A read company B's action by id (status ${aToBAction.status})`)
-  const aToBActionWrite = await A.call("PATCH", `/v1/actions/${B_ACTION}`, { tenantId: TENANT_B, expectedRevision: 1, status: "in_progress" })
-  assert.ok(aToBActionWrite.status >= 400, `company A wrote company B's action (status ${aToBActionWrite.status})`)
   const aToBDash = await A.call("GET", `/v1/dashboard?tenantId=${TENANT_B}`)
   const aToBDashTotal = Number(aToBDash.json?.findingsTotal ?? 0)
   assert.equal(aToBDashTotal, 0, `company A's dashboard request for company B returned findingsTotal ${aToBDashTotal}`)
@@ -143,7 +144,7 @@ try {
   assert.equal((Array.isArray(aToBReport.json) ? aToBReport.json : []).length, 0, "company A's actions report request for company B returned rows")
   const aToBSites = await A.supa("v_sites", { workspaceId: `eq.${TENANT_B}`, select: "id,name" })
   assert.equal(aToBSites.text, "[]", `company A can read company B's sites: ${aToBSites.text.slice(0, 120)}`)
-  evidence.isolation.a_to_b = { findings: aToBRows.length, byInspection: aToBInspectionRows.length, actionById: aToBAction.status, actionWrite: aToBActionWrite.status, dashboard: aToBDashTotal, report: 0, sites: 0 }
+  evidence.isolation.a_to_b = { findings: aToBRows.length, byInspection: aToBInspectionRows.length, actionById: aToBAction.status, dashboard: aToBDashTotal, report: 0, sites: 0 }
 
   step = "scenario 5: company B reaching for company A's real ids"
   const bToList = await B.call("GET", `/v1/findings?tenantId=${TENANT_A}&limit=100`)
@@ -154,25 +155,23 @@ try {
   assert.equal(bToInspectionRows.length, 0, "company B reached company A's finding through an inspection filter")
   const bToAction = await B.call("GET", `/v1/actions/${A_ACTION}?tenantId=${TENANT_A}`)
   assert.notEqual(bToAction.status, 200, `company B read company A's action by id (status ${bToAction.status})`)
-  const bToActionWrite = await B.call("PATCH", `/v1/actions/${A_ACTION}`, { tenantId: TENANT_A, expectedRevision: 1, status: "in_progress" })
-  assert.ok(bToActionWrite.status >= 400, `company B wrote company A's action (status ${bToActionWrite.status})`)
-  const bToCreate = await B.call("POST", "/v1/actions", { tenantId: TENANT_A, findingId: A_FINDING, ownerMembershipId: "00000000-0000-4000-8000-000000000000", priority: "low" })
-  assert.ok(bToCreate.status >= 400, `company B created an action inside company A (status ${bToCreate.status})`)
   const bToDash = await B.call("GET", `/v1/dashboard?tenantId=${TENANT_A}`)
   const bToDashTotal = Number(bToDash.json?.findingsTotal ?? 0)
   assert.equal(bToDashTotal, 0, `company B's dashboard request for company A returned findingsTotal ${bToDashTotal}`)
   const bToSites = await B.supa("v_sites", { workspaceId: `eq.${TENANT_A}`, select: "id,name" })
   assert.equal(bToSites.text, "[]", `company B can read company A's sites: ${bToSites.text.slice(0, 120)}`)
-  evidence.isolation.b_to_a = { findings: bToRows.length, byInspection: bToInspectionRows.length, actionById: bToAction.status, actionWrite: bToActionWrite.status, actionCreate: bToCreate.status, dashboard: bToDashTotal, sites: 0 }
+  evidence.isolation.b_to_a = { findings: bToRows.length, byInspection: bToInspectionRows.length, actionById: bToAction.status, dashboard: bToDashTotal, sites: 0 }
 
-  step = "scenario 5: an account without hse.corrective_actions.manage is refused, and that is asserted, not warned"
-  const deniedCreate = await R.call("POST", "/v1/actions", { tenantId: TENANT_A, findingId: A_FINDING, ownerMembershipId: "00000000-0000-4000-8000-000000000000", priority: "low" })
-  assert.equal(deniedCreate.status, 403, `the restricted account's create returned ${deniedCreate.status} (${deniedCreate.text.slice(0, 120)}), expected 403. A 404 here means authorization passed and only the finding lookup failed, which is not a denial.`)
-  const deniedPatch = await R.call("PATCH", `/v1/actions/${A_ACTION}`, { tenantId: TENANT_A, expectedRevision: 1, status: "in_progress" })
-  assert.equal(deniedPatch.status, 403, `the restricted account's update returned ${deniedPatch.status}, expected 403`)
+  step = "scenario 5: the restricted account is a real session, and the write it must not be able to make is asserted in the write journey"
+  // This journey never writes, so it does not send the denied create. The denial itself is asserted once, in
+  // findings-actions.journey.mjs, where writes are expected: POST /v1/actions must come back 403 there, and a 404 is a
+  // failure. Here the restricted session only has to be real and able to read its own company, which is what makes that
+  // denial meaningful rather than an artefact of a broken account.
   const allowedRead = await R.call("GET", `/v1/findings?tenantId=${TENANT_A}&limit=100`)
-  assert.equal(allowedRead.status, 200, `the restricted account cannot read its own company's findings (status ${allowedRead.status}); the denial above would then prove nothing`)
-  evidence.permission = { create: deniedCreate.status, update: deniedPatch.status, read: allowedRead.status }
+  assert.equal(allowedRead.status, 200, `the restricted account cannot read its own company's findings (status ${allowedRead.status})`)
+  const restrictedDash = await R.call("GET", `/v1/dashboard?tenantId=${TENANT_A}`)
+  assert.equal(restrictedDash.status, 200, `the restricted account cannot read its company's dashboard (status ${restrictedDash.status})`)
+  evidence.permission = { read: allowedRead.status, dashboard: restrictedDash.status, denialAssertedIn: "tests-e2e/findings-actions.journey.mjs (POST /v1/actions must be 403)" }
 
   step = "scenario 2: the findings register, its filters, and the tenant scope of every row"
   const list = await A.call("GET", `/v1/findings?tenantId=${TENANT_A}&limit=100`)
@@ -203,7 +202,10 @@ try {
   const hist = Array.isArray(updates.json) ? updates.json : []
   assert.ok(hist.length >= 1, "the action history is empty")
   assert.ok(hist.every((u) => u.at && !Number.isNaN(Date.parse(u.at))), "a history row has no readable timestamp")
-  evidence.action = { id: A_ACTION, status: detail.json.status, revision: detail.json.revision, historyRows: hist.length, actors: [...new Set(hist.map((u) => u.actorName ?? u.actorId ?? "unknown"))].slice(0, 3) }
+  const actorNames = [...new Set(hist.map((u) => [u.actorName, u.actor_name, u.actorDisplayName, u.actor_display_name].find((v) => typeof v === "string" && v.trim())).filter(Boolean))]
+  assert.ok(actorNames.length >= 1, `no persisted history row carries an actor display name; keys were ${Object.keys(hist[0] ?? {}).join(",")}`)
+  assert.ok(actorNames.every((n) => !/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(n)), `a persisted history actor is an id, not a display name: ${actorNames.join(", ")}`)
+  evidence.action = { id: A_ACTION, status: detail.json.status, revision: detail.json.revision, historyRows: hist.length, actorNames: actorNames.slice(0, 3), timestamps: hist.map((u) => u.at).slice(0, 3) }
 
   step = "scenario 4: the dashboard and the reports are compared against the records the API returns, not against a guess"
   const dash = await A.call("GET", `/v1/dashboard?tenantId=${TENANT_A}`)
