@@ -210,7 +210,7 @@ export function InspectionsReal({
   useEffect(() => {
     let active = true
     client
-      .listSites(tenantId)
+      .listAllSites(tenantId)
       .then((r) => {
         if (active) setSites(r.ok && Array.isArray(r.data) ? r.data : [])
       })

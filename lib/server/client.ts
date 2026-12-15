@@ -1,4 +1,4 @@
-import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionFinding, InspectionHistoryEvent, InspectionListItem, InspectionReview, ReassignRequest, ReassignResponse, ResubmitRequest, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest, SiteRow } from "./contract-types.ts"
+import type { ApiErrorBody, CreateFormRequest, SaveFormRequest, SubmitFormRequest, ApproveFormRequest, ReturnFormRequest, FormStatusRequest, CloneFormRequest, ValidateFormRequest, InspectionDetail, InspectionFinding, InspectionHistoryEvent, InspectionListItem, InspectionReview, ReassignRequest, ReassignResponse, ResubmitRequest, ReviewDecisionRequest, SyncRequest, SyncResponse, EvidenceDiscardRequest, SiteRow, ListPage } from "./contract-types.ts"
 import { codeFromHttp, retryAfterMs } from "../inspections/server-contract.ts"
 
 // Backend client for Forms & Inspections. Built against Backend's route doc rev 2 (DRAFT). MOCK-TESTED ONLY: no real call has been made.
@@ -79,7 +79,26 @@ export function createBackendClient(options: BackendClientOptions) {
     request,
     health: () => request<unknown>("GET", "/health", undefined, false),
     listInspections: (params: Record<string, string | undefined> = {}) => request<InspectionListItem[]>("GET", `/v1/inspections${q(params)}`),
-    listSites: (tenantId: string) => request<SiteRow[]>("GET", `/v1/sites${q({ tenantId })}`),
+    /** GET /v1/sites answers {items, nextCursor}: a page, not the whole register. */
+    listSites: (tenantId: string, params: Record<string, string | undefined> = {}) => request<ListPage<SiteRow>>("GET", `/v1/sites${q({ tenantId, ...params })}`),
+    /**
+     * Every site of the tenant, following nextCursor verbatim until the last page.
+     * A screen that names sites needs all of them, not the first page. A failed page
+     * returns the sites read so far, so names degrade instead of the screen blanking.
+     */
+    listAllSites: async (tenantId: string): Promise<ApiResult<SiteRow[]>> => {
+      const all: SiteRow[] = []
+      let cursor: string | null = null
+      for (let page = 0; page < 50; page++) {
+        const r: ApiResult<ListPage<SiteRow>> = await request<ListPage<SiteRow>>("GET", `/v1/sites${q({ tenantId, limit: "100", cursor: cursor ?? undefined })}`)
+        if (!r.ok) return all.length > 0 ? { ok: true, status: r.status, data: all } : r
+        const items = Array.isArray(r.data?.items) ? r.data.items : []
+        all.push(...items)
+        cursor = r.data?.nextCursor ?? null
+        if (!cursor || items.length === 0) break
+      }
+      return { ok: true, status: 200, data: all }
+    },
     getInspection: (id: string) => request<InspectionDetail>("GET", `/v1/inspections/${encodeURIComponent(id)}`),
     listInspectionReviews: (id: string) => request<InspectionReview[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/reviews`),
     listInspectionHistory: (id: string) => request<InspectionHistoryEvent[]>("GET", `/v1/inspections/${encodeURIComponent(id)}/history`),
