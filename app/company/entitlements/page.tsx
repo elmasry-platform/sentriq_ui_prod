@@ -14,6 +14,7 @@ import {
   type SuperadminException,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S08 — Module Availability.
@@ -36,6 +37,7 @@ export default function CompanyEntitlementsPage() {
 
 function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [entitlements, setEntitlements] = useState<ModuleEntitlement[]>([])
   const [exceptions, setExceptions] = useState<SuperadminException[]>([])
   const [loading, setLoading] = useState(true)
@@ -130,12 +132,11 @@ function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Beneficiary:")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Capability")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Rationale")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Expires:")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Configured by:")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
+                  {head(["Beneficiary:", "Capability", "Rationale", "Expires:", "Configured by:", "Status"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

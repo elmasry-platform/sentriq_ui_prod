@@ -17,6 +17,7 @@ import {
   type PlatformInvitation,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
@@ -40,6 +41,7 @@ export default function PlatformInvitationsPage() {
 
 function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const describeError = useJourneyErrorText()
   const [invitations, setInvitations] = useState<PlatformInvitation[]>([])
   const [companies, setCompanies] = useState<PlatformCompany[]>([])
@@ -102,12 +104,11 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Invitee")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Target Company")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Role Scope")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Expires")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Action")}</th>
+                  {head(["Invitee", "Target Company", "Role Scope", "Expires", "Status", "Action"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

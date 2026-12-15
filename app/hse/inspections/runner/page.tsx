@@ -190,7 +190,8 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
         </div>
       ) : null}
 
-      <ol className="space-y-2.5">
+      <div className="pb-28">
+        <ol className="space-y-2.5">
         {responses.map((response) => (
           <li key={response.questionId} data-question={response.questionId} className="sq-panel p-3">
             <p className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--sq-ink-600)]">
@@ -252,7 +253,7 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
                   onChange={(event) => update(response.questionId, { flagNote: event.target.value })}
                 />
                 <label className="flex items-center gap-2 text-[11px] font-semibold text-[var(--sq-ink-800)]">
-                  {t("Severity")}
+                  {t("Suggested severity (from the question, change it if it is wrong)")}
                   <select
                     className="min-h-[46px] rounded-[5px] border border-[var(--sq-border-strong)] px-2 text-sm"
                     value={response.suggestedSeverity ?? "medium"}
@@ -289,6 +290,8 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
       </ol>
 
       {error ? <p className="text-xs text-[var(--sq-critical-ink)]">{error}</p> : null}
+
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--sq-border)] bg-white px-3 py-2 sm:px-5">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2">

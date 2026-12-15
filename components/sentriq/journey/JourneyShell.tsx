@@ -256,7 +256,8 @@ function JourneyShellInner({
         <div className="flex h-14 items-center gap-3 px-3 sm:px-4">
           <button
             type="button"
-            className="rounded p-1.5 text-white/80 hover:bg-white/10 lg:hidden"
+            className="rounded p-1.5 hover:bg-white/10 lg:hidden"
+            style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }}
             aria-label={t("Toggle navigation menu")}
             aria-expanded={navOpen}
             onClick={() => setNavOpen((open) => !open)}
@@ -279,7 +280,8 @@ function JourneyShellInner({
                   key={target}
                   href={WORKSPACE_HOME[target]}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${active ? "bg-white text-[var(--sq-navy-900)]" : "text-white/85 hover:bg-white/10"}`}
+                  className="rounded-[4px] px-2.5 py-1 text-xs font-semibold"
+                  style={active ? { backgroundColor: "#ffffff", color: "#142234" } : { color: "rgba(255,255,255,0.85)" }}
                 >
                   {t(WORKSPACE_LABELS[target])}
                 </Link>
@@ -287,11 +289,12 @@ function JourneyShellInner({
             })}
           </nav>
 
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto flex shrink-0 items-center gap-2">
             <div className="relative">
               <button
                 type="button"
-                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs text-white/90 hover:bg-white/10"
+                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs hover:bg-white/10"
+              style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.92)" }}
                 aria-haspopup="listbox"
                 aria-expanded={tenantMenuOpen}
                 aria-label={t("Active tenant company")}
@@ -299,7 +302,7 @@ function JourneyShellInner({
                 disabled={tenants.length === 0}
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
-                <span className="max-w-[9rem] truncate">{tenant ? tenant.name : t("No company")}</span>
+                <span className="max-w-[9rem] truncate">{tenant ? (lang === "ar" && tenant.nameAr ? tenant.nameAr : tenant.name) : t("No company")}</span>
                 {tenant ? (
                   <bdi dir="ltr" className="font-mono text-[11px] text-white/70">
                     {tenant.code}
@@ -332,22 +335,23 @@ function JourneyShellInner({
 
             <button
               type="button"
-              className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs text-white/90 hover:bg-white/10"
+              className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs hover:bg-white/10"
+              style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.92)" }}
               onClick={() => onLangChange(lang === "en" ? "ar" : "en")}
               aria-label={lang === "en" ? "العربية" : "English"}
             >
               <Languages className="h-4 w-4" aria-hidden="true" />
-              <span>{lang === "en" ? "العربية" : "English"}</span>
+              <span className="hidden md:inline">{lang === "en" ? "العربية" : "English"}</span>
             </button>
 
             <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-1.5 py-1">
               <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-[10px] font-bold text-[var(--sq-navy-900)]">
                 {initialsOf(me.name, me.email)}
               </span>
-              <span className="hidden max-w-[8rem] truncate text-xs sm:inline">{me.name}</span>
+              <span className="hidden max-w-[8rem] truncate text-xs sm:inline">{lang === "ar" && me.nameAr ? me.nameAr : me.name}</span>
             </div>
 
-            <Link href="/portal/login" className="rounded p-1.5 text-white/80 hover:bg-white/10" aria-label={t("Sign out")}>
+            <Link href="/portal/login" className="rounded p-1.5 hover:bg-white/10" style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }} aria-label={t("Sign out")}>
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

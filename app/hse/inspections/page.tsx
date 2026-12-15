@@ -16,6 +16,7 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { inspectionBucket } from "@/lib/sentriq/journey/status"
 
 /**
@@ -53,6 +54,7 @@ const TAB_STATUS: Record<Tab, string | undefined> = {
 
 function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [tab, setTab] = useState<Tab>("all")
   const [siteId, setSiteId] = useState("")
   const [query, setQuery] = useState("")
@@ -193,12 +195,11 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Inspection & Source Form")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Inspector")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Date")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Action")}</th>
+                  {head(["Inspection & Source Form", "Site", "Inspector", "Status", "Date", "Action"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

@@ -19,6 +19,7 @@ import {
   type SuperadminException,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { isAmbiguous, useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
@@ -46,6 +47,7 @@ interface Detail extends PlatformCompany {
 
 function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const describeError = useJourneyErrorText()
   const search = useSearchParams()
   const companyId = search?.get("companyId") ?? ""
@@ -131,14 +133,14 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                <th className="px-4 py-2 text-start font-semibold">{t("Module Availability")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Days:")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Expiry:")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Action")}</th>
-              </tr>
-            </thead>
+                <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
+                  {head(["Module Availability", "Status", "Days:", "Expiry:", "Action"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {company.entitlements.map((entitlement) => (
                 <tr key={entitlement.id}>
@@ -238,11 +240,11 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Beneficiary:")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Capability / Module Exception")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Governance Rationale")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Expires:")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
+                  {head(["Beneficiary:", "Capability / Module Exception", "Governance Rationale", "Expires:", "Status"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

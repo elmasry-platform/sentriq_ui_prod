@@ -47,6 +47,27 @@ export function useJourneyT(): (en: string) => string {
 }
 
 /**
+ * A table header row, in one language.
+ *
+ * A row that renders some headers in Arabic and others in English reads as a broken
+ * screen, not as a known gap: the eye sees the mix before it sees the cause. So a row
+ * is translated only when every label in it has approved Arabic; otherwise the whole
+ * row stays English, which is one language rather than two. The strings still missing
+ * are the counted ones in docs/spec/COPY-GAP.md.
+ */
+export function useJourneyHead(): (labels: readonly string[]) => string[] {
+  const lang = useJourneyLang()
+  return useCallback(
+    (labels: readonly string[]) => {
+      if (lang === "en") return [...labels]
+      const translated = labels.map((label) => journeyText(lang, label))
+      return translated.every((label, index) => label !== labels[index]) ? translated : [...labels]
+    },
+    [lang],
+  )
+}
+
+/**
  * The stored language choice, kept in step with <html lang> and <html dir>.
  * The same key the rest of the app uses, so a reviewer switching language in the
  * journey keeps it everywhere.

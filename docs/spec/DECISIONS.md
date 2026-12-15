@@ -94,7 +94,7 @@ and reads it back, so a save that does not thread it fails on every second write
 with `409 stale_revision` — a conflict the field inspector would read as data
 loss.
 
-**D15 — 231 journey strings are English-only, and the count is checked.** The
+**D15 — 232 journey strings are English-only, and the count is checked.** The
 approved Arabic is COPY.md's 792 rows. The journey's new surfaces (engagements,
 the capability envelope, access rules) and its own loading, empty and validation
 lines are not in that source, and Arabic is never hand-written in this repo. Those
@@ -109,10 +109,16 @@ prototype is a different corpus — it carries no "Loading" or "Try again" at al
 so the journey's own wording is largely its own, and the remaining 231 strings have
 no approved Arabic anywhere.
 
+A table header row is translated only when every label in it has approved Arabic,
+otherwise the whole row stays English (`useJourneyHead`): a row that mixes scripts
+reads as a broken screen rather than as a known gap. The same rule is why the sidebar's
+group headings stay English while their items are Arabic.
+
 `scripts/copy-gap.mjs` writes the inventory to `docs/spec/COPY-GAP.md` and
 `copy-gap.test.ts` fails when the file and the screens disagree, so the gap is known
-and bounded instead of silent. The fix is approved Arabic for those 231; nothing in
-this PR invents any.
+and bounded instead of silent. It counts both literal `t("...")` call sites and the
+label arrays passed to the header-row helper. The fix is approved Arabic for those
+232; nothing in this PR invents any.
 
 **D16 — This repo has no lint gate.** There is no lint script and no eslint
 binary, so `pnpm lint` fails outright. The gates for this change are typecheck,

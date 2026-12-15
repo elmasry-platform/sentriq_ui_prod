@@ -10,6 +10,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { createInvitation, getCompanyHomeDashboard, JourneyApiError, type CompanyHomeDashboard } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S02 — Company Home (anchor screen 1).
@@ -38,6 +39,7 @@ const STEP_ICON = {
 
 function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [data, setData] = useState<CompanyHomeDashboard | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -226,11 +228,11 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-start text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Org unit links")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("People")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Supervisor coverage")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Open findings")}</th>
+                  {head(["Site", "Org unit links", "People", "Supervisor coverage", "Open findings"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

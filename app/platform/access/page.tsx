@@ -3,6 +3,7 @@
 import { Chip } from "@/components/sentriq/journey/Badges"
 import { JourneyShell } from "@/components/sentriq/journey/JourneyShell"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S30 — Platform access & governance model.
@@ -65,6 +66,7 @@ const ROWS: Array<{ role: string; sees: Workspace[]; boundary: string }> = [
 
 function GovernanceTable() {
   const t = useJourneyT()
+  const head = useJourneyHead()
   return (
     <section className="sq-panel overflow-hidden">
       <h2 className="border-b border-[var(--sq-border)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-ink-950)]">
@@ -73,12 +75,14 @@ function GovernanceTable() {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-              <th className="px-4 py-2 text-start font-semibold">{t("Role")}</th>
-              <th className="px-4 py-2 text-start font-semibold">{t("Workspace Visibility")}</th>
-              <th className="px-4 py-2 text-start font-semibold">{t("Key Governance Boundary")}</th>
-            </tr>
-          </thead>
+                <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
+                  {head(["Role", "Workspace Visibility", "Key Governance Boundary"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
           <tbody className="divide-y divide-[var(--sq-border-subtle)]">
             {ROWS.map((row) => (
               <tr key={row.role}>

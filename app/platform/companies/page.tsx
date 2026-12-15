@@ -16,6 +16,7 @@ import {
   type PlatformCompany,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
@@ -39,6 +40,7 @@ export default function PlatformCompaniesPage() {
 
 function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const describeError = useJourneyErrorText()
   const [companies, setCompanies] = useState<PlatformCompany[]>([])
   const [loading, setLoading] = useState(true)
@@ -96,11 +98,11 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Company & Code")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Primary Superadmin")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Active Modules")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Company & Code", "Primary Superadmin", "Active Modules", "Status", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

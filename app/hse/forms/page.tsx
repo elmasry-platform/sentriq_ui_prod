@@ -17,6 +17,7 @@ import {
   type CompanyFormSummary,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S12 — Company forms register.
@@ -36,6 +37,7 @@ export default function CompanyFormsPage() {
 
 function FormsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [forms, setForms] = useState<CompanyFormSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -106,11 +108,11 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Form Template")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Revision")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Owner & Updated")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Form Template", "Revision", "Status", "Owner & Updated", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

@@ -23,6 +23,7 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S06 — Worker engagements and supervisor coverage.
@@ -47,6 +48,7 @@ const TYPES = ["direct_employee", "contractor_worker", "temporary_worker", "cons
 
 function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const search = useSearchParams()
   const filter = search?.get("filter") ?? ""
   const [rows, setRows] = useState<Engagement[]>([])
@@ -149,12 +151,11 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Person")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Engagement Type & Contractor")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site & Org Unit")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Internal Supervisor")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Dates")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Person", "Engagement Type & Contractor", "Site & Org Unit", "Internal Supervisor", "Dates", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

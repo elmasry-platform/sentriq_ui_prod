@@ -20,6 +20,7 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S22 — HSE operational reports and CSV export.
@@ -46,6 +47,7 @@ const DATASETS: Array<{ key: ReportDataset; label: string }> = [
 
 function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [dataset, setDataset] = useState<ReportDataset>("inspections")
   const [siteId, setSiteId] = useState("")
   const [sites, setSites] = useState<Site[]>([])
@@ -184,14 +186,14 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
         <div className="mt-2 overflow-x-auto">
           <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="bg-[var(--sq-surface-subtle)] text-[10px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                <th className="px-2 py-1.5 text-start font-semibold">{t("Metric")}</th>
-                <th className="px-2 py-1.5 text-start font-semibold">{t("Numerator")}</th>
-                <th className="px-2 py-1.5 text-start font-semibold">{t("Denominator")}</th>
-                <th className="px-2 py-1.5 text-start font-semibold">{t("Rounding")}</th>
-                <th className="px-2 py-1.5 text-start font-semibold">{t("Source")}</th>
-              </tr>
-            </thead>
+                <tr className="bg-[var(--sq-surface-subtle)] text-[10px] uppercase tracking-wide text-[var(--sq-ink-600)]">
+                  {head(["Metric", "Numerator", "Denominator", "Rounding", "Source"]).map((label) => (
+                    <th key={label} className="px-2 py-1.5 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {definitions.map((definition) => (
                 <tr key={definition.metricKey}>
@@ -219,14 +221,14 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                <th className="px-4 py-2 text-start font-semibold">{t("Site")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Workforce")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Supervisor Cov.")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Cohort Completion")}</th>
-                <th className="px-4 py-2 text-start font-semibold">{t("Open Findings")}</th>
-              </tr>
-            </thead>
+                <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
+                  {head(["Site", "Workforce", "Supervisor Cov.", "Cohort Completion", "Open Findings"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {rollups.map((row) => (
                 <tr key={row.siteId}>

@@ -16,6 +16,7 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { SEVERITY_ORDER } from "@/lib/sentriq/journey/severity"
 
 /**
@@ -53,6 +54,7 @@ const TAB_LABEL: Record<Tab, string> = {
 
 function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [tab, setTab] = useState<Tab>("open")
   const [severity, setSeverity] = useState("")
   const [siteId, setSiteId] = useState("")
@@ -220,13 +222,11 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Finding")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Source Inspection")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Severity")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Linked Action")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Due / SLA")}</th>
+                  {head(["Finding", "Site", "Source Inspection", "Severity", "Status", "Linked Action", "Due / SLA"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

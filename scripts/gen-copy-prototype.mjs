@@ -37,7 +37,11 @@ function walk(dir) {
 
 const gap = new Set()
 for (const file of roots.flatMap((r) => walk(join(root, r)))) {
-  for (const m of readFileSync(file, "utf8").matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g)) {
+  const src = readFileSync(file, "utf8")
+  const headerLabels = [...src.matchAll(/\bhead\(\[([^\]]*)\]\)/g)].flatMap((m) =>
+    [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((label) => [null, label[1]]),
+  )
+  for (const m of [...src.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g), ...headerLabels]) {
     if (!approved.has(m[1])) gap.add(m[1])
   }
 }

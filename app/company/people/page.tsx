@@ -9,6 +9,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { addPerson, JourneyApiError, listPeople, listSites, setPersonStatus, type Person, type Site } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S05 — Workforce directory (HSE-minimal scope).
@@ -27,6 +28,7 @@ export default function PeoplePage() {
 
 function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [people, setPeople] = useState<Person[]>([])
   const [sites, setSites] = useState<Site[]>([])
   const [query, setQuery] = useState("")
@@ -95,12 +97,11 @@ function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Person")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Company Role")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Engagements")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Primary Site")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Person", "Company Role", "Engagements", "Primary Site", "Status", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

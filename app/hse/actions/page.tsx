@@ -10,6 +10,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { getHseOverviewDashboard, JourneyApiError, listActions, listSites, type ActionSummary, type Site } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { ACTION_LIFECYCLE, actionLifecycleIndex } from "@/lib/sentriq/journey/status"
 
 /**
@@ -40,6 +41,7 @@ const TAB_LABEL: Record<Tab, string> = {
 
 function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [tab, setTab] = useState<Tab>("active")
   const [mine, setMine] = useState(false)
   const [siteId, setSiteId] = useState("")
@@ -189,13 +191,11 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("ID & Corrective Action")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Origin Chain")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Assignee")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Independent Reviewer")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Lifecycle")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Due")}</th>
+                  {head(["ID & Corrective Action", "Origin Chain", "Site", "Assignee", "Independent Reviewer", "Lifecycle", "Due"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

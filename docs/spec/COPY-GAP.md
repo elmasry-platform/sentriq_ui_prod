@@ -6,7 +6,7 @@ Every screen string that has no approved Arabic in `docs/spec/COPY.md` renders i
 screen. Arabic is never hand-written in this repo, so these lines stay English until the approved copy
 arrives; the count is here so the gap is known and bounded rather than silent.
 
-**231 distinct strings, across 27 files.**
+**232 distinct strings, across 27 files.**
 
 ## app/company/access/page.tsx (14)
 
@@ -270,7 +270,7 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - Your access envelope does not allow starting inspections.
 - records
 
-## app/hse/inspections/runner/page.tsx (14)
+## app/hse/inspections/runner/page.tsx (15)
 
 - Answer the remaining questions before submitting, or save a draft and come back.
 - Drafts save to the server; nothing is kept in the browser.
@@ -280,6 +280,7 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - Saved
 - Some required answers are still empty. The server named them; review the highlighted questions.
 - Submit inspection
+- Suggested severity (from the question, change it if it is wrong)
 - The draft could not be saved.
 - The inspection could not be submitted.
 - The record either does not exist or belongs to another company.

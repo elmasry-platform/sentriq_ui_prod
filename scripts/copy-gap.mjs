@@ -39,7 +39,11 @@ const perFile = new Map()
 const all = new Set()
 for (const file of files) {
   const source = readFileSync(file, "utf8")
-  for (const m of source.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g)) {
+  // A header row passes its labels as an array to the row helper, so those count too.
+  const headerLabels = [...source.matchAll(/\bhead\(\[([^\]]*)\]\)/g)].flatMap((m) =>
+    [...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((label) => [null, label[1]]),
+  )
+  for (const m of [...source.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"\s*\)/g), ...headerLabels]) {
     if (approved.has(m[1])) continue
     all.add(m[1])
     const key = relative(root, file)

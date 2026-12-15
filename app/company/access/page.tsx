@@ -20,6 +20,7 @@ import {
   type Person,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S07 — Company access and delegation envelope.
@@ -41,6 +42,7 @@ export default function CompanyAccessPage() {
 
 function AccessScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const search = useSearchParams()
   const tab = search?.get("tab") === "invitations" ? "invitations" : "rules"
   const [people, setPeople] = useState<Person[]>([])
@@ -146,10 +148,11 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Capability")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Scope")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Rule")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Reason")}</th>
+                  {head(["Capability", "Scope", "Rule", "Reason"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">
@@ -162,8 +165,12 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                       </p>
                     </td>
                     <td className="px-4 py-2 text-xs">
-                      {rule.scopeType}
-                      {rule.scopeDetail ? <span className="text-[var(--sq-ink-600)]"> · {rule.scopeDetail}</span> : null}
+                      {/* Scope is a Latin pair even on an Arabic page, so it reads
+                          left to right as one phrase: type, then the record. */}
+                      <bdi dir="ltr" className="inline-block">
+                        {rule.scopeType}
+                        {rule.scopeDetail ? <span className="text-[var(--sq-ink-600)]"> · {rule.scopeDetail}</span> : null}
+                      </bdi>
                     </td>
                     <td className="px-4 py-2">
                       <div className="inline-flex overflow-hidden rounded-[4px] border border-[var(--sq-border-strong)]">
@@ -255,14 +262,14 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                    <th className="px-4 py-2 text-start font-semibold">{t("Invitee")}</th>
-                    <th className="px-4 py-2 text-start font-semibold">{t("Role & Scope")}</th>
-                    <th className="px-4 py-2 text-start font-semibold">{t("Expires")}</th>
-                    <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                    <th className="px-4 py-2 text-start font-semibold">{t("Action")}</th>
-                  </tr>
-                </thead>
+                <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
+                  {head(["Invitee", "Role & Scope", "Expires", "Status", "Action"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
                 <tbody className="divide-y divide-[var(--sq-border-subtle)]">
                   {invitations.map((invitation) => (
                     <tr key={invitation.id}>

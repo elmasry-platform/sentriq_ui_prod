@@ -19,6 +19,7 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S04 — Organizational units.
@@ -47,6 +48,7 @@ const EMPTY: FormState = { id: null, code: "", name: "", nameAr: "", description
 
 function OrgUnitsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [units, setUnits] = useState<OrgUnit[]>([])
   const [sites, setSites] = useState<Site[]>([])
   const [engagementCounts, setEngagementCounts] = useState<Record<string, number>>({})
@@ -116,10 +118,11 @@ function OrgUnitsScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Organizational Unit")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Linked Sites (Many-to-Many)")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Active Engagements")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Organizational Unit", "Linked Sites (Many-to-Many)", "Active Engagements", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">

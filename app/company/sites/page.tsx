@@ -9,6 +9,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { createSite, getCompanyHomeDashboard, JourneyApiError, listSites, updateSite, type Site } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S03 — Operational Sites.
@@ -54,6 +55,7 @@ const EMPTY_FORM: SiteFormState = {
 
 function SitesScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const head = useJourneyHead()
   const [sites, setSites] = useState<Site[]>([])
   const [rollups, setRollups] = useState<Record<string, { orgUnitLinkCount: number; peopleCount: number; supervisorCoveragePct: number; openFindingsCount: number }>>({})
   const [loading, setLoading] = useState(true)
@@ -153,13 +155,11 @@ function SitesScreen({ ctx }: { ctx: JourneyContext }) {
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-[var(--sq-surface-subtle)] text-[11px] uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  <th className="px-4 py-2 text-start font-semibold">{t("Site & Code")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Linked Org Units")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("People")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Supervisor Coverage")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Open Findings")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Status")}</th>
-                  <th className="px-4 py-2 text-start font-semibold">{t("Actions")}</th>
+                  {head(["Site & Code", "Linked Org Units", "People", "Supervisor Coverage", "Open Findings", "Status", "Actions"]).map((label) => (
+                    <th key={label} className="px-4 py-2 text-start font-semibold">
+                      {label}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">
