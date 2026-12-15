@@ -306,7 +306,35 @@ export const createSite = (options: JourneyCallOptions, body: SiteWrite) =>
 export const updateSite = (id: string, options: JourneyCallOptions, body: Partial<SiteWrite>) =>
   journeyCall<Site>(`/v1/sites/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
 export const listOrgUnits = (options: JourneyCallOptions) => journeyCall<Page<OrgUnit>>("/v1/org-units", options)
+export interface OrgUnitWrite {
+  code: string
+  name: string
+  nameAr: string
+  description: string | null
+  descriptionAr: string | null
+  linkedSiteIds: string[]
+}
+export const createOrgUnit = (options: JourneyCallOptions, body: OrgUnitWrite) =>
+  journeyCall<OrgUnit>("/v1/org-units", { ...options, method: "POST", body })
+export const updateOrgUnit = (id: string, options: JourneyCallOptions, body: Partial<OrgUnitWrite>) =>
+  journeyCall<OrgUnit>(`/v1/org-units/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+/** Replace the unit's site links. Removing a link deletes neither the unit nor the site. */
+export const setOrgUnitSites = (id: string, options: JourneyCallOptions, siteIds: string[]) =>
+  journeyCall<{ siteIds: string[] }>(`/v1/org-units/${encodeURIComponent(id)}/sites`, { ...options, method: "PUT", body: { siteIds } })
 export const listPeople = (options: JourneyCallOptions) => journeyCall<Page<Person>>("/v1/people", options)
+export interface PersonWrite {
+  name: string
+  nameAr?: string
+  email: string
+  jobTitle?: string | null
+  jobTitleAr?: string | null
+  membershipRole: string
+  primarySiteId: string | null
+}
+export const addPerson = (options: JourneyCallOptions, body: PersonWrite) =>
+  journeyCall<Person>("/v1/people", { ...options, method: "POST", body })
+export const setPersonStatus = (id: string, options: JourneyCallOptions, status: "active" | "suspended") =>
+  journeyCall<Person>(`/v1/people/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body: { status } })
 export const listEngagements = (options: JourneyCallOptions) => journeyCall<Page<Engagement>>("/v1/engagements", options)
 export const listAccessRules = (options: JourneyCallOptions) => journeyCall<Page<AccessRule>>("/v1/access-rules", options)
 export const listCompanyInvitations = (options: JourneyCallOptions) => journeyCall<Page<CompanyInvitation>>("/v1/company-invitations", options)

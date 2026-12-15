@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 
 import { COPY_AR } from "../copy-ar"
-import { applyLanguage, readLanguage, type SiteLanguage } from "../language"
+import { applyLanguage, storedLanguage, type SiteLanguage } from "../language"
 
 /**
  * Language for the new journey's screens.
@@ -48,8 +48,9 @@ export function useJourneyLanguage(): [JourneyLang, (next: JourneyLang) => void]
   const [lang, setLang] = useState<JourneyLang>("en")
 
   useEffect(() => {
-    const saved = readLanguage(window.localStorage, window.sessionStorage)
-    setLang(saved)
+    // The stored choice comes from the one helper that owns the key, so this
+    // screen group never reads browser storage itself.
+    setLang(storedLanguage())
   }, [])
 
   useEffect(() => {
