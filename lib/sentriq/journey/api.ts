@@ -337,6 +337,11 @@ export const setPersonStatus = (id: string, options: JourneyCallOptions, status:
   journeyCall<Person>(`/v1/people/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body: { status } })
 export const listEngagements = (options: JourneyCallOptions) => journeyCall<Page<Engagement>>("/v1/engagements", options)
 export const listAccessRules = (options: JourneyCallOptions) => journeyCall<Page<AccessRule>>("/v1/access-rules", options)
+/** Change one rule. A deny without a reason is refused by the server (deny_reason_required). */
+export const updateAccessRule = (id: string, options: JourneyCallOptions, body: { rule: "inherited" | "allowed" | "denied"; explicitDenyReason?: string }) =>
+  journeyCall<AccessRule>(`/v1/access-rules/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+export const resendCompanyInvitation = (id: string, options: JourneyCallOptions) =>
+  journeyCall<CompanyInvitation>(`/v1/company-invitations/${encodeURIComponent(id)}/resend`, { ...options, method: "POST" })
 export const listCompanyInvitations = (options: JourneyCallOptions) => journeyCall<Page<CompanyInvitation>>("/v1/company-invitations", options)
 export const listCompanyEntitlements = (options: JourneyCallOptions) => journeyCall<Page<ModuleEntitlement>>("/v1/company/entitlements", options)
 export const listCompanyExceptions = (options: JourneyCallOptions) => journeyCall<Page<SuperadminException>>("/v1/company/exceptions", options)
