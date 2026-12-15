@@ -233,7 +233,7 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
                 {rows.map((finding) => (
                   <tr key={finding.id}>
                     <td className="px-4 py-2">
-                      <Link href={`/hse/findings/${finding.id}`} className="font-medium text-[var(--sq-blue-700)] hover:underline">
+                      <Link href={`/hse/findings/detail?findingId=${finding.id}`} className="font-medium text-[var(--sq-blue-700)] hover:underline">
                         {finding.titleEn}
                       </Link>
                       <p className="flex items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">
@@ -255,7 +255,7 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
                     </td>
                     <td className="px-4 py-2">
                       {finding.linkedActionIds.length > 0 ? (
-                        <Link href={`/hse/actions/${finding.linkedActionIds[0]}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
+                        <Link href={`/hse/actions/detail?actionId=${finding.linkedActionIds[0]}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
                           {finding.linkedActionIds.length} {t("linked")}
                         </Link>
                       ) : (

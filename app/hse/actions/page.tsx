@@ -205,7 +205,7 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
                   return (
                     <tr key={action.id} className={overdue ? "bg-[var(--sq-critical-bg)]" : undefined}>
                       <td className="px-4 py-2">
-                        <Link href={`/hse/actions/${action.id}`} className="font-medium text-[var(--sq-blue-700)] hover:underline">
+                        <Link href={`/hse/actions/detail?actionId=${action.id}`} className="font-medium text-[var(--sq-blue-700)] hover:underline">
                           {action.titleEn}
                         </Link>
                         <p className="text-[11px] text-[var(--sq-ink-600)]">

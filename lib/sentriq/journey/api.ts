@@ -463,6 +463,43 @@ export const getFinding = (id: string, options: JourneyCallOptions) => journeyCa
 export const listActions = (options: JourneyCallOptions) => journeyCall<Page<ActionSummary>>("/v1/actions", options)
 export const getAction = (id: string, options: JourneyCallOptions) => journeyCall<ActionSummary & { timeline: unknown[]; evidence: unknown[] }>(`/v1/actions/${encodeURIComponent(id)}`, options)
 
+export interface ActionCreate {
+  findingId: string
+  titleEn: string
+  titleAr?: string
+  scopeDescriptionEn: string
+  priority: string
+  assigneeId: string
+  reviewerId: string
+  dueDate: string
+}
+
+/** Create a corrective action from a finding. The server refuses an assignee who is also the reviewer. */
+export const createAction = (options: JourneyCallOptions, body: ActionCreate) =>
+  journeyCall<{ id: string; code: string }>("/v1/actions", { ...options, method: "POST", body })
+
+export type ActionTransitionTo = "in_progress" | "closure_requested" | "closed"
+
+export interface ActionTransition {
+  to: ActionTransitionTo
+  note?: string
+  /** Required when returning a closure request to the assignee. */
+  reason?: string
+  attachEvidence?: boolean
+}
+
+/**
+ * A lifecycle move. It carries the revision the screen read, so a concurrent
+ * change comes back as 409 stale_revision instead of overwriting someone's work.
+ */
+export const transitionAction = (id: string, options: JourneyCallOptions, body: ActionTransition) =>
+  journeyCall<ActionSummary>(`/v1/actions/${encodeURIComponent(id)}/transitions`, {
+    ...options,
+    method: "POST",
+    body,
+    revision: options.revision,
+  })
+
 /* ------------------------------------------------------------- aggregates */
 
 export interface CompanyHomeDashboard {
