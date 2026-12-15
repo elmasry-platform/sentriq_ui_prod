@@ -163,7 +163,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                 {rules.map((rule) => (
                   <tr key={rule.id}>
                     <td className="px-4 py-2">
-                      <p className="font-medium">{lang === "ar" && rule.capabilityLabelAr ? rule.capabilityLabelAr : rule.capabilityLabel}</p>
+                      <p className="font-medium">{lang === "ar" ? (rule.capabilityLabelAr ?? rule.capabilityKey) : rule.capabilityLabel}</p>
                       <p className="text-[11px] text-[var(--sq-ink-600)]">
                         <Bdi>{rule.capabilityKey}</Bdi>
                       </p>

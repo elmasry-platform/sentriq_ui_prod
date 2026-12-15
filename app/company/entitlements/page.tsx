@@ -94,7 +94,7 @@ function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <article key={module.id} className="sq-panel p-3">
                 <header className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{lang === "ar" && module.nameAr ? module.nameAr : module.name}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{lang === "ar" ? (module.nameAr ?? module.moduleKey) : module.name}</h3>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </header>
                 <dl className="mt-2 space-y-1 text-xs text-[var(--sq-ink-600)]">

@@ -206,7 +206,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <li key={module.id} className="rounded-[6px] border border-[var(--sq-border)] p-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{lang === "ar" && module.nameAr ? module.nameAr : module.name}</p>
+                  <p className="text-sm font-medium">{lang === "ar" ? (module.nameAr ?? module.moduleKey) : module.name}</p>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">

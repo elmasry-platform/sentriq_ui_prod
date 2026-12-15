@@ -145,7 +145,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {company.entitlements.map((entitlement) => (
                 <tr key={entitlement.id}>
-                  <td className="px-4 py-2 font-medium">{lang === "ar" && entitlement.nameAr ? entitlement.nameAr : entitlement.name}</td>
+                  <td className="px-4 py-2 font-medium">{lang === "ar" ? (entitlement.nameAr ?? entitlement.moduleKey) : entitlement.name}</td>
                   <td className="px-4 py-2">
                     <Chip>{t(entitlement.state === "enabled" ? "Enabled" : entitlement.state === "planned" ? "Planned" : "Disabled")}</Chip>
                   </td>
