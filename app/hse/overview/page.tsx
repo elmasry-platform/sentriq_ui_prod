@@ -67,7 +67,10 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     getHseOverviewDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { siteId: siteId || undefined } })
       .then((result) => {
-        if (active) setData(result)
+        if (active) {
+          setData(result)
+          if (result.asOfDate) ctx.publishAsOfDate(result.asOfDate)
+        }
       })
       .catch((cause) => {
         if (!active) return

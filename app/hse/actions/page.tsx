@@ -10,6 +10,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { getHseOverviewDashboard, JourneyApiError, listActions, listSites, type ActionSummary, type Site } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { isPastDue } from "@/lib/sentriq/journey/dates"
 import { statusLabel } from "@/lib/sentriq/journey/status"
 import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 import { ACTION_LIFECYCLE, actionLifecycleIndex } from "@/lib/sentriq/journey/status"
@@ -202,7 +203,7 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
               </thead>
               <tbody className="divide-y divide-[var(--sq-border-subtle)]">
                 {rows.map((action) => {
-                  const overdue = action.dueDate ? new Date(action.dueDate).getTime() < Date.now() && action.status !== "closed" : false
+                  const overdue = isPastDue(action.dueDate, ctx.asOfDate, action.status)
                   const step = actionLifecycleIndex(action.status)
                   return (
                     <tr key={action.id} className={overdue ? "bg-[var(--sq-critical-bg)]" : undefined}>

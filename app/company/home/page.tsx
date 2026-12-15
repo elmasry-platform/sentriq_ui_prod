@@ -78,7 +78,11 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
       .then((result) => {
-        if (active) setData(result)
+        if (active) {
+          setData(result)
+          // The shell's shared company date, refreshed from the payload this screen just read.
+          if (result.asOfDate) ctx.publishAsOfDate(result.asOfDate)
+        }
       })
       .catch((cause) => {
         if (!active) return

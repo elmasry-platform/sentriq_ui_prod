@@ -9,6 +9,7 @@ import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq
 import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
+  getCompanyHomeDashboard,
   getMe,
   getMyCapabilities,
   getMyTenants,
@@ -39,8 +40,13 @@ export interface JourneyContext {
   capabilities: CapabilityEnvelope
   /** True when the acting person holds this journey capability. Fails closed. */
   allows: (name: keyof typeof CAPABILITY) => boolean
-  /** The server's date for relative labels. Never the device clock (CONTRACT DECISION-1). */
+  /**
+   * The company's today, as the server computed it in the company's own timezone. Every
+   * screen shares this one value; nothing derives "today" from the device.
+   */
   asOfDate: string | null
+  /** Publish a fresher company date when a screen loads a dashboard that carries one. */
+  publishAsOfDate: (date: string | null) => void
   reload: () => void
 }
 
@@ -117,7 +123,7 @@ function JourneyShellInner({
   const [tenants, setTenants] = useState<TenantChoice[]>([])
   const [tenantId, setTenantId] = useState<string | null>(null)
   const [envelope, setEnvelope] = useState<CapabilityEnvelope>({ items: [] })
-  const [asOfDate] = useState<string | null>(null)
+  const [asOfDate, setAsOfDate] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(true)
   const [tick, setTick] = useState(0)
@@ -168,6 +174,22 @@ function JourneyShellInner({
       active = false
     }
   }, [session, sessionLoading, tick])
+
+  // One company date for the whole journey. The dashboard is the payload that carries it,
+  // computed in the company's timezone; a failure leaves it null rather than guessing.
+  useEffect(() => {
+    if (!session || !tenantId) {
+      setAsOfDate(null)
+      return
+    }
+    let active = true
+    getCompanyHomeDashboard({ accessToken: session.accessToken, tenantId })
+      .then((data) => active && setAsOfDate(data.asOfDate ?? null))
+      .catch(() => active && setAsOfDate(null))
+    return () => {
+      active = false
+    }
+  }, [session, tenantId])
 
   useEffect(() => {
     if (!session || !tenantId) return
@@ -247,6 +269,7 @@ function JourneyShellInner({
     capabilities: envelope,
     allows: (name) => can(envelope, CAPABILITY[name]).allowed,
     asOfDate,
+    publishAsOfDate: setAsOfDate,
     reload,
   }
 
