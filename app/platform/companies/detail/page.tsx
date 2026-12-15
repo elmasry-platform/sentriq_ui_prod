@@ -157,7 +157,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                         const days = Number(event.target.value)
                         if (!Number.isFinite(days) || days === entitlement.durationDays) return
                         try {
-                          await patchEntitlement(company.id, entitlement.id, { accessToken: ctx.accessToken }, { durationDays: days })
+                          await patchEntitlement(company.id, entitlement.moduleKey, { accessToken: ctx.accessToken }, { durationDays: days })
                           ctx.reload()
                         } catch (cause) {
                           setError(cause instanceof JourneyApiError ? cause.message : "entitlement_failed")
@@ -177,7 +177,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                         const value = event.target.value
                         if (!value || value === entitlement.expiresDate) return
                         try {
-                          await patchEntitlement(company.id, entitlement.id, { accessToken: ctx.accessToken }, { expiresDate: value })
+                          await patchEntitlement(company.id, entitlement.moduleKey, { accessToken: ctx.accessToken }, { expiresDate: value })
                           ctx.reload()
                         } catch (cause) {
                           setError(cause instanceof JourneyApiError ? cause.message : "entitlement_failed")
@@ -329,7 +329,13 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                     ctx.reload()
                     setExceptionOpen(false)
                   } catch (cause) {
-                    setError(cause instanceof JourneyApiError ? cause.message : "exception_failed")
+                    if (cause instanceof JourneyApiError && cause.code === "person_not_found") {
+                      setError(t("No member of this company uses that email."))
+                    } else if (cause instanceof JourneyApiError && cause.code === "ambiguous_person") {
+                      setError(t("More than one member matches that email. Use the address on the member's own record."))
+                    } else {
+                      setError(cause instanceof JourneyApiError ? cause.message : "exception_failed")
+                    }
                   }
                 }}
               >

@@ -118,7 +118,7 @@ function OperatorsScreen({ ctx }: { ctx: JourneyContext }) {
                           className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline"
                           onClick={async () => {
                             try {
-                              await setPlatformOperatorStatus(operator.id, { accessToken: ctx.accessToken }, {
+                              await setPlatformOperatorStatus(operator.email, { accessToken: ctx.accessToken }, {
                                 status: operator.status === "active" ? "deactivated" : "active",
                               })
                               ctx.reload()

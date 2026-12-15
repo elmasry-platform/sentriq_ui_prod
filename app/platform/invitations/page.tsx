@@ -138,7 +138,11 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                               await setPlatformInvitationStatus(
                                 invitation.id,
                                 { accessToken: ctx.accessToken },
-                                { status: invitation.status === "revoked" ? "pending" : "revoked" },
+                                {
+                                  status: invitation.status === "revoked" ? "pending" : "revoked",
+                                  email: invitation.email,
+                                  companyId: invitation.companyId,
+                                },
                               )
                               ctx.reload()
                             } catch (cause) {

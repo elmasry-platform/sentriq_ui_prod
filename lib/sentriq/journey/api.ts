@@ -409,7 +409,7 @@ export interface CompanyProvision {
 
 /** Provision a tenant: creates the company, its default entitlement and a pending superadmin invitation in one transaction. */
 export const provisionCompany = (options: JourneyCallOptions, body: CompanyProvision) =>
-  journeyCall<{ id: string; code: string; entitlementId: string; invitationId: string }>("/v1/platform/companies", {
+  journeyCall<{ id: string; code: string; entitlementId: string; invitationId: string; grantId: string }>("/v1/platform/companies", {
     ...options,
     method: "POST",
     body,
@@ -421,13 +421,18 @@ export const setCompanyStatus = (id: string, options: JourneyCallOptions, body: 
 export const getPlatformCompany = (id: string, options: JourneyCallOptions) =>
   journeyCall<PlatformCompany & { entitlements: ModuleEntitlement[]; exceptions: SuperadminException[] }>(`/v1/platform/companies/${encodeURIComponent(id)}`, options)
 
+/**
+ * Patch one module's availability. Keyed by module key, not by the entitlement row
+ * id: a platform screen knows the module, and the row id is an internal detail.
+ * The hse_core (plan) to hse (access grant) mapping is the backend's job.
+ */
 export const patchEntitlement = (
   companyId: string,
-  entitlementId: string,
+  moduleKey: string,
   options: JourneyCallOptions,
   body: { state?: "enabled" | "disabled" | "planned"; durationDays?: number; expiresDate?: string },
 ) =>
-  journeyCall<ModuleEntitlement>(`/v1/platform/companies/${encodeURIComponent(companyId)}/entitlements/${encodeURIComponent(entitlementId)}`, {
+  journeyCall<ModuleEntitlement>(`/v1/platform/companies/${encodeURIComponent(companyId)}/entitlements/${encodeURIComponent(moduleKey)}`, {
     ...options,
     method: "PATCH",
     body,
@@ -464,14 +469,19 @@ export const addSuperadminException = (companyId: string, options: JourneyCallOp
 export const addPlatformOperator = (options: JourneyCallOptions, body: { name: string; email: string }) =>
   journeyCall<PlatformOperator>("/v1/platform/operators", { ...options, method: "POST", body })
 
-export const setPlatformOperatorStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
-  journeyCall<PlatformOperator>(`/v1/platform/operators/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body })
+/** Operator status is addressed by email: the screen holds the operator, never an internal id. */
+export const setPlatformOperatorStatus = (email: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
+  journeyCall<PlatformOperator>(`/v1/platform/operators/${encodeURIComponent(email)}/status`, { ...options, method: "PATCH", body })
 
 export const issuePlatformInvitation = (options: JourneyCallOptions, body: { recipientName: string; email: string; companyId: string; roleScope: string }) =>
   journeyCall<PlatformInvitation>("/v1/platform/invitations", { ...options, method: "POST", body })
 
-export const setPlatformInvitationStatus = (id: string, options: JourneyCallOptions, body: { status: "pending" | "revoked" }) =>
-  journeyCall<PlatformInvitation>(`/v1/platform/invitations/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+/** Invitation status is addressed by recipient email plus the tenant it targets. */
+export const setPlatformInvitationStatus = (
+  id: string,
+  options: JourneyCallOptions,
+  body: { status: "pending" | "revoked"; email: string; companyId: string },
+) => journeyCall<PlatformInvitation>(`/v1/platform/invitations/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
 
 /* -------------------------------------------------------------------- HSE */
 
@@ -563,6 +573,73 @@ export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => j
 export const copyTemplateToCompany = (options: JourneyCallOptions, body: { templateId: string; titleEn?: string; titleAr?: string }) =>
   journeyCall<CompanyFormSummary>("/v1/forms/from-template", { ...options, method: "POST", body })
 export const listForms = (options: JourneyCallOptions) => journeyCall<Page<CompanyFormSummary>>("/v1/forms", options)
+export interface FormQuestion {
+  id: string
+  code: string
+  promptEn: string
+  promptAr: string
+  helpEn?: string | null
+  helpAr?: string | null
+  fieldType: string
+  required: boolean
+  options?: string[] | null
+  optionsAr?: string[] | null
+  autoFlagOnUnsafe: boolean
+  unsafeTriggerValue?: string | null
+  defaultFindingSeverity: string | null
+  evidenceRequiredOnFlag: boolean
+  conditionalRule?: {
+    dependsOnQuestionCode: string
+    operator: "equals" | "not_equals"
+    value: string
+    effect: "show" | "require" | "require_evidence"
+  } | null
+  scoringWeight?: number | null
+  formulaExpression?: string | null
+}
+
+export interface FormSection {
+  id: string
+  code: string
+  titleEn: string
+  titleAr: string
+  descriptionEn?: string | null
+  descriptionAr?: string | null
+  isRepeatingGroup: boolean
+  questions: FormQuestion[]
+}
+
+export interface CompanyForm {
+  id: string
+  companyId: string
+  code: string
+  sourceTemplateId: string | null
+  titleEn: string
+  titleAr: string
+  summaryEn: string | null
+  summaryAr: string | null
+  revision: number
+  status: string
+  ownerName: string | null
+  updatedAt: string
+  sections: FormSection[]
+}
+
+export const getForm = (id: string, options: JourneyCallOptions) => journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, options)
+
+export const saveForm = (
+  id: string,
+  options: JourneyCallOptions,
+  body: { titleEn: string; titleAr: string; summaryEn: string | null; summaryAr: string | null; sections: FormSection[] },
+) => journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, { ...options, method: "PUT", body })
+
+export const validateForm = (options: JourneyCallOptions, sections: FormSection[]) =>
+  journeyCall<{ valid: boolean; errors: Array<{ path: string; code: string; messageEn: string; messageAr: string | null }> }>("/v1/forms/validate", {
+    ...options,
+    method: "POST",
+    body: { sections },
+  })
+
 export const createForm = (options: JourneyCallOptions, body: { code: string; titleEn: string; titleAr?: string }) =>
   journeyCall<{ id: string }>("/v1/forms", { ...options, method: "POST", body })
 export const cloneForm = (id: string, options: JourneyCallOptions, fromRevision: number) =>
@@ -614,10 +691,16 @@ export interface InspectionResponse {
 export const createInspection = (
   options: JourneyCallOptions,
   body: { formId: string; siteId: string; facilityArea: string | null; inspectorId: string | null; titleEn?: string },
-) => journeyCall<{ id: string; code: string; status: string; responses: InspectionResponse[] }>("/v1/inspections", { ...options, method: "POST", body })
+) => journeyCall<{ id: string; code: string; status: string; responses: InspectionResponse[]; revision: number }>("/v1/inspections", { ...options, method: "POST", body })
 
+/**
+ * Save the response array without changing status. The server bumps the revision
+ * on every save and the database RPC does not return the new value, so the API
+ * reads it back: the caller must keep the revision from THIS response and send it
+ * on the next save, or the following save comes back 409 stale_revision.
+ */
 export const saveInspectionDraft = (id: string, options: JourneyCallOptions, body: { responses: InspectionResponse[]; revision: number }) =>
-  journeyCall<{ savedAt: string; answeredCount: number; totalCount: number }>(`/v1/inspections/${encodeURIComponent(id)}/responses`, { ...options, method: "PUT", body })
+  journeyCall<{ savedAt: string; answeredCount: number; totalCount: number; revision: number }>(`/v1/inspections/${encodeURIComponent(id)}/responses`, { ...options, method: "PUT", body })
 
 export const submitInspection = (id: string, options: JourneyCallOptions, body: { responses: InspectionResponse[]; revision: number }) =>
   journeyCall<{ status: string; derivedFindingIds: string[]; codes: string[] }>(`/v1/inspections/${encodeURIComponent(id)}/submit`, { ...options, method: "POST", body })

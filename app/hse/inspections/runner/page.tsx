@@ -56,6 +56,8 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState<string | null>(null)
   const [conflict, setConflict] = useState(false)
+  // The revision the next write must carry: it advances on every save.
+  const [revision, setRevision] = useState<number>(0)
 
   useEffect(() => {
     if (!ctx.tenant || !inspectionId) return
@@ -68,6 +70,7 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
         const detail = result as InspectionDetail
         setRecord(detail)
         setResponses(detail.responses ?? [])
+        setRevision(detail.revision ?? 0)
       })
       .catch((cause) => {
         if (!active) return
@@ -93,7 +96,9 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     setConflict(false)
     try {
-      const result = await saveInspectionDraft(record.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { responses, revision: record.revision ?? 0 })
+      const result = await saveInspectionDraft(record.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { responses, revision })
+      // Keep the revision the server just returned, or the next save is a 409.
+      setRevision(result.revision)
       setSaved(`${result.answeredCount} / ${result.totalCount}`)
     } catch (cause) {
       if (cause instanceof JourneyApiError && cause.code === "stale_revision") setConflict(true)
@@ -119,7 +124,7 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     setConflict(false)
     try {
-      const result = await submitInspection(record.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { responses, revision: record.revision ?? 0 })
+      const result = await submitInspection(record.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { responses, revision })
       router.push(`/hse/inspections/detail?inspectionId=${record.id}`)
       if (result.derivedFindingIds.length > 0) {
         // The detail screen lists the derived findings; nothing else to do here.
