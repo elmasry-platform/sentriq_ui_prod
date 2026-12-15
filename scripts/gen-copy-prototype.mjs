@@ -25,7 +25,9 @@ import { fileURLToPath } from "node:url"
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 const OUT = join(root, "lib/sentriq/journey/copy-ar-prototype.ts")
 
-const approved = new Set([...readFileSync(join(root, "lib/sentriq/copy-ar.ts"), "utf8").matchAll(/^\s*"((?:[^"\\]|\\.)*)":/gm)].map((m) => m[1]))
+const approved = new Set([...readFileSync(join(root, "lib/sentriq/copy-ar.ts"), "utf8").matchAll(/^\s*"((?:[^"\\]|\\.)*)":/gm),
+  ...readFileSync(join(root, "lib/sentriq/journey/copy-ar-journey.ts"), "utf8").matchAll(/^\s*"((?:[^"\\]|\\.)*)":/gm),
+].map((m) => m[1]))
 
 const roots = ["app/company", "app/hse", "app/platform", "app/signin", "components/sentriq/journey"]
 function walk(dir) {

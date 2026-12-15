@@ -19,7 +19,7 @@ import {
   type CompanyInvitation,
   type Person,
 } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
@@ -30,6 +30,9 @@ import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
  * reason inline. Changing a rule to denied requires a reason. Invitations are
  * issued here too, and an expired one can be resent with a fresh expiry.
  */
+/** The three scope kinds the server sends, in the page's language. */
+const SCOPE_AR: Readonly<Record<string, string>> = { company: "الشركة", site: "الموقع", task: "المهمة" }
+
 export default function CompanyAccessPage() {
   return (
     <Suspense fallback={null}>
@@ -42,6 +45,7 @@ export default function CompanyAccessPage() {
 
 function AccessScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const head = useJourneyHead()
   const search = useSearchParams()
   const tab = search?.get("tab") === "invitations" ? "invitations" : "rules"
@@ -159,7 +163,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                 {rules.map((rule) => (
                   <tr key={rule.id}>
                     <td className="px-4 py-2">
-                      <p className="font-medium">{rule.capabilityLabel}</p>
+                      <p className="font-medium">{lang === "ar" && rule.capabilityLabelAr ? rule.capabilityLabelAr : rule.capabilityLabel}</p>
                       <p className="text-[11px] text-[var(--sq-ink-600)]">
                         <Bdi>{rule.capabilityKey}</Bdi>
                       </p>
@@ -168,8 +172,8 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                       {/* Scope is a Latin pair even on an Arabic page, so it reads
                           left to right as one phrase: type, then the record. */}
                       <bdi dir="ltr" className="inline-block">
-                        {rule.scopeType}
-                        {rule.scopeDetail ? <span className="text-[var(--sq-ink-600)]"> · {rule.scopeDetail}</span> : null}
+                        {lang === "ar" ? (SCOPE_AR[rule.scopeType] ?? rule.scopeType) : rule.scopeType}
+                        {rule.scopeDetail ? <span className="text-[var(--sq-ink-600)]"> · {lang === "ar" && rule.scopeDetailAr ? rule.scopeDetailAr : rule.scopeDetail}</span> : null}
                       </bdi>
                     </td>
                     <td className="px-4 py-2">
@@ -199,7 +203,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-2 text-[11px] text-[var(--sq-critical-ink)]">{rule.explicitDenyReason ?? ""}</td>
+                    <td className="px-4 py-2 text-[11px] text-[var(--sq-critical-ink)]">{(lang === "ar" && rule.explicitDenyReasonAr ? rule.explicitDenyReasonAr : rule.explicitDenyReason) ?? ""}</td>
                   </tr>
                 ))}
                 {rules.length === 0 ? (

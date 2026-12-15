@@ -8,7 +8,7 @@
  * not carry, or carries with two different Arabic versions, is absent here on purpose
  * and stays in docs/spec/COPY-GAP.md.
  *
- * 2 of the journey's 234 English-only strings are covered.
+ * 2 of the journey's 2 English-only strings are covered.
  */
 
 export const COPY_AR_PROTOTYPE: Readonly<Record<string, string>> = {
@@ -16,4 +16,4 @@ export const COPY_AR_PROTOTYPE: Readonly<Record<string, string>> = {
   "Open": "مفتوح",
 }
 
-export const COPY_AR_PROTOTYPE_SOURCE = {"entries":1296,"distinctEnglish":1074,"covered":2,"gap":234,"exact":1,"normalized":1,"ambiguous":0} as const
+export const COPY_AR_PROTOTYPE_SOURCE = {"entries":1296,"distinctEnglish":1074,"covered":2,"gap":2,"exact":1,"normalized":1,"ambiguous":0} as const

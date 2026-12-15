@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 
 import { COPY_AR } from "../copy-ar"
+import { COPY_AR_JOURNEY } from "./copy-ar-journey"
 import { COPY_AR_PROTOTYPE } from "./copy-ar-prototype"
 import { applyLanguage, storedLanguage, type SiteLanguage } from "../language"
 
@@ -27,7 +28,7 @@ const COPY_AR_LOOKUP: Readonly<Record<string, string>> = COPY_AR
  */
 export function journeyText(lang: JourneyLang, en: string): string {
   if (lang === "en") return en
-  return COPY_AR_LOOKUP[en] ?? COPY_AR_PROTOTYPE[en] ?? en
+  return COPY_AR_LOOKUP[en] ?? COPY_AR_PROTOTYPE[en] ?? COPY_AR_JOURNEY[en] ?? en
 }
 
 const LangContext = createContext<JourneyLang>("en")

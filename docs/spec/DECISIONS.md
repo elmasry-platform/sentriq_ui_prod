@@ -94,31 +94,21 @@ and reads it back, so a save that does not thread it fails on every second write
 with `409 stale_revision` — a conflict the field inspector would read as data
 loss.
 
-**D15 — 232 journey strings are English-only, and the count is checked.** The
-approved Arabic is COPY.md's 792 rows. The journey's new surfaces (engagements,
-the capability envelope, access rules) and its own loading, empty and validation
-lines are not in that source, and Arabic is never hand-written in this repo. Those
-strings render in English on an Arabic screen.
+**D15 — Every journey screen string now has Arabic, and the count proves it.** The
+journey's own lines (loading, empty, validation, confirmations) and the labels of the
+new surfaces had no Arabic in COPY.md or in the prototype's corpus: 232 strings
+rendered in English on an Arabic screen. The user has since ruled that new Arabic may
+be written for them, so `lib/sentriq/journey/copy-ar-journey.ts` is their approved
+source, written to one glossary drawn from the Arabic the product already uses
+(ملاحظة، إجراء تصحيحي، ارتباط وظيفي، نطاق الصلاحيات، الخطورة، الدعوة، الشركة), in the
+same short operational register, with no literal calques. Lookup order is COPY.md's
+catalogue, then the prototype's copy, then this file; COPY.md always wins, so an
+approved string is never overridden.
 
-The prototype's own bilingual copy arrived as `docs/spec/prototype-arabic-copy.json`
-(1,296 `t(en, ar)` pairs extracted verbatim, 1,074 distinct English strings) and was
-matched against the gap by exact English, then by normalized text only, never by
-meaning: it covers 2 of the original 233 (one exact, one normalized), which is
-recorded in `lib/sentriq/journey/copy-ar-prototype.ts` with that provenance. The
-prototype is a different corpus — it carries no "Loading" or "Try again" at all —
-so the journey's own wording is largely its own, and the remaining 231 strings have
-no approved Arabic anywhere.
-
-A table header row is translated only when every label in it has approved Arabic,
-otherwise the whole row stays English (`useJourneyHead`): a row that mixes scripts
-reads as a broken screen rather than as a known gap. The same rule is why the sidebar's
-group headings stay English while their items are Arabic.
-
-`scripts/copy-gap.mjs` writes the inventory to `docs/spec/COPY-GAP.md` and
-`copy-gap.test.ts` fails when the file and the screens disagree, so the gap is known
-and bounded instead of silent. It counts both literal `t("...")` call sites and the
-label arrays passed to the header-row helper. The fix is approved Arabic for those
-232; nothing in this PR invents any.
+A table header row is still translated only when every label in it has Arabic, so no
+row mixes scripts. `scripts/copy-gap.mjs` writes `docs/spec/COPY-GAP.md` and
+`copy-gap.test.ts` fails both when the file is stale and when its count is not zero,
+so an unapproved string cannot land quietly. The count is **0**.
 
 **D16 — This repo has no lint gate.** There is no lint script and no eslint
 binary, so `pnpm lint` fails outright. The gates for this change are typecheck,
