@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 
 import { StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi } from "@/components/sentriq/journey/Bdi"
+import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
@@ -163,10 +164,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                 {rules.map((rule) => (
                   <tr key={rule.id}>
                     <td className="px-4 py-2">
-                      <p className="font-medium">{lang === "ar" ? (rule.capabilityLabelAr ?? rule.capabilityKey) : rule.capabilityLabel}</p>
-                      <p className="text-[11px] text-[var(--sq-ink-600)]">
-                        <Bdi>{rule.capabilityKey}</Bdi>
-                      </p>
+                      <TechnicalLabel name={rule.capabilityLabel} nameAr={rule.capabilityLabelAr} fallbackKey={rule.capabilityKey} />
                     </td>
                     <td className="px-4 py-2 text-xs">
                       {/* Scope is a Latin pair even on an Arabic page, so it reads

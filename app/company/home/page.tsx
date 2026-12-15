@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Clock, Plus } from "lucide-rea
 
 import { Chip } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
+import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { createInvitation, getCompanyHomeDashboard, JourneyApiError, type CompanyHomeDashboard } from "@/lib/sentriq/journey/api"
@@ -206,7 +207,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <li key={module.id} className="rounded-[6px] border border-[var(--sq-border)] p-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{lang === "ar" ? (module.nameAr ?? module.moduleKey) : module.name}</p>
+                  <p className="text-sm font-medium"><TechnicalLabel name={module.name} nameAr={module.nameAr} fallbackKey={module.moduleKey} secondary={false} /></p>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">

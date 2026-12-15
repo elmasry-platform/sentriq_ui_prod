@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react"
 import { ArrowLeft } from "lucide-react"
 
 import { Chip } from "@/components/sentriq/journey/Badges"
+import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, openCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
@@ -145,7 +146,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {company.entitlements.map((entitlement) => (
                 <tr key={entitlement.id}>
-                  <td className="px-4 py-2 font-medium">{lang === "ar" ? (entitlement.nameAr ?? entitlement.moduleKey) : entitlement.name}</td>
+                  <td className="px-4 py-2"><TechnicalLabel name={entitlement.name} nameAr={entitlement.nameAr} fallbackKey={entitlement.moduleKey} /></td>
                   <td className="px-4 py-2">
                     <Chip>{t(entitlement.state === "enabled" ? "Enabled" : entitlement.state === "planned" ? "Planned" : "Disabled")}</Chip>
                   </td>
@@ -252,7 +253,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                 {company.exceptions.map((exception) => (
                   <tr key={exception.id}>
                     <td className="px-4 py-2">{exception.targetPersonName}</td>
-                    <td className="px-4 py-2 text-xs">{exception.capabilityName}</td>
+                    <td className="px-4 py-2 text-xs"><TechnicalLabel name={exception.capabilityName} nameAr={exception.capabilityNameAr} fallbackKey={exception.capabilityName} secondary={false} /></td>
                     <td className="px-4 py-2 text-xs text-[var(--sq-ink-600)]">{exception.rationale}</td>
                     <td className="px-4 py-2">
                       <Bdi>{exception.expiresDate}</Bdi>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 
 import { Chip } from "@/components/sentriq/journey/Badges"
+import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { Bdi } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
@@ -94,7 +95,7 @@ function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <article key={module.id} className="sq-panel p-3">
                 <header className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{lang === "ar" ? (module.nameAr ?? module.moduleKey) : module.name}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]"><TechnicalLabel name={module.name} nameAr={module.nameAr} fallbackKey={module.moduleKey} secondary={false} /></h3>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </header>
                 <dl className="mt-2 space-y-1 text-xs text-[var(--sq-ink-600)]">

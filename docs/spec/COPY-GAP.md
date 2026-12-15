@@ -6,4 +6,9 @@ Every screen string that has no Arabic in an approved source — `docs/spec/COPY
 own copy, or `lib/sentriq/journey/copy-ar-journey.ts` — renders in English on an Arabic screen. The
 count is here so the gap stays visible: it is zero when every screen line is translated.
 
+Names that arrive from the API - a capability, a module, an exception's capability - cannot be
+counted here, because they are data rather than a string in this repository. They are flagged at
+render instead: components/sentriq/journey/TechnicalLabel.tsx shows the technical key as the label
+and marks the element with data-name-source="key" when the Arabic name is missing.
+
 **0 distinct strings, across 0 files.**
