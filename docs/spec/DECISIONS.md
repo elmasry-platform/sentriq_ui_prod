@@ -94,14 +94,25 @@ and reads it back, so a save that does not thread it fails on every second write
 with `409 stale_revision` — a conflict the field inspector would read as data
 loss.
 
-**D15 — 233 journey strings are English-only, and the count is checked.** The
+**D15 — 231 journey strings are English-only, and the count is checked.** The
 approved Arabic is COPY.md's 792 rows. The journey's new surfaces (engagements,
 the capability envelope, access rules) and its own loading, empty and validation
 lines are not in that source, and Arabic is never hand-written in this repo. Those
-strings render in English on an Arabic screen. `scripts/copy-gap.mjs` writes the
-inventory to `docs/spec/COPY-GAP.md` and `copy-gap.test.ts` fails when the file
-and the screens disagree, so the gap is known and bounded instead of silent. The
-fix is approved Arabic for those 233 strings; nothing in this PR invents any.
+strings render in English on an Arabic screen.
+
+The prototype's own bilingual copy arrived as `docs/spec/prototype-arabic-copy.json`
+(1,296 `t(en, ar)` pairs extracted verbatim, 1,074 distinct English strings) and was
+matched against the gap by exact English, then by normalized text only, never by
+meaning: it covers 2 of the original 233 (one exact, one normalized), which is
+recorded in `lib/sentriq/journey/copy-ar-prototype.ts` with that provenance. The
+prototype is a different corpus — it carries no "Loading" or "Try again" at all —
+so the journey's own wording is largely its own, and the remaining 231 strings have
+no approved Arabic anywhere.
+
+`scripts/copy-gap.mjs` writes the inventory to `docs/spec/COPY-GAP.md` and
+`copy-gap.test.ts` fails when the file and the screens disagree, so the gap is known
+and bounded instead of silent. The fix is approved Arabic for those 231; nothing in
+this PR invents any.
 
 **D16 — This repo has no lint gate.** There is no lint script and no eslint
 binary, so `pnpm lint` fails outright. The gates for this change are typecheck,

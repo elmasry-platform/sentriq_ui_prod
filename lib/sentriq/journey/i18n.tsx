@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react"
 
 import { COPY_AR } from "../copy-ar"
+import { COPY_AR_PROTOTYPE } from "./copy-ar-prototype"
 import { applyLanguage, storedLanguage, type SiteLanguage } from "../language"
 
 /**
@@ -18,9 +19,15 @@ export type JourneyLang = SiteLanguage
 
 const COPY_AR_LOOKUP: Readonly<Record<string, string>> = COPY_AR
 
+/**
+ * Two approved sources, in order: the catalogue generated from docs/spec/COPY.md, then
+ * the journey's own strings that the prototype's inline copy covers
+ * (lib/sentriq/journey/copy-ar-prototype.ts). Anything neither carries renders in
+ * English, and docs/spec/COPY-GAP.md is the counted list of those.
+ */
 export function journeyText(lang: JourneyLang, en: string): string {
   if (lang === "en") return en
-  return COPY_AR_LOOKUP[en] ?? en
+  return COPY_AR_LOOKUP[en] ?? COPY_AR_PROTOTYPE[en] ?? en
 }
 
 const LangContext = createContext<JourneyLang>("en")

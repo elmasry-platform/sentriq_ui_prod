@@ -6,7 +6,7 @@ Every screen string that has no approved Arabic in `docs/spec/COPY.md` renders i
 screen. Arabic is never hand-written in this repo, so these lines stay English until the approved copy
 arrives; the count is here so the gap is known and bounded rather than silent.
 
-**233 distinct strings, across 27 files.**
+**231 distinct strings, across 27 files.**
 
 ## app/company/access/page.tsx (14)
 
@@ -55,7 +55,7 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - Worker, site and organizational unit are all required.
 - Your access envelope is read-only for structure.
 
-## app/company/entitlements/page.tsx (8)
+## app/company/entitlements/page.tsx (7)
 
 - Capability
 - Loading
@@ -64,9 +64,8 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - Rationale
 - The platform team grants modules from Platform Administration.
 - Try again
-- days
 
-## app/company/home/page.tsx (16)
+## app/company/home/page.tsx (14)
 
 - Add the first site to start tracking coverage.
 - Choose a tenant company in the top bar to see its readiness.
@@ -77,13 +76,11 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - No email is sent in this phase: the invitation is recorded and can be accepted from the invitations list.
 - No module is enabled for this company.
 - Nothing has happened in this company yet. Setup work will appear here as it is recorded.
-- Open
 - Optional site
 - Saving
 - The invitation could not be recorded.
 - Try again
 - Your access envelope does not allow issuing invitations.
-- days
 
 ## app/company/org-units/page.tsx (14)
 
@@ -309,13 +306,12 @@ arrives; the count is here so the gap is known and bounded rather than silent.
 - Try again
 - Your access envelope does not allow creating forms.
 
-## app/hse/overview/page.tsx (9)
+## app/hse/overview/page.tsx (8)
 
 - HSE overview could not load
 - Loading
 - No records in this company yet
 - Nothing requires management intervention in this window.
-- Open
 - Start an inspection to populate the overview.
 - Try again
 - against target
