@@ -44,7 +44,21 @@ export interface JourneyContext {
   reload: () => void
 }
 
-const TENANT_STORAGE_KEY = "sentriq-journey-tenant"
+export const TENANT_STORAGE_KEY = "sentriq-journey-tenant"
+
+/**
+ * Enter a tenant context: remember the company and land in its workspace. The
+ * platform personas use this to cross the boundary deliberately, which is the
+ * only way platform administration touches a company workspace.
+ */
+export function openCompanyWorkspace(companyId: string) {
+  try {
+    window.sessionStorage.setItem(TENANT_STORAGE_KEY, companyId)
+  } catch {
+    /* storage unavailable: the shell falls back to the first tenant */
+  }
+  window.location.assign("/company/home")
+}
 
 function initialsOf(name: string, email: string): string {
   const source = (name || email.split("@")[0] || "").trim()

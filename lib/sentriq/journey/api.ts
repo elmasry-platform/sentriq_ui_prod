@@ -369,6 +369,60 @@ export const listPlatformCompanies = (options: JourneyCallOptions) => journeyCal
 export const listPlatformOperators = (options: JourneyCallOptions) => journeyCall<Page<PlatformOperator>>("/v1/platform/operators", options)
 export const listPlatformInvitations = (options: JourneyCallOptions) => journeyCall<Page<PlatformInvitation>>("/v1/platform/invitations", options)
 
+export interface CompanyProvision {
+  name: string
+  nameAr?: string
+  code: string
+  industry?: string
+  region?: string
+  superadminName: string
+  superadminEmail: string
+}
+
+/** Provision a tenant: creates the company, its default entitlement and a pending superadmin invitation in one transaction. */
+export const provisionCompany = (options: JourneyCallOptions, body: CompanyProvision) =>
+  journeyCall<{ id: string; code: string; entitlementId: string; invitationId: string }>("/v1/platform/companies", {
+    ...options,
+    method: "POST",
+    body,
+  })
+
+export const setCompanyStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "suspended"; reason: string }) =>
+  journeyCall<PlatformCompany>(`/v1/platform/companies/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body })
+
+export const getPlatformCompany = (id: string, options: JourneyCallOptions) =>
+  journeyCall<PlatformCompany & { entitlements: ModuleEntitlement[]; exceptions: SuperadminException[] }>(`/v1/platform/companies/${encodeURIComponent(id)}`, options)
+
+export const patchEntitlement = (
+  companyId: string,
+  entitlementId: string,
+  options: JourneyCallOptions,
+  body: { state?: "enabled" | "disabled" | "planned"; durationDays?: number; expiresDate?: string },
+) =>
+  journeyCall<ModuleEntitlement>(`/v1/platform/companies/${encodeURIComponent(companyId)}/entitlements/${encodeURIComponent(entitlementId)}`, {
+    ...options,
+    method: "PATCH",
+    body,
+  })
+
+export const addSuperadminException = (
+  companyId: string,
+  options: JourneyCallOptions,
+  body: { targetPersonId: string; capabilityName: string; rationale: string; expiresDate: string },
+) => journeyCall<SuperadminException>(`/v1/platform/companies/${encodeURIComponent(companyId)}/exceptions`, { ...options, method: "POST", body })
+
+export const addPlatformOperator = (options: JourneyCallOptions, body: { name: string; email: string }) =>
+  journeyCall<PlatformOperator>("/v1/platform/operators", { ...options, method: "POST", body })
+
+export const setPlatformOperatorStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
+  journeyCall<PlatformOperator>(`/v1/platform/operators/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body })
+
+export const issuePlatformInvitation = (options: JourneyCallOptions, body: { recipientName: string; email: string; companyId: string; roleScope: string }) =>
+  journeyCall<PlatformInvitation>("/v1/platform/invitations", { ...options, method: "POST", body })
+
+export const setPlatformInvitationStatus = (id: string, options: JourneyCallOptions, body: { status: "pending" | "revoked" }) =>
+  journeyCall<PlatformInvitation>(`/v1/platform/invitations/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+
 /* -------------------------------------------------------------------- HSE */
 
 export interface LibraryTemplate {
@@ -455,6 +509,9 @@ export interface ActionSummary {
 
 export const listLibraryTemplates = (options: JourneyCallOptions) => journeyCall<Page<LibraryTemplate>>("/v1/library/templates", options)
 export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => journeyCall<LibraryTemplate & { sections: unknown[] }>(`/v1/library/templates/${encodeURIComponent(id)}`, options)
+/** Copy a starter template into the company library as an independent draft. */
+export const copyTemplateToCompany = (options: JourneyCallOptions, body: { templateId: string; titleEn?: string; titleAr?: string }) =>
+  journeyCall<CompanyFormSummary>("/v1/forms/from-template", { ...options, method: "POST", body })
 export const listForms = (options: JourneyCallOptions) => journeyCall<Page<CompanyFormSummary>>("/v1/forms", options)
 export const listInspections = (options: JourneyCallOptions) => journeyCall<Page<InspectionSummary>>("/v1/inspections", options)
 export const getInspection = (id: string, options: JourneyCallOptions) => journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds: string[]; reviewNote: string | null }>(`/v1/inspections/${encodeURIComponent(id)}`, options)
