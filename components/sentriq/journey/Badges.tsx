@@ -4,7 +4,7 @@ import { AlertOctagon, AlertTriangle, Minus, ShieldAlert } from "lucide-react"
 
 import { statusLabel, type StatusTone } from "@/lib/sentriq/journey/status"
 import { asSeverity, SEVERITY } from "@/lib/sentriq/journey/severity"
-import { useJourneyLang, journeyText } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang } from "@/lib/sentriq/journey/i18n"
 
 /**
  * Status and severity badges.
@@ -56,7 +56,7 @@ export function StatusBadge({ status, className = "" }: { status: string | null 
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-xs font-semibold ${TONE_CLASS[label.tone]} ${className}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{journeyText(lang, label.en)}</span>
+      <span>{lang === "ar" ? label.ar : label.en}</span>
     </span>
   )
 }
@@ -88,7 +88,7 @@ export function SeverityBadge({ severity, className = "" }: { severity: string |
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] border px-2 py-0.5 text-xs font-semibold ${TONE_CLASS[meta.token]} ${className}`}
     >
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span>{journeyText(lang, meta.en)}</span>
+      <span>{lang === "ar" ? meta.ar : meta.en}</span>
     </span>
   )
 }
