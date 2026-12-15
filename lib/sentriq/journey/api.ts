@@ -292,6 +292,19 @@ export interface SuperadminException {
 }
 
 export const listSites = (options: JourneyCallOptions) => journeyCall<Page<Site>>("/v1/sites", options)
+export interface SiteWrite {
+  name: string
+  nameAr: string
+  code: string
+  location: string | null
+  locationAr: string | null
+  siteLeadName: string | null
+  status: "active" | "commissioning"
+}
+export const createSite = (options: JourneyCallOptions, body: SiteWrite) =>
+  journeyCall<Site>("/v1/sites", { ...options, method: "POST", body })
+export const updateSite = (id: string, options: JourneyCallOptions, body: Partial<SiteWrite>) =>
+  journeyCall<Site>(`/v1/sites/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
 export const listOrgUnits = (options: JourneyCallOptions) => journeyCall<Page<OrgUnit>>("/v1/org-units", options)
 export const listPeople = (options: JourneyCallOptions) => journeyCall<Page<Person>>("/v1/people", options)
 export const listEngagements = (options: JourneyCallOptions) => journeyCall<Page<Engagement>>("/v1/engagements", options)
