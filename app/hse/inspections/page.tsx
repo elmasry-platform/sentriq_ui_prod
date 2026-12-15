@@ -16,7 +16,8 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
-import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
+import { statusLabel } from "@/lib/sentriq/journey/status"
+import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 import { inspectionBucket } from "@/lib/sentriq/journey/status"
 
 /**
@@ -54,6 +55,7 @@ const TAB_STATUS: Record<Tab, string | undefined> = {
 
 function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const head = useJourneyHead()
   const [tab, setTab] = useState<Tab>("all")
   const [siteId, setSiteId] = useState("")
@@ -141,8 +143,8 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
                   setTab(key)
                 }}
               >
-                {t(TAB_LABEL[key])}
-                {counts ? <span className="ms-1 sq-tabular opacity-80">{counts[key]}</span> : null}
+                {lang === "ar" && TAB_STATUS[key] ? (statusLabel(TAB_STATUS[key])?.ar ?? TAB_LABEL[key]) : t(TAB_LABEL[key])}
+                {counts ? <span className="ms-2 sq-tabular opacity-80">{counts[key]}</span> : null}
               </button>
             ))}
           </div>

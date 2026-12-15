@@ -15,7 +15,7 @@ import {
   type HseOverviewDashboard,
   type Site,
 } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S09 — HSE Overview (anchor screen 2).
@@ -35,6 +35,7 @@ export default function HseOverviewPage() {
 
 function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const [siteId, setSiteId] = useState<string>("")
   const [sites, setSites] = useState<Site[]>([])
   const [data, setData] = useState<HseOverviewDashboard | null>(null)
@@ -171,7 +172,7 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
             <li key={stage.key} className="flex min-w-[9rem] flex-1 items-center gap-2">
               <div className="flex-1 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] p-2.5">
                 <p className="text-[11px] font-semibold text-[var(--sq-ink-600)]">
-                  {index + 1}. {t(stageLabel(stage.key))}
+                  {index + 1}. {lang === "ar" ? (STAGE_AR[stage.key] ?? t(stageLabel(stage.key))) : t(stageLabel(stage.key))}
                 </p>
                 <p className="text-xl font-semibold sq-tabular text-[var(--sq-ink-950)]">{stage.count}</p>
               </div>
@@ -254,6 +255,23 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
 }
 
 /** Pipeline stage keys as the prototype names them. */
+/**
+ * The pipeline's stage boxes. The server names the stages of its own workflow, so the
+ * screen maps every key it can send, in both languages; an unknown key prints itself.
+ */
+const STAGE_AR: Readonly<Record<string, string>> = {
+  inspections: "التفتيش",
+  findings: "الملاحظات المرصودة",
+  actions: "الإجراءات التصحيحية",
+  closure_requests: "طلبات الإغلاق",
+  verified_closed: "مغلقة ومعتمدة",
+  open: "مفتوحة",
+  under_review: "قيد المراجعة",
+  in_progress: "قيد التنفيذ",
+  closure_requested: "طلب إغلاق",
+  closed: "مغلقة",
+}
+
 function stageLabel(key: string): string {
   switch (key) {
     case "inspections":

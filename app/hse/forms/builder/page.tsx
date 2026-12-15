@@ -21,7 +21,15 @@ import {
   type FormSection,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
-import { SEVERITY_ORDER } from "@/lib/sentriq/journey/severity"
+import { asSeverity, SEVERITY, SEVERITY_ORDER } from "@/lib/sentriq/journey/severity"
+
+/** A severity value in the page's language, from the table that owns both words. */
+function severityWord(value: string | null): string {
+  const meta = value ? asSeverity(value) : null
+  if (!meta) return value ?? "—"
+  const arabic = typeof document !== "undefined" && document.documentElement.lang === "ar"
+  return arabic ? SEVERITY[meta].ar : SEVERITY[meta].en
+}
 
 /**
  * S13 — Form builder (anchor screen 3).
@@ -467,7 +475,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                             <Chip>{question.fieldType.replaceAll("_", " ")}</Chip>
                             {question.autoFlagOnUnsafe ? (
                               <span className="rounded-[3px] border border-[var(--sq-critical-border)] bg-[var(--sq-critical-bg)] px-1.5 text-[10px] font-semibold text-[var(--sq-critical-ink)]">
-                                {t("Derives")} {question.defaultFindingSeverity ?? "—"} {t("Finding if unsafe")}
+                                {t("Derives")} {severityWord(question.defaultFindingSeverity)} {t("Finding if unsafe")}
                               </span>
                             ) : null}
                             {question.conditionalRule ? (

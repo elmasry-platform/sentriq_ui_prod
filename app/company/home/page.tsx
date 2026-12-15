@@ -10,7 +10,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { createInvitation, getCompanyHomeDashboard, JourneyApiError, type CompanyHomeDashboard } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
-import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S02 — Company Home (anchor screen 1).
@@ -39,6 +39,7 @@ const STEP_ICON = {
 
 function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const head = useJourneyHead()
   const [data, setData] = useState<CompanyHomeDashboard | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -176,7 +177,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <li key={module.id} className="rounded-[6px] border border-[var(--sq-border)] p-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">{module.name}</p>
+                  <p className="text-sm font-medium">{lang === "ar" && module.nameAr ? module.nameAr : module.name}</p>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </div>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">

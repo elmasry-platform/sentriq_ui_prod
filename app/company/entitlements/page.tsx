@@ -14,7 +14,7 @@ import {
   type SuperadminException,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
-import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
+import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 
 /**
  * S08 — Module Availability.
@@ -37,6 +37,7 @@ export default function CompanyEntitlementsPage() {
 
 function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const head = useJourneyHead()
   const [entitlements, setEntitlements] = useState<ModuleEntitlement[]>([])
   const [exceptions, setExceptions] = useState<SuperadminException[]>([])
@@ -93,7 +94,7 @@ function EntitlementsScreen({ ctx }: { ctx: JourneyContext }) {
             {entitlements.map((module) => (
               <article key={module.id} className="sq-panel p-3">
                 <header className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{module.name}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{lang === "ar" && module.nameAr ? module.nameAr : module.name}</h3>
                   <Chip>{t(module.state === "enabled" ? "Enabled" : module.state === "planned" ? "Planned" : "Disabled")}</Chip>
                 </header>
                 <dl className="mt-2 space-y-1 text-xs text-[var(--sq-ink-600)]">

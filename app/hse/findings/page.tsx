@@ -16,7 +16,8 @@ import {
   type Site,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
-import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
+import { statusLabel } from "@/lib/sentriq/journey/status"
+import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 import { SEVERITY_ORDER } from "@/lib/sentriq/journey/severity"
 
 /**
@@ -55,6 +56,7 @@ const TAB_LABEL: Record<Tab, string> = {
 function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
   const head = useJourneyHead()
+  const lang = useJourneyLang()
   const [tab, setTab] = useState<Tab>("open")
   const [severity, setSeverity] = useState("")
   const [siteId, setSiteId] = useState("")
@@ -159,8 +161,8 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
                 setTab(entry.key)
               }}
             >
-              {t(entry.label)}
-              {typeof entry.count === "number" ? <span className="ms-1 sq-tabular opacity-80">{entry.count}</span> : null}
+              {lang === "ar" && TAB_STATUS[entry.key] ? (statusLabel(TAB_STATUS[entry.key])?.ar ?? entry.label) : t(entry.label)}
+              {typeof entry.count === "number" ? <span className="ms-2 sq-tabular opacity-80">{entry.count}</span> : null}
             </button>
           ))}
         </div>
