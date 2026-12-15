@@ -60,9 +60,62 @@ returns `{items, nextCursor}`, so `listSites` returns the page and
 `listAllSites` follows the cursor verbatim; a screen that names sites needs all
 of them, not the first hundred.
 
+**D11 — A record id travels in the query string.** The app is a static export
+for Cloudflare Pages, and a static export cannot build a dynamic segment. So
+`/hse/findings/:findingId` ships as `/hse/findings/detail?findingId=`, and every
+link builds the query from the id it already holds. The alternative — a catch-all
+route with a client-side router — would put the whole journey behind a hydration
+step for no gain.
+
+**D12 — The exception beneficiary is an email, not a membership id.** A platform
+operator has no endpoint that lists another tenant's people, so a paste field for
+a membership id would be a field nobody can fill. The call sends `targetEmail`
+(`targetPersonId` or `targetEmail`, exactly one, is the server's rule), and the
+two refusals render as their own lines rather than one generic failure:
+`person_not_found` says no member of this company uses that address, and
+`ambiguous_person` says more than one member matches and to use the address on
+the member's own record. This answers GAPS DECISION-4.
+
+**D13 — The four platform writes are addressed by id or natural key.** The
+segment is an entitlement id or a module key (this screen sends the key, because
+an operator knows the module, not the row), an operator id or the operator's
+email, and an invitation id or the recipient's email with `companyId` in the
+body, because an address is unique only inside a tenant. The exception
+beneficiary is the one that stays a body field. Every segment is encoded once, in
+`lib/sentriq/journey/paths.ts`, so an `@` or a `+` cannot break a path and a key
+containing a slash cannot become a second segment. The four not-found answers
+(404) and the four ambiguous answers (409, "choose by id") render as eight
+distinct sentences, taken from the server's own English and Arabic, because they
+are eight different instructions.
+
+**D14 — Every save sends the revision it read.** The runner keeps the revision
+from each response and sends it on the next save. The server bumps the revision
+and reads it back, so a save that does not thread it fails on every second write
+with `409 stale_revision` — a conflict the field inspector would read as data
+loss.
+
+**D15 — 233 journey strings are English-only, and the count is checked.** The
+approved Arabic is COPY.md's 792 rows. The journey's new surfaces (engagements,
+the capability envelope, access rules) and its own loading, empty and validation
+lines are not in that source, and Arabic is never hand-written in this repo. Those
+strings render in English on an Arabic screen. `scripts/copy-gap.mjs` writes the
+inventory to `docs/spec/COPY-GAP.md` and `copy-gap.test.ts` fails when the file
+and the screens disagree, so the gap is known and bounded instead of silent. The
+fix is approved Arabic for those 233 strings; nothing in this PR invents any.
+
+**D16 — This repo has no lint gate.** There is no lint script and no eslint
+binary, so `pnpm lint` fails outright. The gates for this change are typecheck,
+the test suite and the build. Adding a linter on top of an existing codebase
+inside the same change as thirty screens would turn the review into a style
+argument; it is a separate piece of work.
+
 ## Still to decide with their screens
 
 - Archive control on a form (GAPS B1.1), inspection review (B1.4), who moves a
-  finding to `under_review` (B1.3), the derived-finding SLA (B2.8), whether
-  disabled modules hide their screens (B2.12), evidence limits in the runner
-  (B2.18), and the stale-revision conflict state on the action case file (B1.6).
+  finding to `under_review` (B1.3), whether disabled modules hide their screens
+  (B2.12), evidence limits in the runner (B2.18), and the stale-revision conflict
+  state on the action case file (B1.6).
+- Answered by the parent and applied: the derived-finding owner (site lead, with
+  the acting inspector as fallback — GAPS DECISION-4) and the derived-finding due
+  date (a flat seven days for every severity, so B2.8 is closed; severity still
+  comes from the question's own severity, and the finding's code is `FND-nnn`).
