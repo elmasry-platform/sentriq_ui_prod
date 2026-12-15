@@ -458,6 +458,31 @@ export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => j
 export const listForms = (options: JourneyCallOptions) => journeyCall<Page<CompanyFormSummary>>("/v1/forms", options)
 export const listInspections = (options: JourneyCallOptions) => journeyCall<Page<InspectionSummary>>("/v1/inspections", options)
 export const getInspection = (id: string, options: JourneyCallOptions) => journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds: string[]; reviewNote: string | null }>(`/v1/inspections/${encodeURIComponent(id)}`, options)
+
+export interface InspectionResponse {
+  questionId: string
+  questionCode: string
+  sectionTitleEn: string
+  sectionTitleAr: string | null
+  promptEn: string
+  promptAr: string | null
+  value: string
+  flagged: boolean
+  flagNote: string | null
+  suggestedSeverity: string | null
+  evidence: Array<{ id: string; fileName?: string | null; url?: string | null }>
+}
+
+export const createInspection = (
+  options: JourneyCallOptions,
+  body: { formId: string; siteId: string; facilityArea: string | null; inspectorId: string | null; titleEn?: string },
+) => journeyCall<{ id: string; code: string; status: string; responses: InspectionResponse[] }>("/v1/inspections", { ...options, method: "POST", body })
+
+export const saveInspectionDraft = (id: string, options: JourneyCallOptions, body: { responses: InspectionResponse[]; revision: number }) =>
+  journeyCall<{ savedAt: string; answeredCount: number; totalCount: number }>(`/v1/inspections/${encodeURIComponent(id)}/responses`, { ...options, method: "PUT", body })
+
+export const submitInspection = (id: string, options: JourneyCallOptions, body: { responses: InspectionResponse[]; revision: number }) =>
+  journeyCall<{ status: string; derivedFindingIds: string[]; codes: string[] }>(`/v1/inspections/${encodeURIComponent(id)}/submit`, { ...options, method: "POST", body })
 export const listFindings = (options: JourneyCallOptions) => journeyCall<Page<FindingSummary>>("/v1/findings", options)
 export const getFinding = (id: string, options: JourneyCallOptions) => journeyCall<FindingSummary & { timeline: unknown[]; evidence: unknown[] }>(`/v1/findings/${encodeURIComponent(id)}`, options)
 export const listActions = (options: JourneyCallOptions) => journeyCall<Page<ActionSummary>>("/v1/actions", options)
