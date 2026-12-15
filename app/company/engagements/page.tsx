@@ -106,25 +106,25 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <a href="/company/engagements" className={`rounded-[4px] border px-2 py-1 text-xs font-semibold ${!filter ? "border-[var(--sq-blue-600)] bg-[var(--sq-blue-50)] text-[var(--sq-blue-700)]" : "border-[var(--sq-border)]"}`}>
-            {t("All engagements")}
+            {t("All Engagements")}
           </a>
           <a
             href="/company/engagements?filter=missing_contractor"
             className={`rounded-[4px] border px-2 py-1 text-xs font-semibold ${filter === "missing_contractor" ? "border-[var(--sq-critical-border)] bg-[var(--sq-critical-bg)] text-[var(--sq-critical-ink)]" : "border-[var(--sq-border)]"}`}
           >
-            {t("Missing contractor company")}
+            {t("Missing Contractor Company")}
           </a>
           <a
             href="/company/engagements?filter=missing_supervisor"
             className={`rounded-[4px] border px-2 py-1 text-xs font-semibold ${filter === "missing_supervisor" ? "border-[var(--sq-warning-border)] bg-[var(--sq-warning-bg)] text-[var(--sq-warning-ink)]" : "border-[var(--sq-border)]"}`}
           >
-            {t("Missing internal supervisor")}
+            {t("Missing Internal Supervisor")}
           </a>
         </div>
         {canManage ? (
           <button type="button" className="sq-btn-primary" onClick={() => setEditing("new")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
-            {t("Add engagement")}
+            {t("Add Engagement")}
           </button>
         ) : (
           <span className="text-xs text-[var(--sq-ink-600)]">{t("Your access envelope is read-only for structure.")}</span>
@@ -138,7 +138,7 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
           action={
             filter ? (
               <a className="sq-btn-secondary" href="/company/engagements">
-                {t("All engagements")}
+                {t("All Engagements")}
               </a>
             ) : undefined
           }
@@ -170,7 +170,7 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
                     <td className="px-4 py-2">
                       <p className="text-xs">{engagement.type.replaceAll("_", " ")}</p>
                       {engagement.type === "contractor_worker" ? (
-                        <p className="text-[11px] text-[var(--sq-ink-600)]">{engagement.contractorCompany ?? t("Missing contractor company")}</p>
+                        <p className="text-[11px] text-[var(--sq-ink-600)]">{engagement.contractorCompany ?? t("Missing Contractor Company")}</p>
                       ) : null}
                     </td>
                     <td className="px-4 py-2">
@@ -181,7 +181,7 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
                       {engagement.internalSupervisorId ? (
                         <span className="text-xs">{engagement.supervisorName ?? "—"}</span>
                       ) : engagement.requiresInternalSupervisor ? (
-                        <span className="text-[11px] font-semibold text-[var(--sq-warning-ink)]">{t("Missing internal supervisor")}</span>
+                        <span className="text-[11px] font-semibold text-[var(--sq-warning-ink)]">{t("Missing Internal Supervisor")}</span>
                       ) : (
                         <span className="text-[11px] text-[var(--sq-ink-500)]">—</span>
                       )}
@@ -323,7 +323,7 @@ function EngagementDialog({
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="engagement-title" className="text-base font-semibold text-[var(--sq-ink-950)]">
-          {engagement ? t("Edit engagement") : t("Add engagement")}
+          {engagement ? t("Edit engagement") : t("Add Engagement")}
         </h2>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -419,7 +419,7 @@ function EngagementDialog({
             {t("Cancel")}
           </button>
           <button type="button" className="sq-btn-primary" onClick={submit} disabled={saving}>
-            {saving ? t("Saving") : t("Save engagement")}
+            {saving ? t("Saving") : t("Save Engagement")}
           </button>
         </div>
       </div>

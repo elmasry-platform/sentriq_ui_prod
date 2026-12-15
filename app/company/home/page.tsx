@@ -183,7 +183,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
                   </span>
                   {module.expiresDate ? (
                     <span className="flex items-center gap-1">
-                      · {t("expires")} <Bdi>{module.expiresDate}</Bdi>
+                      · {t("Expires")} <Bdi>{module.expiresDate}</Bdi>
                     </span>
                   ) : null}
                 </p>
@@ -252,7 +252,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
                   </tr>
                 ))}
                 <tr className="bg-[var(--sq-surface-subtle)] font-semibold">
-                  <td className="px-4 py-2">{t("Total")}</td>
+                  <td className="px-4 py-2">{t("total")}</td>
                   <td className="px-4 py-2 sq-tabular">{totals.links}</td>
                   <td className="px-4 py-2 sq-tabular">{totals.people}</td>
                   <td className="px-4 py-2 text-[var(--sq-ink-500)]">—</td>

@@ -17,6 +17,7 @@ import {
   type PlatformInvitation,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
  * S29 — Platform invitations.
@@ -39,6 +40,7 @@ export default function PlatformInvitationsPage() {
 
 function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const describeError = useJourneyErrorText()
   const [invitations, setInvitations] = useState<PlatformInvitation[]>([])
   const [companies, setCompanies] = useState<PlatformCompany[]>([])
   const [loading, setLoading] = useState(true)
@@ -66,7 +68,7 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
       })
       .catch((cause) => {
         if (!active) return
-        setError(cause instanceof JourneyApiError ? cause.message : "invitations_unavailable")
+        setError(describeError(cause, "invitations_unavailable"))
       })
       .finally(() => active && setLoading(false))
     return () => {
@@ -138,15 +140,12 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                               await setPlatformInvitationStatus(
                                 invitation.id,
                                 { accessToken: ctx.accessToken },
-                                {
-                                  status: invitation.status === "revoked" ? "pending" : "revoked",
-                                  email: invitation.email,
-                                  companyId: invitation.companyId,
-                                },
+                                // Addressed by the invitation id, so no tenant in the body.
+                                { status: invitation.status === "revoked" ? "pending" : "revoked" },
                               )
                               ctx.reload()
                             } catch (cause) {
-                              setError(cause instanceof JourneyApiError ? cause.message : "status_failed")
+                              setError(describeError(cause, "status_failed"))
                             }
                           }}
                         >

@@ -16,6 +16,7 @@ import {
   type PlatformCompany,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
  * S26 — Tenant companies.
@@ -38,6 +39,7 @@ export default function PlatformCompaniesPage() {
 
 function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const describeError = useJourneyErrorText()
   const [companies, setCompanies] = useState<PlatformCompany[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -53,7 +55,7 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
       .then((page) => active && setCompanies(page.items ?? []))
       .catch((cause) => {
         if (!active) return
-        setError(cause instanceof JourneyApiError ? cause.message : "companies_unavailable")
+        setError(describeError(cause, "companies_unavailable"))
       })
       .finally(() => active && setLoading(false))
     return () => {
@@ -145,7 +147,7 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
                                 await setCompanyStatus(company.id, { accessToken: ctx.accessToken }, { status: next, reason: reason.trim() })
                                 ctx.reload()
                               } catch (cause) {
-                                setError(cause instanceof JourneyApiError ? cause.message : "status_failed")
+                                setError(describeError(cause, "status_failed"))
                               }
                             }}
                           >

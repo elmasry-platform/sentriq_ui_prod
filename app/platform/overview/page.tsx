@@ -8,6 +8,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import { JourneyApiError, listPlatformCompanies, listPlatformInvitations, listPlatformOperators } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
  * S25 — Platform overview.
@@ -29,6 +30,7 @@ export default function PlatformOverviewPage() {
 
 function OverviewScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const describeError = useJourneyErrorText()
   const [counts, setCounts] = useState<{ companies: number; active: number; pending: number; operators: number } | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -53,7 +55,7 @@ function OverviewScreen({ ctx }: { ctx: JourneyContext }) {
       })
       .catch((cause) => {
         if (!active) return
-        setError(cause instanceof JourneyApiError ? cause.message : "platform_unavailable")
+        setError(describeError(cause, "platform_unavailable"))
       })
       .finally(() => active && setLoading(false))
     return () => {

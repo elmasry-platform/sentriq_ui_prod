@@ -15,6 +15,7 @@ import {
   type PlatformOperator,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
  * S28 — Platform operators.
@@ -36,6 +37,7 @@ export default function PlatformOperatorsPage() {
 
 function OperatorsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const describeError = useJourneyErrorText()
   const [operators, setOperators] = useState<PlatformOperator[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -52,7 +54,7 @@ function OperatorsScreen({ ctx }: { ctx: JourneyContext }) {
       .then((page) => active && setOperators(page.items ?? []))
       .catch((cause) => {
         if (!active) return
-        setError(cause instanceof JourneyApiError ? cause.message : "operators_unavailable")
+        setError(describeError(cause, "operators_unavailable"))
       })
       .finally(() => active && setLoading(false))
     return () => {
@@ -123,7 +125,7 @@ function OperatorsScreen({ ctx }: { ctx: JourneyContext }) {
                               })
                               ctx.reload()
                             } catch (cause) {
-                              setError(cause instanceof JourneyApiError ? cause.message : "status_failed")
+                              setError(describeError(cause, "status_failed"))
                             }
                           }}
                         >

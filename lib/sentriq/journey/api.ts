@@ -17,6 +17,8 @@
 
 import { BACKEND_URL } from "@/lib/portal/supabase"
 
+import { companyEntitlementPath, companyExceptionsPath, companyStatusPath, invitationStatusPath, operatorStatusPath } from "./paths"
+
 export class JourneyApiError extends Error {
   readonly status: number
   readonly code: string
@@ -421,23 +423,26 @@ export const provisionCompany = (options: JourneyCallOptions, body: CompanyProvi
   })
 
 export const setCompanyStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "suspended"; reason: string }) =>
-  journeyCall<PlatformCompany>(`/v1/platform/companies/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body })
+  journeyCall<PlatformCompany>(companyStatusPath(id), { ...options, method: "PATCH", body })
 
 export const getPlatformCompany = (id: string, options: JourneyCallOptions) =>
   journeyCall<PlatformCompany & { entitlements: ModuleEntitlement[]; exceptions: SuperadminException[] }>(`/v1/platform/companies/${encodeURIComponent(id)}`, options)
 
 /**
- * Patch one module's availability. Keyed by module key, not by the entitlement row
- * id: a platform screen knows the module, and the row id is an internal detail.
+ * Patch one module's availability.
+ *
+ * The path segment is the entitlement: either the entitlement row id or the module
+ * key, and this screen sends the module key because a platform operator knows the
+ * module, not the row. Both are URL-encoded, so a key is safe in a path.
  * The hse_core (plan) to hse (access grant) mapping is the backend's job.
  */
 export const patchEntitlement = (
   companyId: string,
-  moduleKey: string,
+  entitlementRef: string,
   options: JourneyCallOptions,
   body: { state?: "enabled" | "disabled" | "planned"; durationDays?: number; expiresDate?: string },
 ) =>
-  journeyCall<ModuleEntitlement>(`/v1/platform/companies/${encodeURIComponent(companyId)}/entitlements/${encodeURIComponent(moduleKey)}`, {
+  journeyCall<ModuleEntitlement>(companyEntitlementPath(companyId, entitlementRef), {
     ...options,
     method: "PATCH",
     body,
@@ -446,10 +451,11 @@ export const patchEntitlement = (
 /**
  * Add a targeted exception for one company member.
  *
- * The beneficiary is an email, not a membership id: a platform operator has no
- * endpoint that lists another tenant's people, and asking an operator to paste an
- * id is a field nobody can fill. The adapter below is the only place that knows
- * the wire field name, so when the backend names it the change is one line here.
+ * The beneficiary is a body field, not a path segment: `targetPersonId` or
+ * `targetEmail`, and sending both or neither is a 400. This screen sends the email,
+ * because a platform operator has no endpoint that lists another tenant's people
+ * and asking for a membership id would be a field nobody can fill. The adapter below
+ * is the only place that knows the wire field name, so adding an id path is one line.
  */
 export interface ExceptionWrite {
   beneficiaryEmail: string
@@ -459,12 +465,11 @@ export interface ExceptionWrite {
 }
 
 export const addSuperadminException = (companyId: string, options: JourneyCallOptions, body: ExceptionWrite) =>
-  journeyCall<SuperadminException>(`/v1/platform/companies/${encodeURIComponent(companyId)}/exceptions`, {
+  journeyCall<SuperadminException>(companyExceptionsPath(companyId), {
     ...options,
     method: "POST",
     body: {
-      // Wire field pending confirmation from the database/backend pair.
-      targetPersonEmail: body.beneficiaryEmail,
+      targetEmail: body.beneficiaryEmail,
       capabilityName: body.capabilityName,
       rationale: body.rationale,
       expiresDate: body.expiresDate,
@@ -474,19 +479,28 @@ export const addSuperadminException = (companyId: string, options: JourneyCallOp
 export const addPlatformOperator = (options: JourneyCallOptions, body: { name: string; email: string }) =>
   journeyCall<PlatformOperator>("/v1/platform/operators", { ...options, method: "POST", body })
 
-/** Operator status is addressed by email: the screen holds the operator, never an internal id. */
-export const setPlatformOperatorStatus = (email: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
-  journeyCall<PlatformOperator>(`/v1/platform/operators/${encodeURIComponent(email)}/status`, { ...options, method: "PATCH", body })
+/**
+ * Operator status. The segment is the operator: its id, or the operator's email,
+ * which this screen sends because that is what the row carries. Encoded, so the
+ * address survives the path.
+ */
+export const setPlatformOperatorStatus = (operatorRef: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
+  journeyCall<PlatformOperator>(operatorStatusPath(operatorRef), { ...options, method: "PATCH", body })
 
 export const issuePlatformInvitation = (options: JourneyCallOptions, body: { recipientName: string; email: string; companyId: string; roleScope: string }) =>
   journeyCall<PlatformInvitation>("/v1/platform/invitations", { ...options, method: "POST", body })
 
-/** Invitation status is addressed by recipient email plus the tenant it targets. */
+/**
+ * Invitation status. The segment is the invitation id, or the recipient's email -
+ * and an address alone is not unique, since the same person can be invited to two
+ * tenants, so the email form must also carry `companyId` in the body. This screen
+ * holds the invitation, so it sends the id.
+ */
 export const setPlatformInvitationStatus = (
-  id: string,
+  invitationRef: string,
   options: JourneyCallOptions,
-  body: { status: "pending" | "revoked"; email: string; companyId: string },
-) => journeyCall<PlatformInvitation>(`/v1/platform/invitations/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+  body: { status: "pending" | "revoked"; companyId?: string },
+) => journeyCall<PlatformInvitation>(invitationStatusPath(invitationRef), { ...options, method: "PATCH", body })
 
 /* -------------------------------------------------------------------- HSE */
 

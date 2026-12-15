@@ -19,6 +19,7 @@ import {
   type SuperadminException,
 } from "@/lib/sentriq/journey/api"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { isAmbiguous, useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 
 /**
  * S27 — Company detail (runtime configuration).
@@ -45,6 +46,7 @@ interface Detail extends PlatformCompany {
 
 function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const describeError = useJourneyErrorText()
   const search = useSearchParams()
   const companyId = search?.get("companyId") ?? ""
   const [company, setCompany] = useState<Detail | null>(null)
@@ -70,7 +72,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
       .catch((cause) => {
         if (!active) return
         if (cause instanceof JourneyApiError && cause.status === 404) setNotFound(true)
-        else setError(cause instanceof JourneyApiError ? cause.message : "company_unavailable")
+        else setError(describeError(cause, "company_unavailable"))
       })
       .finally(() => active && setLoading(false))
     return () => {
@@ -160,7 +162,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                           await patchEntitlement(company.id, entitlement.moduleKey, { accessToken: ctx.accessToken }, { durationDays: days })
                           ctx.reload()
                         } catch (cause) {
-                          setError(cause instanceof JourneyApiError ? cause.message : "entitlement_failed")
+                          setError(describeError(cause, "entitlement_failed"))
                         }
                       }}
                     />
@@ -180,7 +182,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                           await patchEntitlement(company.id, entitlement.moduleKey, { accessToken: ctx.accessToken }, { expiresDate: value })
                           ctx.reload()
                         } catch (cause) {
-                          setError(cause instanceof JourneyApiError ? cause.message : "entitlement_failed")
+                          setError(describeError(cause, "entitlement_failed"))
                         }
                       }}
                     />
@@ -200,7 +202,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                             )
                             ctx.reload()
                           } catch (cause) {
-                            setError(cause instanceof JourneyApiError ? cause.message : "entitlement_failed")
+                            setError(describeError(cause, "entitlement_failed"))
                           }
                         }}
                       >
@@ -331,10 +333,10 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                   } catch (cause) {
                     if (cause instanceof JourneyApiError && cause.code === "person_not_found") {
                       setError(t("No member of this company uses that email."))
-                    } else if (cause instanceof JourneyApiError && cause.code === "ambiguous_person") {
+                    } else if (isAmbiguous(cause)) {
                       setError(t("More than one member matches that email. Use the address on the member's own record."))
                     } else {
-                      setError(cause instanceof JourneyApiError ? cause.message : "exception_failed")
+                      setError(describeError(cause, "exception_failed"))
                     }
                   }
                 }}
