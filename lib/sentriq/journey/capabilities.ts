@@ -90,35 +90,41 @@ export function siteInDelegation(envelope: CapabilityEnvelope | null | undefined
 }
 
 /**
- * The capability keys this journey's controls need, as agreed with the backend.
+ * The capability keys this journey's controls need.
  *
- * Left `null` on purpose. CONTRACT.md §0.1 lists the prototype's flat names
- * (`publish_forms`, `manage_inspections`, …) and the platform owner has since
- * ruled that the product's real keys are dotted and owned by the backend
- * catalog. Until sentriq_backend publishes the dotted keys, each entry stays
- * null and every control it gates fails closed rather than guessing a name.
- * Filling one in is a one-line change here, and only against a key the backend
- * actually returns.
+ * CONTRACT.md §0.1 spells these flat (`publish_forms`, `manage_inspections`, …),
+ * which is not how this product keys permissions. The dotted names below are the
+ * ones the database published as authoritative for `iam.permission_catalog`;
+ * they are the only names the UI checks. `can()` still denies anything the
+ * envelope does not carry, so a key the backend has not shipped yet fails
+ * closed rather than opening a control.
+ *
+ * Two things stay out of this table on purpose. The two structural rules (an
+ * assignee can never close their own action, only the Platform Owner manages
+ * subowners) are database rules, not capabilities, so no key grants them. And
+ * the company admin's refusal on critical/high closure is a task-scope deny
+ * row in `iam.company_access_rules`, which arrives through the envelope as a
+ * denied `hse.actions.close_review.critical` rather than a role check here.
  */
 export const CAPABILITY = {
-  accessPlatformWorkspace: null,
-  managePlatformOperators: null,
-  managePlatformTenants: null,
-  managePlatformInvitations: null,
-  accessCompanyWorkspace: null,
-  manageStructure: null,
-  manageUserLifecycle: null,
-  manageCompanyAccess: null,
-  viewCompanyEntitlements: null,
-  publishForms: null,
-  manageForms: null,
-  startInspection: null,
-  createCorrectiveAction: null,
-  advanceAssignedAction: null,
-  verifyActionClosure: null,
-  verifyCriticalClosure: null,
-  exportReports: null,
-  viewHseOverview: null,
+  accessPlatformWorkspace: "platform.workspace.access",
+  managePlatformOperators: "platform.operators.manage",
+  managePlatformTenants: "platform.tenants.manage",
+  managePlatformInvitations: "platform.invitations.manage",
+  accessCompanyWorkspace: "core.workspace.access",
+  manageStructure: "core.structure.manage",
+  manageUserLifecycle: "iam.members.lifecycle",
+  manageCompanyAccess: "iam.access_rules.manage",
+  viewCompanyEntitlements: "core.entitlements.read",
+  publishForms: "hse.forms.approve",
+  manageForms: "hse.forms.manage",
+  startInspection: "hse.inspections.create",
+  createCorrectiveAction: "hse.actions.manage",
+  advanceAssignedAction: "hse.actions.update_assigned",
+  verifyActionClosure: "hse.actions.close_review",
+  verifyCriticalClosure: "hse.actions.close_review.critical",
+  exportReports: "export",
+  viewHseOverview: "hse.dashboard.read",
 } as const satisfies Record<string, string | null>
 
 export type CapabilityName = keyof typeof CAPABILITY

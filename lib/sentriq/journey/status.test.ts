@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { allows, can, canByName, siteInDelegation } from "./capabilities.ts"
+import { CAPABILITY, allows, can, canByName, siteInDelegation } from "./capabilities.ts"
 import type { CapabilityEnvelope } from "./capabilities.ts"
 import { actionLifecycleIndex, findingBucket, inspectionBucket, statusLabel } from "./status.ts"
 
@@ -44,11 +44,20 @@ test("no envelope, no key, and an expired row all deny", () => {
   )
 })
 
-test("journey capabilities stay closed while their dotted keys are unagreed", () => {
-  // CONTRACT's flat names are not the product's keys; until the backend
-  // publishes dotted ones the control must render disabled, never enabled.
+test("journey capabilities use the dotted keys the database published, never CONTRACT's flat names", () => {
+  assert.equal(CAPABILITY.publishForms, "hse.forms.approve")
+  assert.equal(CAPABILITY.startInspection, "hse.inspections.create")
+  assert.equal(CAPABILITY.verifyCriticalClosure, "hse.actions.close_review.critical")
+  assert.equal(CAPABILITY.exportReports, "export")
+  for (const key of Object.values(CAPABILITY)) assert.ok(key && key.length > 0)
+  // The flat CONTRACT spellings are not capabilities in this product.
   assert.equal(allows(envelope, "publish_forms"), false)
+  assert.equal(allows(envelope, "manage_inspections"), false)
+})
+
+test("a journey capability the envelope has not granted still denies", () => {
   assert.equal(canByName(envelope, "publishForms").allowed, false)
+  assert.equal(canByName(envelope, "startInspection").allowed, false)
 })
 
 test("delegation limits a site list only when the envelope carries one", () => {
