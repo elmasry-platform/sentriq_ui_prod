@@ -202,8 +202,8 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{item.title}</p>
                     <p className="flex items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">
-                      <Code>{item.code}</Code>
-                      <Bdi>{item.dueLabel}</Bdi>
+                      {item.code ? <Code>{item.code}</Code> : null}
+                      <Bdi>{dueSentence(lang, item.dueBucket, item.daysUntilDue)}</Bdi>
                     </p>
                   </div>
                   <Link href={item.route} className="shrink-0 text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
@@ -270,6 +270,31 @@ const STAGE_AR: Readonly<Record<string, string>> = {
   in_progress: "قيد التنفيذ",
   closure_requested: "طلب إغلاق",
   closed: "مغلقة",
+}
+
+/**
+ * "Due today", "3 days overdue", "due in 5 days" — written here from the bucket the API
+ * derives (overdue | today | in_days) plus the day count, so every client agrees on what
+ * overdue means. A null bucket is "no due date", not a fall-through to English.
+ */
+function dueSentence(lang: "en" | "ar", bucket: string | null, daysUntilDue: number | null): string {
+  if (!bucket) return lang === "ar" ? "بدون تاريخ استحقاق" : "No due date"
+  const n = Math.abs(daysUntilDue ?? 0)
+  if (bucket === "today") return lang === "ar" ? "مستحق اليوم" : "Due today"
+  if (bucket === "overdue") {
+    if (lang === "ar") return n === 1 ? "متأخر بيوم واحد" : `متأخر ${arDays(n)}`
+    return n === 1 ? "1 day overdue" : `${n} days overdue`
+  }
+  if (lang === "ar") return n === 1 ? "مستحق غداً" : `مستحق خلال ${arDays(n)}`
+  return n === 1 ? "Due in 1 day" : `Due in ${n} days`
+}
+
+/** Arabic counts days in its own shapes: one, two, a few (3-10), and many. */
+function arDays(n: number): string {
+  if (n === 1) return "يوم واحد"
+  if (n === 2) return "يومين"
+  if (n >= 3 && n <= 10) return `${n} أيام`
+  return `${n} يوماً`
 }
 
 function stageLabel(key: string): string {

@@ -20,6 +20,27 @@ import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
  * from GET /v1/dashboard/company-home, computed server-side from the same rows
  * the registers read, so the client never recomputes a KPI from a page of data.
  */
+/** What each readiness step counts, so its figure reads as a sentence rather than a bare number. */
+const STEP_UNIT: Readonly<Record<string, { en: [string, string]; ar: [string, string, string, string] }>> = {
+  sites: { en: ["site", "sites"], ar: ["موقع", "موقعين", "مواقع", "موقعاً"] },
+  "org-units": { en: ["organizational unit", "organizational units"], ar: ["وحدة تنظيمية", "وحدتين تنظيميتين", "وحدات تنظيمية", "وحدة تنظيمية"] },
+  people: { en: ["person", "people"], ar: ["فرد", "فردين", "أفراد", "فرداً"] },
+  engagements: { en: ["engagement", "engagements"], ar: ["ارتباط", "ارتباطين", "ارتباطات", "ارتباطاً"] },
+  forms: { en: ["form", "forms"], ar: ["نموذج", "نموذجين", "نماذج", "نموذجاً"] },
+  access: { en: ["rule", "rules"], ar: ["قاعدة", "قاعدتين", "قواعد", "قاعدة"] },
+}
+
+/** Arabic counts in four shapes (one, two, a few, many); English in two. */
+function countLine(lang: "en" | "ar", key: string, count: number): string {
+  const unit = STEP_UNIT[key]
+  if (!unit) return String(count)
+  if (lang === "en") return `${count} ${count === 1 ? unit.en[0] : unit.en[1]}`
+  if (count === 1) return unit.ar[0]
+  if (count === 2) return unit.ar[1]
+  if (count >= 3 && count <= 10) return `${count} ${unit.ar[2]}`
+  return `${count} ${unit.ar[3]}`
+}
+
 export default function CompanyHomePage() {
   return (
     <JourneyShell
@@ -153,8 +174,16 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
                     {String(step.number).padStart(2, "0")}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[var(--sq-ink-900)]">{step.titleEn}</p>
-                    <p className="text-xs text-[var(--sq-ink-600)]">{step.detailEn}</p>
+                    <p className="text-sm font-medium text-[var(--sq-ink-900)]">{lang === "ar" && step.titleAr ? step.titleAr : step.titleEn}</p>
+                    <p className="text-xs text-[var(--sq-ink-600)]">
+                      {lang === "ar" ? (step.detailAr ?? step.detailEn ?? "") : (step.detailEn ?? "")}
+                      {typeof step.count === "number" ? (
+                        <span className="sq-tabular">
+                          {step.detailEn || step.detailAr ? " · " : ""}
+                          {countLine(lang, step.key, step.count)}
+                        </span>
+                      ) : null}
+                    </p>
                   </div>
                   <span className={`flex shrink-0 items-center gap-1 text-xs font-semibold ${tone}`}>
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -162,7 +191,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
                   </span>
                   {step.route ? (
                     <Link href={step.route} className="shrink-0 text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
-                      {t(step.ctaEn ?? "Open")}
+                      {lang === "ar" ? (step.ctaAr ?? step.ctaEn ?? t("Open")) : (step.ctaEn ?? t("Open"))}
                     </Link>
                   ) : null}
                 </li>
@@ -282,14 +311,15 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
           <ul className="space-y-2.5">
             {activity.map((entry) => (
               <li key={entry.id} className="flex items-start gap-2.5">
-                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sq-surface-subtle)] text-[10px] font-bold text-[var(--sq-ink-700)]">
-                  {entry.actorInitials}
-                </span>
+                {entry.actorInitials ? (
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--sq-surface-subtle)] text-[10px] font-bold text-[var(--sq-ink-700)]" title={entry.actorName ?? undefined}>
+                    {entry.actorInitials}
+                  </span>
+                ) : null}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm">{entry.summaryEn}</p>
-                  <p className="flex items-center gap-2 text-[11px] text-[var(--sq-ink-600)]">
+                  <p className="text-sm">{lang === "ar" && entry.summaryAr ? entry.summaryAr : entry.summaryEn}</p>
+                  <p className="text-[11px] text-[var(--sq-ink-600)]">
                     <Bdi>{entry.timestamp}</Bdi>
-                    {entry.recordCode ? <Code>{entry.recordCode}</Code> : null}
                   </p>
                 </div>
                 {entry.targetRoute ? (

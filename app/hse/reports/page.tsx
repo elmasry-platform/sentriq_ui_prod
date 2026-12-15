@@ -19,7 +19,7 @@ import {
   type ReportDefinition,
   type Site,
 } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
@@ -47,6 +47,7 @@ const DATASETS: Array<{ key: ReportDataset; label: string }> = [
 
 function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const head = useJourneyHead()
   const [dataset, setDataset] = useState<ReportDataset>("inspections")
   const [siteId, setSiteId] = useState("")
@@ -197,10 +198,10 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
             <tbody className="divide-y divide-[var(--sq-border-subtle)]">
               {definitions.map((definition) => (
                 <tr key={definition.metricKey}>
-                  <td className="px-2 py-1.5 font-medium">{definition.labelEn}</td>
-                  <td className="px-2 py-1.5">{definition.numerator}</td>
-                  <td className="px-2 py-1.5">{definition.denominator}</td>
-                  <td className="px-2 py-1.5">{definition.rounding}</td>
+                  <td className="px-2 py-1.5 font-medium">{lang === "ar" ? (definition.labelAr ?? definition.labelEn) : definition.labelEn}</td>
+                  <td className="px-2 py-1.5">{lang === "ar" ? (definition.numeratorAr ?? definition.numeratorEn) : definition.numeratorEn}</td>
+                  <td className="px-2 py-1.5">{lang === "ar" ? (definition.denominatorAr ?? definition.denominatorEn) : definition.denominatorEn}</td>
+                  <td className="px-2 py-1.5">{lang === "ar" ? (definition.roundingAr ?? definition.roundingEn) : definition.roundingEn}</td>
                   <td className="px-2 py-1.5 text-[var(--sq-ink-600)]">{definition.source}</td>
                 </tr>
               ))}

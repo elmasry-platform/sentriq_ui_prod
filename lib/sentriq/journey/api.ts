@@ -770,14 +770,46 @@ export const transitionAction = (id: string, options: JourneyCallOptions, body: 
 export interface CompanyHomeDashboard {
   asOfDate: string
   readiness: {
-    steps: Array<{ number: number; key: string; titleEn: string; titleAr: string | null; detailEn: string; detailAr: string | null; status: string; ctaEn: string | null; ctaAr: string | null; route: string | null }>
+    /**
+     * A readiness step carries both languages and a state key. The screen picks the
+     * language and words the state itself: the API never sends "Complete" as text.
+     */
+    steps: Array<{
+      number: number
+      key: string
+      titleEn: string
+      titleAr: string | null
+      detailEn: string | null
+      detailAr: string | null
+      /** complete | action_needed | in_progress */
+      status: string
+      ctaEn: string | null
+      ctaAr: string | null
+      route: string | null
+      /** The figure the step counts, when it counts one. */
+      count?: number | null
+    }>
     completedCount: number
     totalCount: number
     percentage: number
   }
   siteRollups: Array<{ siteId: string; code: string; name: string; orgUnitLinkCount: number; peopleCount: number; supervisorCoveragePct: number; openFindingsCount: number; cohortInspectionsTotal: number; cohortInspectionsCompleted: number; inspectionCompletionPct: number }>
   entitlements: ModuleEntitlement[]
-  activity: Array<{ id: string; timestamp: string; actorName: string; actorInitials: string; category: string; summaryEn: string; summaryAr: string | null; targetRoute: string | null; recordCode: string | null }>
+  /**
+   * An activity row names what happened, in both languages. There is no person and no
+   * initials on the wire: the old actor fields carried the English action text.
+   */
+  activity: Array<{
+    id: string
+    timestamp: string
+    category: string
+    summaryEn: string
+    summaryAr: string | null
+    actorName: string | null
+    actorInitials: string | null
+    actorRole: string | null
+    targetRoute: string | null
+  }>
 }
 
 export interface HseOverviewDashboard {
@@ -786,7 +818,25 @@ export interface HseOverviewDashboard {
   findings: { total: number; open: number; underReview: number; closed: number; criticalOpen: number }
   actions: { total: number; open: number; inProgress: number; closureRequested: number; closed: number; active: number; overdue: number; oldestOverdueDays: number; closedPct: number }
   pipeline: { stages: Array<{ key: string; count: number }> }
-  interventionQueue: Array<{ type: string; code: string; title: string; siteId: string; priority: string; dueLabel: string; route: string }>
+  /**
+   * The queue names a due date and a bucket, never a sentence: the screen composes
+   * "due today" or "3 days overdue" in the page's language from `dueBucket` and
+   * `dueInDays`. `dueBucket` is overdue | today | in_days.
+   */
+  interventionQueue: Array<{
+    id: string
+    type: string
+    code: string | null
+    title: string
+    siteId: string | null
+    priority: string
+    dueDate: string | null
+    /** dueDate minus the dashboard's own asOfDate: negative past due, 0 today. */
+    daysUntilDue: number | null
+    /** overdue | today | in_days, derived by the API; null when there is no day count. */
+    dueBucket: string | null
+    route: string
+  }>
   charts: { raisedVsClosed: Array<{ weekStart: string; raised: number; closed: number }>; completionBySite: Array<{ siteId: string; name: string; pct: number; belowTarget: boolean }> }
 }
 
@@ -797,9 +847,13 @@ export interface ReportDefinition {
   metricKey: string
   labelEn: string
   labelAr: string | null
-  numerator: string
-  denominator: string
-  rounding: string
+  numeratorEn: string
+  numeratorAr: string | null
+  denominatorEn: string
+  denominatorAr: string | null
+  roundingEn: string
+  roundingAr: string | null
+  /** An identifier, not copy: the view the figure is read from. */
   source: string
 }
 

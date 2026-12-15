@@ -17,6 +17,10 @@
  * journeyText checks the generated catalogue first.
  */
 export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
+  "No due date": "بدون تاريخ استحقاق",
+  "Action needed": "يحتاج إجراء",
+  "Complete": "مكتمل",
+  "In progress": "قيد التنفيذ",
   "A published revision is immutable: editing it means cloning the next revision.": "الإصدار المنشور غير قابل للتعديل: أي تعديل يتطلب استنساخ الإصدار التالي",
   "An action always separates the assignee from an independent closure reviewer.": "يفصل الإجراء دائماً بين المكلّف بالتنفيذ ومراجع إغلاق مستقل",
   "Company Governance": "حوكمة الشركة",
