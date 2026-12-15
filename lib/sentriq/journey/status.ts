@@ -52,7 +52,10 @@ export const STATUS_LABELS: Readonly<Record<string, StatusLabel>> = {
   queued: { en: "Queued", ar: "مجدول", tone: "neutral" },
   in_progress: { en: "In progress", ar: "قيد التنفيذ", tone: "info" },
   completed: { en: "Completed", ar: "مكتمل", tone: "success" },
-  // Inspections — legacy vocabulary still on stored rows
+  // Inspections — legacy vocabulary, tolerated but unexpected: the API now
+  // serialises submitted and approved as completed, and a row written by an older
+  // deployment can still carry the old value. Kept so such a row labels correctly
+  // instead of blanking a cell.
   submitted: { en: "Submitted", ar: "مُقدّم", tone: "success" },
   returned: { en: "Returned", ar: "مُعاد", tone: "warning" },
   approved: { en: "Approved", ar: "معتمد", tone: "success" },
@@ -61,7 +64,8 @@ export const STATUS_LABELS: Readonly<Record<string, StatusLabel>> = {
   open: { en: "Open", ar: "مفتوح", tone: "warning" },
   under_review: { en: "Under review", ar: "قيد المراجعة", tone: "review" },
   closed: { en: "Closed", ar: "مُغلق", tone: "success" },
-  // Findings — legacy vocabulary still on stored rows
+  // Findings — legacy vocabulary, tolerated but unexpected, for rows written
+  // before the journey vocabulary existed.
   action_created: { en: "Action created", ar: "تم إنشاء إجراء", tone: "warning" },
   resolved: { en: "Resolved", ar: "تم الحل", tone: "success" },
 

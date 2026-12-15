@@ -52,7 +52,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [exceptionOpen, setExceptionOpen] = useState(false)
-  const [targetPersonId, setTargetPersonId] = useState("")
+  const [beneficiaryEmail, setBeneficiaryEmail] = useState("")
   const [capability, setCapability] = useState("")
   const [rationale, setRationale] = useState("")
   const [expires, setExpires] = useState("")
@@ -279,11 +279,12 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
               <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
                 {t("Beneficiary:")}
                 <input
+                  type="email"
                   dir="ltr"
-                  className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 font-mono text-sm"
-                  value={targetPersonId}
-                  onChange={(event) => setTargetPersonId(event.target.value)}
-                  placeholder={t("Company member id")}
+                  className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm"
+                  value={beneficiaryEmail}
+                  onChange={(event) => setBeneficiaryEmail(event.target.value)}
+                  placeholder="name@company.example"
                 />
               </label>
               <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
@@ -314,13 +315,13 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
                 type="button"
                 className="sq-btn-primary"
                 onClick={async () => {
-                  if (!targetPersonId.trim() || !capability.trim() || !rationale.trim() || !expires) {
+                  if (!beneficiaryEmail.trim() || !capability.trim() || !rationale.trim() || !expires) {
                     setError(t("Beneficiary, capability, rationale and expiry are all required."))
                     return
                   }
                   try {
                     await addSuperadminException(company.id, { accessToken: ctx.accessToken }, {
-                      targetPersonId: targetPersonId.trim(),
+                      beneficiaryEmail: beneficiaryEmail.trim(),
                       capabilityName: capability.trim(),
                       rationale: rationale.trim(),
                       expiresDate: expires,

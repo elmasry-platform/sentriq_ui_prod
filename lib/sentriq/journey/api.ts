@@ -433,11 +433,33 @@ export const patchEntitlement = (
     body,
   })
 
-export const addSuperadminException = (
-  companyId: string,
-  options: JourneyCallOptions,
-  body: { targetPersonId: string; capabilityName: string; rationale: string; expiresDate: string },
-) => journeyCall<SuperadminException>(`/v1/platform/companies/${encodeURIComponent(companyId)}/exceptions`, { ...options, method: "POST", body })
+/**
+ * Add a targeted exception for one company member.
+ *
+ * The beneficiary is an email, not a membership id: a platform operator has no
+ * endpoint that lists another tenant's people, and asking an operator to paste an
+ * id is a field nobody can fill. The adapter below is the only place that knows
+ * the wire field name, so when the backend names it the change is one line here.
+ */
+export interface ExceptionWrite {
+  beneficiaryEmail: string
+  capabilityName: string
+  rationale: string
+  expiresDate: string
+}
+
+export const addSuperadminException = (companyId: string, options: JourneyCallOptions, body: ExceptionWrite) =>
+  journeyCall<SuperadminException>(`/v1/platform/companies/${encodeURIComponent(companyId)}/exceptions`, {
+    ...options,
+    method: "POST",
+    body: {
+      // Wire field pending confirmation from the database/backend pair.
+      targetPersonEmail: body.beneficiaryEmail,
+      capabilityName: body.capabilityName,
+      rationale: body.rationale,
+      expiresDate: body.expiresDate,
+    },
+  })
 
 export const addPlatformOperator = (options: JourneyCallOptions, body: { name: string; email: string }) =>
   journeyCall<PlatformOperator>("/v1/platform/operators", { ...options, method: "POST", body })
@@ -541,6 +563,37 @@ export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => j
 export const copyTemplateToCompany = (options: JourneyCallOptions, body: { templateId: string; titleEn?: string; titleAr?: string }) =>
   journeyCall<CompanyFormSummary>("/v1/forms/from-template", { ...options, method: "POST", body })
 export const listForms = (options: JourneyCallOptions) => journeyCall<Page<CompanyFormSummary>>("/v1/forms", options)
+export const createForm = (options: JourneyCallOptions, body: { code: string; titleEn: string; titleAr?: string }) =>
+  journeyCall<{ id: string }>("/v1/forms", { ...options, method: "POST", body })
+export const cloneForm = (id: string, options: JourneyCallOptions, fromRevision: number) =>
+  journeyCall<{ id: string; revision: number }>(`/v1/forms/${encodeURIComponent(id)}/clone`, { ...options, method: "POST", body: { fromRevision } })
+export const publishForm = (id: string, options: JourneyCallOptions, revision: number) =>
+  journeyCall<{ version: number; publishedAt: string }>(`/v1/forms/${encodeURIComponent(id)}/publish`, { ...options, method: "POST", body: { revision } })
+
+export interface EngagementWrite {
+  personId: string
+  type: string
+  isPrimary: boolean
+  siteId: string
+  orgUnitId: string
+  contractorCompany: string | null
+  requiresInternalSupervisor: boolean
+  internalSupervisorId: string | null
+  startDate: string
+  endDate: string | null
+}
+export const saveEngagement = (options: JourneyCallOptions, body: EngagementWrite, id?: string) =>
+  id
+    ? journeyCall<Engagement>(`/v1/engagements/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+    : journeyCall<Engagement>("/v1/engagements", { ...options, method: "POST", body })
+export const addSupervisorNote = (id: string, options: JourneyCallOptions, text: string) =>
+  journeyCall<{ id: string; authorName: string; createdAt: string; text: string }>(`/v1/engagements/${encodeURIComponent(id)}/notes`, {
+    ...options,
+    method: "POST",
+    body: { text },
+  })
+export const listSupervisorNotes = (id: string, options: JourneyCallOptions) =>
+  journeyCall<Page<{ id: string; authorName: string; createdAt: string; text: string }>>(`/v1/engagements/${encodeURIComponent(id)}/notes`, options)
 export const listInspections = (options: JourneyCallOptions) => journeyCall<Page<InspectionSummary>>("/v1/inspections", options)
 export const getInspection = (id: string, options: JourneyCallOptions) => journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds: string[]; reviewNote: string | null }>(`/v1/inspections/${encodeURIComponent(id)}`, options)
 
