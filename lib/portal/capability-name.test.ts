@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { capabilityName, indexCatalogue, indexModules, moduleName } from "./capability-name.ts"
+import { capabilityName, indexCatalogue, indexModules, moduleName, normaliseCatalogueRows, resolveName } from "./capability-name.ts"
 
 const entry = (permissionKey: string, labelEn: string | null, labelAr: string | null, moduleLabelEn: string | null = "HSE", moduleLabelAr: string | null = "السلامة والصحة المهنية") => ({
   permissionKey,
@@ -64,4 +64,37 @@ test("a module with no name is its key, and a missing module row is the key too"
   const modules = indexModules(rows)
   assert.deepEqual(moduleName(modules.get("hse"), "hse", "ar"), { text: "hse", fromCatalogue: false })
   assert.deepEqual(moduleName(undefined, "risk", "ar"), { text: "risk", fromCatalogue: false })
+})
+
+test("the row and the catalogue are matched through case, spacing and a sub-capability", () => {
+  const catalogue = indexCatalogue([
+    entry("hse.actions.close_review", "Verify closure", "التحقق من الإغلاق"),
+    entry("hse.contractors.manage", "Manage contractors", "إدارة المقاولين"),
+  ])
+  // exact, then the same key in another case, then a sub-capability of a listed one
+  assert.equal(resolveName(catalogue, "hse.actions.close_review", "ar").text, "التحقق من الإغلاق")
+  assert.equal(resolveName(catalogue, " HSE.Contractors.Manage ", "ar").text, "إدارة المقاولين")
+  assert.equal(resolveName(catalogue, "hse.actions.close_review.critical", "ar").text, "التحقق من الإغلاق")
+  // and a key the catalogue knows nothing about stays a key
+  assert.equal(resolveName(catalogue, "risk.hazards.read", "ar").text, "risk.hazards.read")
+})
+
+test("the longest catalogue prefix wins when several could match", () => {
+  const catalogue = indexCatalogue([
+    entry("hse.actions", "Actions", "الإجراءات"),
+    entry("hse.actions.close_review", "Verify closure", "التحقق من الإغلاق"),
+  ])
+  assert.equal(resolveName(catalogue, "hse.actions.close_review.critical", "ar").text, "التحقق من الإغلاق")
+})
+
+test("both spellings of a catalogue row are read: the route's camelCase and the RPC's snake_case", () => {
+  const fromRoute = normaliseCatalogueRows([{ permissionKey: "hse.forms.read", moduleKey: "hse", labelEn: "View forms", labelAr: "عرض النماذج", moduleLabelEn: "HSE", moduleLabelAr: "السلامة" }])
+  const fromRpc = normaliseCatalogueRows([{ permission_key: "hse.forms.read", module_key: "hse", label: "View forms", label_ar: "عرض النماذج", module_label: "HSE", module_label_ar: "السلامة" }])
+  assert.deepEqual(fromRoute, fromRpc)
+  assert.equal(resolveName(indexCatalogue(fromRpc), "hse.forms.read", "ar").text, "عرض النماذج")
+  assert.equal(moduleName(indexModules(fromRpc).get("hse"), "hse", "ar").text, "السلامة")
+})
+
+test("a row with no key is dropped rather than indexed under nothing", () => {
+  assert.equal(normaliseCatalogueRows([{ labelEn: "orphan" }, { permission_key: "hse.forms.read" }]).length, 1)
 })
