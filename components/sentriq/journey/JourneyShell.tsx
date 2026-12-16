@@ -136,7 +136,7 @@ function JourneyShellInner({
     if (sessionLoading) return
     if (!session) {
       setBusy(false)
-      window.location.assign("/portal/login")
+      window.location.assign("/signin")
       return
     }
     let active = true
@@ -162,7 +162,7 @@ function JourneyShellInner({
       .catch((cause) => {
         if (!active) return
         if (cause instanceof JourneyApiError && cause.status === 401) {
-          window.location.assign("/portal/login")
+          window.location.assign("/signin")
           return
         }
         setError(cause instanceof Error ? cause.message : "identity_unavailable")
@@ -374,7 +374,7 @@ function JourneyShellInner({
               <span className="hidden max-w-[8rem] truncate text-xs sm:inline">{lang === "ar" && me.nameAr ? me.nameAr : me.name}</span>
             </div>
 
-            <Link href="/portal/login" className="rounded p-1.5 hover:bg-white/10" style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }} aria-label={t("Sign out")}>
+            <Link href="/signin" className="rounded p-1.5 hover:bg-white/10" style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }} aria-label={t("Sign out")}>
               <LogOut className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
