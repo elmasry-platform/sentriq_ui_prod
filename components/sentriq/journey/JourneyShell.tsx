@@ -269,6 +269,21 @@ function JourneyShellInner({
     )
   }
 
+  if (error === "capability_denied") {
+    // The envelope refused this company outright: the account is not a member. That is not a
+    // session problem and must not be reported as one.
+    return (
+      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+        <PermissionDenied
+          title={t("This company is not open to your account")}
+          reason={t("Your account is not a member of this company. Open a company you belong to, or ask an administrator for an invitation.")}
+          backHref={entry.platform ? "/platform/overview" : WORKSPACE_HOME.hse}
+          backLabel={entry.platform ? t("Open Platform Workspace") : t("Open HSE Workspace")}
+        />
+      </div>
+    )
+  }
+
   if (error || !me) {
     // A request the browser could not deliver (a blocked origin, no connection, a timeout) is not
     // a session problem, and telling someone their session failed sends them to sign in again for
