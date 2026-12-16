@@ -119,11 +119,11 @@ export default function AcceptInvitationPage() {
         <div className="platform-login-card">
           <div className="platform-login-brand"><h1>{tt("accept.title")}</h1><p>{tt("accept.hint")}</p></div>
           <div className="panel platform-login-form">
-            {token === "" ? (<><p className="inspection-alert" role="alert">{tt("accept.missing")}</p><Link className="platform-muted" href="/portal/login">{tt("accept.backToSignIn")}</Link></>)
+            {token === "" ? (<><p className="inspection-alert" role="alert">{tt("accept.missing")}</p><Link className="platform-muted" href="/signin">{tt("accept.backToSignIn")}</Link></>)
               : loading || token === null ? spinner
-              : done ? (<><p>{tt("accept.done")}</p><Link className="button-primary platform-login-submit" href="/portal">{tt("accept.open")}</Link></>)
+              : done ? (<><p>{tt("accept.done")}</p><Link className="button-primary platform-login-submit" href="/company/home">{tt("accept.open")}</Link></>)
               : preview === null ? spinner
-              : preview === "invalid" ? (<><p className="inspection-alert" role="alert">{tt("accept.invalid")}</p><Link className="platform-muted" href="/portal/login">{tt("accept.backToSignIn")}</Link></>)
+              : preview === "invalid" ? (<><p className="inspection-alert" role="alert">{tt("accept.invalid")}</p><Link className="platform-muted" href="/signin">{tt("accept.backToSignIn")}</Link></>)
               : !session ? (checkInbox ? <p role="status">{tt("accept.checkInbox")}</p> : (<>
                   <p>{withBdi(tt("accept.invitedTo", { company: "\u0000COMPANY\u0000", level: tt(`level.${preview.management_level}` as Parameters<typeof t>[1]) }), "\u0000COMPANY\u0000", preview.company_name)}</p>
                   <p className="platform-muted">{tt("accept.invitedEmail")}: <bdi dir="ltr">{preview.invited_email}</bdi></p>
@@ -141,7 +141,7 @@ export default function AcceptInvitationPage() {
                     {error ? <p id="accept-error" className="inspection-alert" role="alert">{error}</p> : null}
                     <button type="submit" className="button-primary platform-login-submit" disabled={busy}>{busy ? tt("accept.creating") : tt("accept.create")}</button>
                   </form>
-                  <Link className="platform-muted" href="/portal/login">{tt("accept.haveAccount")}</Link>
+                  <Link className="platform-muted" href="/signin">{tt("accept.haveAccount")}</Link>
                 </>))
               : session.email.toLowerCase() !== preview.invited_email.toLowerCase()
               ? (<><p className="inspection-alert" role="alert">{withBdi(tt("accept.wrongAccount", { email: "\u0000EMAIL\u0000" }), "\u0000EMAIL\u0000", session.email, "ltr")}</p><button type="button" className="button-outline platform-login-submit" onClick={() => { void signOut() }}>{tt("accept.switchAccount")}</button></>)
