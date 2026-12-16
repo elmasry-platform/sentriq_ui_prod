@@ -248,9 +248,37 @@ try {
   const startResult = (started.json?.results ?? [])[0]
   assert.ok(startResult && startResult.status !== "rejected", `sync start was rejected: ${JSON.stringify(startResult)}`)
 
+  // Every save threads the revision the server returned for the previous one; answers is a save like any other.
+  const afterStart = await api("GET", `/v1/inspections/${inspectionId}`)
+  assert.equal(afterStart.status, 200, `GET /v1/inspections/${inspectionId} after start returned ${afterStart.status}`)
+  const startRevision = Number(afterStart.json?.revision ?? 0)
+  assert.ok(startRevision >= 1, `the started inspection has revision ${startRevision}`)
+  // A published template requires its own questions answered, so the journey answers the whole form: the finding
+  // question with the flagged choice, and every other question with a benign answer that cannot derive a second
+  // finding. Nothing here is invented data: the choices come from the template the company published.
+  const defRes = await api("GET", `/v1/forms/${TEMPLATE}`)
+  assert.equal(defRes.status, 200, `GET /v1/forms/${TEMPLATE} returned ${defRes.status}`)
+  const definition = defRes.json?.definition ?? {}
+  let templateQuestions = definition.questions ?? []
+  if (!Array.isArray(templateQuestions)) templateQuestions = Object.values(templateQuestions)
+  assert.ok(templateQuestions.length > 0, "the template has no questions")
+  const findingQuestion = templateQuestions.find((q) => q.id === QID)
+  assert.ok(findingQuestion, `the template does not contain question ${QID}`)
+  const isMulti = findingQuestion.type === "multi_select"
+  const answers = templateQuestions.map((q) => {
+    const cfg = q.config ?? {}
+    if (q.id === QID) return { questionId: q.id, value: isMulti ? [CHOICE] : CHOICE }
+    const choices = Array.isArray(cfg.choices) ? cfg.choices : []
+    const benign = choices.find((c) => c.finding !== true) ?? choices[0]
+    if (benign) return { questionId: q.id, value: q.type === "multi_select" ? [benign.id] : benign.id }
+    if (q.type === "boolean") return { questionId: q.id, value: false }
+    if (q.type === "number" || q.type === "rating" || q.type === "scale") return { questionId: q.id, value: 0 }
+    if (q.type === "date") return { questionId: q.id, value: new Date().toISOString().slice(0, 10) }
+    return { questionId: q.id, value: "E2E" }
+  })
   const answered = await api("POST", "/v1/inspections/sync", {
     tenantId,
-    ops: [{ clientOpId: answersOp, op: "answers", inspectionId, answers: [{ questionId: QID, value: CHOICE }] }],
+    ops: [{ clientOpId: answersOp, op: "answers", inspectionId, expectedRevision: startRevision, answers }],
   })
   assert.equal(answered.status, 200, `sync answers returned ${answered.status}: ${answered.text.slice(0, 200)}`)
   const answersResult = (answered.json?.results ?? [])[0]
