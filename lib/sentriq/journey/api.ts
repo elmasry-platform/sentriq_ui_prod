@@ -4,7 +4,8 @@
  * One request helper for the whole journey, because four conventions apply to
  * every call and forgetting one is a silent bug:
  *
- * - the tenant travels in `X-Tenant-Id`, never in the path;
+ * - the tenant travels in `X-Tenant-Id` and, on the four routes listed in
+ *   `TENANT_QUERY_ROUTES`, also as a `tenantId` query parameter; never in the path;
  * - every list is a page `{items, nextCursor}` and the cursor goes back verbatim;
  * - errors are `{code, error:{code, message, messageAr, details, requestId}}`, and
  *   behaviour keys on `error.code`, never on message text;
@@ -18,6 +19,7 @@
 import { BACKEND_URL } from "@/lib/portal/supabase"
 
 import { companyEntitlementPath, companyExceptionsPath, companyStatusPath, invitationStatusPath, operatorStatusPath } from "./paths"
+import { tenantQuery } from "./tenant-query"
 
 export class JourneyApiError extends Error {
   readonly status: number
@@ -91,7 +93,7 @@ export async function journeyCall<T>(path: string, options: JourneyCallOptions):
 
   let response: Response
   try {
-    response = await fetch(`${base}${path}${queryString(options.query)}`, {
+    response = await fetch(`${base}${path}${queryString(tenantQuery(path, options.tenantId, options.query))}`, {
       method: options.method ?? "GET",
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
