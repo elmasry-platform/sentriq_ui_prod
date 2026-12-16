@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDown, ChevronRight, Lock, LoaderCircle, MoreHorizontal } from "lucide-react"
 import { rpc } from "@/lib/portal/api"
 import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
-import { permissionLabel } from "@/lib/portal/perm-label"
+import { capabilityName, indexCatalogue, type CatalogueEntry } from "@/lib/portal/capability-name"
+import { getPermissionCatalogue } from "@/lib/sentriq/journey/api"
 import { IsoDateInput } from "@/components/sentriq/iso-date-input"
 import { PortalError, PortalLoading } from "./states"
 import { ROLE_PRESETS, isOperational, presetKeys, type RolePreset } from "@/lib/portal/presets"
@@ -97,6 +98,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
   const [delSource, setDelSource] = useState("")
   const [delExpires, setDelExpires] = useState("")
   const [delReason, setDelReason] = useState("")
+  const [catalogue, setCatalogue] = useState<Map<string, CatalogueEntry>>(() => new Map())
   const [revokeId, setRevokeId] = useState<string | null>(null)
   const [revokeReason, setRevokeReason] = useState("")
 
@@ -109,6 +111,11 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
     rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: member.membershipId }, token)
       .then((r) => { if (active) { setData(r); setChanges({}) } })
       .catch((e) => { if (active) setError(fe(e)) })
+    // Names come from the catalogue, which the database owns; a failed read leaves the
+    // map empty and every row falls back to its key, which is honest rather than invented.
+    getPermissionCatalogue({ accessToken: token, tenantId })
+      .then((r) => { if (active) setCatalogue(indexCatalogue(r.items ?? [])) })
+      .catch(() => { if (active) setCatalogue(new Map()) })
     if (selfMembershipId) {
       setDelegateLoadError(null)
       rpc<EffectiveAccess>("member_effective_access", { p_tenant_id: tenantId, p_membership_id: selfMembershipId }, token)
@@ -182,7 +189,7 @@ export function PlatformMemberAccess({ accessToken, tenantId, member, canPermiss
   if (!data) return <PortalLoading label={t("people.loading")} />
 
   const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(dateLocale(lang)) : "")
-  const permLabel = (p: PermissionRow, _moduleKey: string) => permissionLabel(p.permission_key, (ck) => tryCopy(lang, ck))
+  const permLabel = (p: PermissionRow, _moduleKey: string) => capabilityName(catalogue.get(p.permission_key), p.permission_key, lang).text
   const sum = (() => {
     const all = data.permissions
     const blocked = all.filter((p) => p.functional_state === "deny" || p.entitlement_state === "restricted").length
