@@ -75,6 +75,24 @@ function initialsOf(name: string, email: string): string {
 }
 
 /**
+ * Read the capability envelope for a tenant, tolerating the one case that is not a
+ * failure: a signed-in account that belongs to no company yet. The route needs a
+ * tenant, so asking it without one answers 400, and the shell used to turn that into
+ * "We could not load your session" for a session that is perfectly good.
+ */
+async function readCapabilities(accessToken: string, tenantId: string | null): Promise<CapabilityEnvelope> {
+  try {
+    const caps = await getMyCapabilities(accessToken, tenantId)
+    return { items: caps.items ?? [], delegatedSiteIds: caps.delegatedSiteIds ?? [] }
+  } catch (cause) {
+    if (!tenantId && cause instanceof JourneyApiError && (cause.status === 400 || cause.status === 403)) {
+      return { items: [] }
+    }
+    throw cause
+  }
+}
+
+/**
  * The journey's shell: one product frame for all three workspaces.
  *
  * It differs from the portal shell on purpose. Navigation is derived from the
@@ -155,9 +173,9 @@ function JourneyShellInner({
           list[0]?.id ??
           null
         setTenantId(initial)
-        const caps = await getMyCapabilities(session.accessToken, initial)
+        const envelopeNow = await readCapabilities(session.accessToken, initial)
         if (!active) return
-        setEnvelope({ items: caps.items ?? [], delegatedSiteIds: caps.delegatedSiteIds ?? [] })
+        setEnvelope(envelopeNow)
       })
       .catch((cause) => {
         if (!active) return
@@ -165,7 +183,9 @@ function JourneyShellInner({
           window.location.assign("/signin")
           return
         }
-        setError(cause instanceof Error ? cause.message : "identity_unavailable")
+        // Keep the code, not the prose: a blocked or unreachable request must not be reported
+        // as a session failure, and the render below is where that distinction is made.
+        setError(cause instanceof JourneyApiError ? cause.code : "identity_unavailable")
       })
       .finally(() => {
         if (active) setBusy(false)
@@ -239,10 +259,42 @@ function JourneyShellInner({
     )
   }
 
-  if (error || !session || !me) {
+  if (!session) {
+    // The effect above is already sending this browser to /signin. Say nothing about the
+    // session: "We could not load your session" is for a real failure, not for a visitor.
     return (
       <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
-        <ErrorState title={t("We could not load your session")} onRetry={reload} retryLabel={t("Try again")} />
+        <LoadingState label={t("Loading")} />
+      </div>
+    )
+  }
+
+  if (error || !me) {
+    // A request the browser could not deliver (a blocked origin, no connection, a timeout) is not
+    // a session problem, and telling someone their session failed sends them to sign in again for
+    // nothing. Each failure gets its own words.
+    const unreachable = error === "request_offline" || error === "request_timeout"
+    return (
+      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+        <ErrorState
+          title={t(unreachable ? "We could not reach the server" : "We could not load your session")}
+          onRetry={reload}
+          retryLabel={t("Try again")}
+        />
+      </div>
+    )
+  }
+
+  if (!tenantId) {
+    // A signed-in account with no company is a workspace question, not a session failure.
+    return (
+      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+        <PermissionDenied
+          title={t("No workspace to open yet")}
+          reason={t("Your account is not a member of a company yet. Open the platform workspace if you administer it, or ask an administrator for an invitation.")}
+          backHref={entry.platform ? "/platform/overview" : "/signin"}
+          backLabel={entry.platform ? t("Open Platform Workspace") : t("Back to sign in")}
+        />
       </div>
     )
   }
