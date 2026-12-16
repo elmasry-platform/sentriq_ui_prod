@@ -26,7 +26,7 @@ covered when the account behind it was the same one.
 | --- | --- | --- |
 | company A | `E2E_EMAIL` + `E2E_PASSWORD`, or `E2E_STORAGE_STATE` | an account of company A that may manage findings and actions |
 | company B | `E2E_B_EMAIL` + `E2E_B_PASSWORD`, or `E2E_B_STORAGE_STATE` | an account of company B, a different TEST company |
-| restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD`, or `E2E_RESTRICTED_STORAGE_STATE` | an account of company A that does NOT hold `hse.corrective_actions.manage` |
+| restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD`, or `E2E_RESTRICTED_STORAGE_STATE` | an account of company A that does NOT hold `hse.actions.manage` |
 
 ### Two routes, one requirement
 
@@ -98,7 +98,7 @@ The write journey proves A -> B with B's real ids before it writes anything, and
   one real action, and an owner membership.
 - **Company B** with a real finding and a real action of its own. Without them the two-way isolation cannot be tested
   in the A-to-B direction, and the read journey fails by name rather than pretending one direction covers both.
-- **A restricted account of company A** that genuinely lacks `hse.corrective_actions.manage`.
+- **A restricted account of company A** that genuinely lacks `hse.actions.manage`.
 
 ## Known blocker: the backend refuses the tenant header from the browser
 
@@ -117,7 +117,7 @@ backend change (add `x-tenant-id` to `allowedHeaders`), not something this branc
 Checked on 2026-12-13 with real sessions, before writing any assertion, and re-measured on 2026-12-16: unchanged.
 
 - `POST /v1/authorize` returns `{"allowed":false}` for **every** permission key tried (`hse.findings.read`,
-  `hse.actions.read`, `hse.dashboard.read`, `hse.findings.manage`, `hse.corrective_actions.manage`,
+  `hse.actions.read`, `hse.dashboard.read`, `hse.findings.manage`, `hse.actions.manage`,
   `hse.actions.manage`), for the company_admin account as well as for an employee. So the tenant does not carry the
   role and permission configuration the release expects, and the endpoint cannot be used to tell "allowed" from "not
   configured".

@@ -9,7 +9,7 @@
 //   company A        E2E_EMAIL + E2E_PASSWORD            or E2E_STORAGE_STATE
 //   company B        E2E_B_EMAIL + E2E_B_PASSWORD        or E2E_B_STORAGE_STATE
 //   restricted       E2E_RESTRICTED_EMAIL + E2E_RESTRICTED_PASSWORD or E2E_RESTRICTED_STORAGE_STATE
-//                    an account of company A that does NOT hold hse.corrective_actions.manage
+//                    an account of company A that does NOT hold hse.actions.manage
 //
 // Fixtures (all required; the journey fails by name when one is absent, it never skips):
 //   E2E_TENANT_ID, E2E_TENANT_B_ID
@@ -71,6 +71,17 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
   } else {
     await page.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
   }
+  // The portal settles its own route after sign-in (the stored language alone can trigger a redirect), so wait for
+  // the session to be readable in the page rather than reading it during a navigation.
+  await page.waitForFunction(
+    () => {
+      const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
+      return !!k && !!JSON.parse(localStorage.getItem(k)).access_token
+    },
+    null,
+    { timeout: 30000 },
+  )
+  await page.waitForLoadState("domcontentloaded")
   const token = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
   assert.ok(token, `${label}: no session token after opening the portal`)
   const call = async (method, path, body, opts = {}) => {
@@ -110,7 +121,7 @@ try {
   const A = await openSession("company A", "E2E_STORAGE_STATE", "E2E_EMAIL", "E2E_PASSWORD")
   const B = await openSession("company B", "E2E_B_STORAGE_STATE", "E2E_B_EMAIL", "E2E_B_PASSWORD")
   const R = await openSession("restricted", "E2E_RESTRICTED_STORAGE_STATE", "E2E_RESTRICTED_EMAIL", "E2E_RESTRICTED_PASSWORD")
-  evidence.sessions = { a: "company A", b: "company B", restricted: "company A without hse.corrective_actions.manage" }
+  evidence.sessions = { a: "company A", b: "company B", restricted: "company A without hse.actions.manage" }
 
   step = "each session really is the company it claims"
   const memA = await A.supa("v_memberships", { select: "workspaceId,status,role", status: "eq.active" })

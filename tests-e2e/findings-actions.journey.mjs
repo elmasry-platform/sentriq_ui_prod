@@ -133,6 +133,15 @@ try {
     console.error("missing env E2E_EMAIL + E2E_PASSWORD, or E2E_STORAGE_STATE")
     process.exit(2)
   }
+  await page.waitForFunction(
+    () => {
+      const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
+      return !!k && !!JSON.parse(localStorage.getItem(k)).access_token
+    },
+    null,
+    { timeout: 30000 },
+  )
+  await page.waitForLoadState("domcontentloaded")
   token = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
   assert.ok(token, "no session token after sign in")
 
@@ -316,7 +325,7 @@ try {
   assert.ok((siteFiltered.json ?? []).every((f) => f.inspectionId === inspectionId), "the inspection filter returned a finding from another inspection")
   evidence.finding.filters = { all: listRows.length, open: openRows.length, resolved: resolvedRows.length }
 
-  step = "scenario 2/5: a second TEST account that lacks hse.corrective_actions.manage is refused, and the refusal is asserted"
+  step = "scenario 2/5: a second TEST account that lacks hse.actions.manage is refused, and the refusal is asserted"
   // Its own context, its own real sign-in. A 404 here would mean authorization passed and only the finding lookup
   // failed, which is not a denial, so the expected status is exactly 403.
   const restrictedCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", ...(process.env.E2E_RESTRICTED_STORAGE_STATE ? { storageState: process.env.E2E_RESTRICTED_STORAGE_STATE } : {}) })
