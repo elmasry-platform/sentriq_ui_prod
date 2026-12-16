@@ -264,6 +264,9 @@ export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
   "We could not load your session": "تعذّر تحميل جلستك",
   "We could not reach the server": "تعذّر الوصول إلى الخادم",
   "No workspace to open yet": "لا توجد مساحة عمل لفتحها بعد",
+  "This company is not open to your account": "هذه الشركة غير متاحة لحسابك",
+  "Your account is not a member of this company. Open a company you belong to, or ask an administrator for an invitation.":
+    "حسابك ليس عضوًا في هذه الشركة. افتح شركة تنتمي إليها، أو اطلب من أحد المسؤولين إرسال دعوة.",
   "Your account is not a member of a company yet. Open the platform workspace if you administer it, or ask an administrator for an invitation.":
     "حسابك ليس عضوًا في أي شركة بعد. افتح مساحة عمل المنصة إذا كنت تديرها، أو اطلب من أحد المسؤولين إرسال دعوة.",
   "Open Platform Workspace": "افتح مساحة عمل المنصة",
