@@ -260,14 +260,18 @@ try {
   // A published template requires its own questions answered, so the journey answers the whole form: the finding
   // question with the flagged choice, and every other question with a benign answer that cannot derive a second
   // finding. Nothing here is invented data: the choices come from the template the company published.
-  const defRes = await api("GET", `/v1/forms/${TEMPLATE}`)
-  assert.equal(defRes.status, 200, `GET /v1/forms/${TEMPLATE} returned ${defRes.status}`)
-  const definition = defRes.json?.definition ?? {}
+  // The inspection pins a published VERSION of the form, and the version's question ids are the ones it accepts.
+  // Reading the current form instead is how a run ends up answering ids the inspection has never heard of.
+  const publishedVersion = Number(afterStart.json?.templateVersion ?? 1)
+  const defRes = await api("GET", `/v1/forms/${TEMPLATE}/versions/${publishedVersion}`)
+  assert.equal(defRes.status, 200, `GET /v1/forms/${TEMPLATE}/versions/${publishedVersion} returned ${defRes.status}`)
+  // The version endpoint returns the definition itself; the form endpoint wraps it in .definition.
+  const definition = defRes.json?.definition ?? defRes.json ?? {}
   let templateQuestions = definition.questions ?? []
   if (!Array.isArray(templateQuestions)) templateQuestions = Object.values(templateQuestions)
-  assert.ok(templateQuestions.length > 0, "the template has no questions")
+  assert.ok(templateQuestions.length > 0, `version ${publishedVersion} of the template has no questions`)
   const findingQuestion = templateQuestions.find((q) => q.id === QID)
-  assert.ok(findingQuestion, `the template does not contain question ${QID}`)
+  assert.ok(findingQuestion, `version ${publishedVersion} of the template does not contain question ${QID}`)
   const isMulti = findingQuestion.type === "multi_select"
   const answers = templateQuestions.map((q) => {
     const cfg = q.config ?? {}
