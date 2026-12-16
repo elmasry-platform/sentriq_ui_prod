@@ -6,6 +6,7 @@ import { Copy, LoaderCircle, Plus } from "lucide-react"
 import { rpc } from "@/lib/portal/api"
 import { dateLocale, tryCopy, useFriendlyError, usePortalLang, useT, type CopyKey } from "@/lib/portal/i18n"
 import { permissionLabel } from "@/lib/portal/perm-label"
+import { capabilityName } from "@/lib/portal/capability-name"
 import { ROLE_PRESETS, isOperational, presetKeys, type CatalogKey, type PresetId } from "@/lib/portal/presets"
 import { Dialog } from "@/components/sentriq/dialog"
 import type { CompanyRow } from "./companies"
@@ -155,6 +156,20 @@ function CreateInvitation({ accessToken, ownTenantId, companies, companiesError,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [catalogTick])
   const allKeys = useMemo(() => catalog.filter(isOperational).map((k) => k.permission_key), [catalog])
+  // The catalogue row carries the names; the key is the fallback, never a composed phrase.
+  const byKey = useMemo(() => {
+    const map = new Map<string, { permissionKey: string; moduleKey: string | null; featureKey: string | null; labelEn: string | null; labelAr: string | null }>()
+    for (const row of catalog) {
+      map.set(row.permission_key, {
+        permissionKey: row.permission_key,
+        moduleKey: row.module_key ?? null,
+        featureKey: (row as { feature_key?: string | null }).feature_key ?? null,
+        labelEn: (row as { label_en?: string | null }).label_en ?? null,
+        labelAr: (row as { label_ar?: string | null }).label_ar ?? null,
+      })
+    }
+    return map
+  }, [catalog])
   const [choices, setChoices] = useState<Record<string, Choice>>({})
   const [reason, setReason] = useState("")
   const [moreOpen, setMoreOpen] = useState(false)
@@ -243,7 +258,7 @@ function CreateInvitation({ accessToken, ownTenantId, companies, companiesError,
               <div className="invite-keys">
                 {allKeys.map((k) => {
                   const c = choices[k] ?? "default"
-                  const label = permissionLabel(k, (ck) => tryCopy(lang, ck))
+                  const label = capabilityName(byKey.get(k), k, lang).text
                   return (
                     <div key={k} className="invite-key-row">
                       <span>{label}</span>

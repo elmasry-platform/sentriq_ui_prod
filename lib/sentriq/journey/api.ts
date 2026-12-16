@@ -339,6 +339,24 @@ export const setPersonStatus = (id: string, options: JourneyCallOptions, status:
   journeyCall<Person>(`/v1/people/${encodeURIComponent(id)}/status`, { ...options, method: "PATCH", body: { status } })
 export const listEngagements = (options: JourneyCallOptions) => journeyCall<Page<Engagement>>("/v1/engagements", options)
 export const listAccessRules = (options: JourneyCallOptions) => journeyCall<Page<AccessRule>>("/v1/access-rules", options)
+
+/**
+ * The permission catalogue: every capability key with its names, read-only. Guarded the
+ * same way as the access rules it describes. A screen renders names from here instead of
+ * composing them, because the catalogue is where the Arabic lives.
+ */
+export interface CatalogueEntry {
+  permissionKey: string
+  moduleKey: string | null
+  featureKey: string | null
+  labelEn: string | null
+  labelAr: string | null
+  moduleLabelEn: string | null
+  moduleLabelAr: string | null
+}
+
+export const getPermissionCatalogue = (options: JourneyCallOptions) =>
+  journeyCall<{ items: CatalogueEntry[] }>("/v1/access-rules/catalogue", options)
 /** Change one rule. A deny without a reason is refused by the server (deny_reason_required). */
 export const updateAccessRule = (id: string, options: JourneyCallOptions, body: { rule: "inherited" | "allowed" | "denied"; explicitDenyReason?: string }) =>
   journeyCall<AccessRule>(`/v1/access-rules/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
