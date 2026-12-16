@@ -107,7 +107,12 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - name: Build (placeholder public settings, no secrets)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_BACKEND_URL: https://example.invalid
+        run: pnpm build
       - name: Forms journeys (the two that already existed)
         env:
           E2E_BASE_URL: http://localhost:4310
