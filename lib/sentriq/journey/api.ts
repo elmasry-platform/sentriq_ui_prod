@@ -19,6 +19,7 @@
 import { BACKEND_URL } from "@/lib/portal/supabase"
 
 import { companyEntitlementPath, companyExceptionsPath, companyStatusPath, invitationStatusPath, operatorStatusPath } from "./paths"
+import { asPage } from "./list-shape"
 import { tenantQuery } from "./tenant-query"
 
 export class JourneyApiError extends Error {
@@ -134,7 +135,7 @@ export async function journeyListAll<T>(path: string, options: JourneyCallOption
   const all: T[] = []
   let cursor: string | null = null
   for (let page = 0; page < maxPages; page++) {
-    const result: Page<T> = await journeyCall<Page<T>>(path, { ...options, query: { ...options.query, limit: 100, cursor: cursor ?? undefined } })
+    const result: Page<T> = asPage<T>(await journeyCall<Page<T> | T[]>(path, { ...options, query: { ...options.query, limit: 100, cursor: cursor ?? undefined } }))
     const items = Array.isArray(result?.items) ? result.items : []
     all.push(...items)
     cursor = result?.nextCursor ?? null
@@ -614,7 +615,8 @@ export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => j
 /** Copy a starter template into the company library as an independent draft. */
 export const copyTemplateToCompany = (options: JourneyCallOptions, body: { templateId: string; titleEn?: string; titleAr?: string }) =>
   journeyCall<CompanyFormSummary>("/v1/forms/from-template", { ...options, method: "POST", body })
-export const listForms = (options: JourneyCallOptions) => journeyCall<Page<CompanyFormSummary>>("/v1/forms", options)
+export const listForms = (options: JourneyCallOptions) =>
+  journeyCall<Page<CompanyFormSummary> | CompanyFormSummary[]>("/v1/forms", options).then(asPage)
 export interface FormQuestion {
   id: string
   code: string
@@ -713,7 +715,8 @@ export const addSupervisorNote = (id: string, options: JourneyCallOptions, text:
   })
 export const listSupervisorNotes = (id: string, options: JourneyCallOptions) =>
   journeyCall<Page<{ id: string; authorName: string; createdAt: string; text: string }>>(`/v1/engagements/${encodeURIComponent(id)}/notes`, options)
-export const listInspections = (options: JourneyCallOptions) => journeyCall<Page<InspectionSummary>>("/v1/inspections", options)
+export const listInspections = (options: JourneyCallOptions) =>
+  journeyCall<Page<InspectionSummary> | InspectionSummary[]>("/v1/inspections", options).then(asPage)
 export const getInspection = (id: string, options: JourneyCallOptions) => journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds: string[]; reviewNote: string | null }>(`/v1/inspections/${encodeURIComponent(id)}`, options)
 
 export interface InspectionResponse {
@@ -746,9 +749,11 @@ export const saveInspectionDraft = (id: string, options: JourneyCallOptions, bod
 
 export const submitInspection = (id: string, options: JourneyCallOptions, body: { responses: InspectionResponse[]; revision: number }) =>
   journeyCall<{ status: string; derivedFindingIds: string[]; codes: string[] }>(`/v1/inspections/${encodeURIComponent(id)}/submit`, { ...options, method: "POST", body })
-export const listFindings = (options: JourneyCallOptions) => journeyCall<Page<FindingSummary>>("/v1/findings", options)
+export const listFindings = (options: JourneyCallOptions) =>
+  journeyCall<Page<FindingSummary> | FindingSummary[]>("/v1/findings", options).then(asPage)
 export const getFinding = (id: string, options: JourneyCallOptions) => journeyCall<FindingSummary & { timeline: unknown[]; evidence: unknown[] }>(`/v1/findings/${encodeURIComponent(id)}`, options)
-export const listActions = (options: JourneyCallOptions) => journeyCall<Page<ActionSummary>>("/v1/actions", options)
+export const listActions = (options: JourneyCallOptions) =>
+  journeyCall<Page<ActionSummary> | ActionSummary[]>("/v1/actions", options).then(asPage)
 export const getAction = (id: string, options: JourneyCallOptions) => journeyCall<ActionSummary & { timeline: unknown[]; evidence: unknown[] }>(`/v1/actions/${encodeURIComponent(id)}`, options)
 
 export interface ActionCreate {
