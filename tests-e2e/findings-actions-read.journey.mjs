@@ -139,11 +139,28 @@ try {
     evidence.unauthenticated.push({ path: p, status: r.status })
   }
 
+  step = "each company can reach its own configured records, so a refusal below means isolation and not a wrong id"
+  // Without this, a 404 for a record that never existed would look exactly like a tenant boundary.
+  const ownA = await A.call("GET", `/v1/actions/${A_ACTION}?tenantId=${TENANT_A}`)
+  assert.equal(ownA.status, 200, `company A cannot read its own configured action (${ownA.status})`)
+  const ownB = await B.call("GET", `/v1/actions/${B_ACTION}?tenantId=${TENANT_B}`)
+  assert.equal(ownB.status, 200, `company B cannot read its own configured action (${ownB.status})`)
+  const ownAList = await A.call("GET", `/v1/findings?tenantId=${TENANT_A}&limit=100`)
+  const ownAFinding = (Array.isArray(ownAList.json) ? ownAList.json : []).find((f) => f.id === A_FINDING)
+  assert.ok(ownAFinding, "company A cannot see its own configured finding in its own register")
+  const ownBList = await B.call("GET", `/v1/findings?tenantId=${TENANT_B}&limit=100`)
+  const ownBFinding = (Array.isArray(ownBList.json) ? ownBList.json : []).find((f) => f.id === B_FINDING)
+  assert.ok(ownBFinding, "company B cannot see its own configured finding in its own register")
+  const aInspection = ownAFinding.inspectionId
+  const bInspection = ownBFinding.inspectionId
+  assert.ok(aInspection && bInspection, "a configured finding carries no inspection id, so the inspection filter cannot be tested")
+  evidence.isolation.precondition = { ownActionA: ownA.status, ownActionB: ownB.status, aInspection: aInspection, bInspection: bInspection }
+
   step = "scenario 5: company A reaching for company B's real ids"
   const aToBList = await A.call("GET", `/v1/findings?tenantId=${TENANT_B}&limit=100`)
   const aToBRows = Array.isArray(aToBList.json) ? aToBList.json : []
   assert.equal(aToBRows.length, 0, `company A read ${aToBRows.length} findings of company B`)
-  const aToBByInspection = await A.call("GET", `/v1/findings?tenantId=${TENANT_B}&inspectionId=${B_FINDING}&limit=100`)
+  const aToBByInspection = await A.call("GET", `/v1/findings?tenantId=${TENANT_B}&inspectionId=${bInspection}&limit=100`)
   const aToBInspectionRows = Array.isArray(aToBByInspection.json) ? aToBByInspection.json : []
   assert.equal(aToBInspectionRows.length, 0, "company A reached company B's finding through an inspection filter")
   const aToBAction = await A.call("GET", `/v1/actions/${B_ACTION}?tenantId=${TENANT_B}`)
@@ -161,7 +178,7 @@ try {
   const bToList = await B.call("GET", `/v1/findings?tenantId=${TENANT_A}&limit=100`)
   const bToRows = Array.isArray(bToList.json) ? bToList.json : []
   assert.equal(bToRows.length, 0, `company B read ${bToRows.length} findings of company A`)
-  const bToByInspection = await B.call("GET", `/v1/findings?tenantId=${TENANT_A}&inspectionId=${A_FINDING}&limit=100`)
+  const bToByInspection = await B.call("GET", `/v1/findings?tenantId=${TENANT_A}&inspectionId=${aInspection}&limit=100`)
   const bToInspectionRows = Array.isArray(bToByInspection.json) ? bToByInspection.json : []
   assert.equal(bToInspectionRows.length, 0, "company B reached company A's finding through an inspection filter")
   const bToAction = await B.call("GET", `/v1/actions/${A_ACTION}?tenantId=${TENANT_A}`)
