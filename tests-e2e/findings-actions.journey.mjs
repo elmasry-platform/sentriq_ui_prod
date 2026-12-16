@@ -55,6 +55,10 @@ const B_PASSWORD = process.env.E2E_B_PASSWORD || ""
 const startedAtMs = Date.now()
 const SHOTS = process.env.E2E_SHOTS || ""
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)
+// Every record this journey creates is traceable to the one title it sets, because the database derives the rest.
+// The inspection carries the prefix; the finding points at the inspection; the action points at the finding. A cleanup
+// therefore matches the title prefix and follows inspection_id and finding_id, and can never touch a real record.
+const E2E_PREFIX = "E2E-FINDINGS"
 const uuid = () => crypto.randomUUID()
 
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) } }
@@ -239,7 +243,7 @@ try {
   step = "scenario 1: submit a real inspection whose answer is flagged as a finding"
   const inspectionId = uuid()
   const startOp = uuid(), answersOp = uuid(), submitOp = uuid()
-  const title = `E2E findings journey ${STAMP}`
+  const title = `${E2E_PREFIX} ${STAMP}`
   const started = await api("POST", "/v1/inspections/sync", {
     tenantId,
     ops: [{ clientOpId: startOp, op: "start", inspectionId, templateId: TEMPLATE, siteId: SITE, title }],
@@ -453,7 +457,7 @@ try {
   assert.equal(rev2, rev1 + 1, `the revision after the reassignment is ${rev2}, expected ${rev1 + 1}`)
 
   step = "scenario 3: a comment persists in the history"
-  const comment = `E2E journey note ${STAMP}`
+  const comment = `${E2E_PREFIX} note ${STAMP}`
   const commented = await api("POST", `/v1/actions/${actionId}/comments`, { tenantId, comment })
   assert.ok([200, 201].includes(commented.status), `POST comments returned ${commented.status}: ${commented.text.slice(0, 300)}`)
   const updates = await api("GET", `/v1/actions/${actionId}/updates?tenantId=${tenantId}`)
