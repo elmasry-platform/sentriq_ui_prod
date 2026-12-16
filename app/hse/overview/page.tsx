@@ -3,10 +3,10 @@
 import Link from "next/link"
 import { useEffect, useMemo, useState } from "react"
 import { AlertOctagon, ArrowRight } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
+import dynamic from "next/dynamic"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   getHseOverviewDashboard,
@@ -25,6 +25,17 @@ import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
  * queue and two decision charts. Every figure is server-computed by
  * GET /v1/dashboard/hse-overview from the same rows the registers read.
  */
+// recharts is the heaviest thing this screen needs and nothing else does. Loading it with the route makes the
+// dashboard's first paint wait for a chart library, so the two charts are their own chunks, fetched when they render.
+const RaisedVsClosedChart = dynamic(() => import("@/components/sentriq/journey/OverviewCharts").then((m) => m.RaisedVsClosedChart), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse rounded bg-[var(--sq-surface-muted)]" aria-hidden="true" />,
+})
+const CompletionBySiteChart = dynamic(() => import("@/components/sentriq/journey/OverviewCharts").then((m) => m.CompletionBySiteChart), {
+  ssr: false,
+  loading: () => <div className="h-full w-full animate-pulse rounded bg-[var(--sq-surface-muted)]" aria-hidden="true" />,
+})
+
 export default function HseOverviewPage() {
   return (
     <JourneyShell title="HSE overview" subtitle="Every record retains full traceability to the inspection and question that originated it">
@@ -222,17 +233,7 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
           <h2 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Findings raised vs. closed")}</h2>
           <p className="mb-2 text-[11px] text-[var(--sq-ink-600)]">{t("Weekly operational throughput (8-week trend)")}</p>
           <div className="h-48" role="img" aria-label={t("Line chart of findings raised versus closed")}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={charts.raisedVsClosed} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
-                <CartesianGrid stroke="var(--sq-border-subtle)" strokeDasharray="3 3" />
-                <XAxis dataKey="weekStart" tick={{ fontSize: 10 }} tickFormatter={(value: string) => value.slice(5)} />
-                <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Line type="monotone" dataKey="raised" name={t("Raised")} stroke="var(--sq-coral-600)" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="closed" name={t("Closed")} stroke="var(--sq-blue-600)" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
+            <RaisedVsClosedChart data={charts.raisedVsClosed} />
           </div>
         </section>
       </div>
@@ -241,15 +242,7 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
         <h2 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Inspection completion by site")}</h2>
         <p className="mb-2 text-[11px] text-[var(--sq-ink-600)]">{t("Due/started cohort completion against 90% operational target")}</p>
         <div className="h-56">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={charts.completionBySite} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
-              <CartesianGrid stroke="var(--sq-border-subtle)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 10 }} interval={0} angle={-12} textAnchor="end" height={48} />
-              <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} unit="%" />
-              <Tooltip formatter={(value) => `${String(value ?? "")}%`} />
-              <Bar dataKey="pct" name={t("Inspection completion")} radius={[2, 2, 0, 0]} fill="var(--sq-blue-600)" />
-            </BarChart>
-          </ResponsiveContainer>
+          <CompletionBySiteChart data={charts.completionBySite} />
         </div>
         <p className="mt-1 text-[11px] text-[var(--sq-ink-600)]">{t("Target 90%")}</p>
       </section>
