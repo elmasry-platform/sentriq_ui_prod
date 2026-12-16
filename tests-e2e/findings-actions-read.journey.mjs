@@ -63,13 +63,13 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
   })
   const page = await ctx.newPage()
   if (email && password) {
-    await page.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await page.goto(`${BASE}/signin`, { waitUntil: "domcontentloaded" })
     await page.locator('input[type="email"]').fill(email)
     await page.locator('input[type="password"]').fill(password)
     await page.locator('button[type="submit"]').click()
-    await page.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+    await page.waitForURL((u) => u.pathname.startsWith("/company") || u.pathname.startsWith("/hse") || u.pathname.startsWith("/platform"), { timeout: 45000 })
   } else {
-    await page.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
+    await page.goto(`${BASE}/company/home`, { waitUntil: "domcontentloaded" })
   }
   // The portal settles its own route after sign-in (the stored language alone can trigger a redirect), so wait for
   // the session to be readable in the page rather than reading it during a navigation.
@@ -267,14 +267,14 @@ try {
   evidence.reports = { findings: rfRows.length, actions: raRows.length, csvRows, foreignSiteFilter: 0 }
 
   step = "scenario 6: the findings register renders the configured finding in English"
-  await A.open("/portal/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
+  await A.open("/hse/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
   await shot(A.page, "01-findings-en")
   const fTable = await A.page.getByRole("table").first().innerText()
   assert.ok(fTable.includes(one.title), `the findings table does not show the finding "${one.title}"`)
   evidence.ui.findings = { rows: await A.page.getByRole("row").count(), sample: fTable.replace(/\s+/g, " ").slice(0, 200) }
 
   step = "scenario 6: the actions screen renders the configured action and its history"
-  await A.open("/portal/actions", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
+  await A.open("/hse/actions", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
   await shot(A.page, "02-actions-en")
   const aText = await A.page.locator("body").innerText()
   assert.ok(aText.includes(detail.json.title ?? ""), `the actions table does not show the action "${detail.json.title}"`)
@@ -287,7 +287,7 @@ try {
   evidence.ui.actionDetail = { hasHistory: true, text: dText.replace(/\s+/g, " ").slice(0, 240) }
 
   step = "scenario 6: the dashboard renders the same totals the API returned"
-  await A.open("/portal/dashboard", async () => {
+  await A.open("/hse/overview", async () => {
     await A.page.getByText("What the inspections have found so far", { exact: false }).first().waitFor({ timeout: 45000 })
     await A.page.waitForFunction((n) => document.body.innerText.includes(String(n)), String(s.findingsTotal), { timeout: 45000 })
   })
@@ -298,14 +298,14 @@ try {
   evidence.ui.dashboard = { showsFindingsTotal: true, showsActionsTotal: true }
 
   step = "scenario 6: Arabic and RTL on the findings and actions screens"
-  await A.open("/portal/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
+  await A.open("/hse/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
   await A.page.getByRole("button", { name: /Switch to Arabic/i }).first().click()
   await A.page.waitForFunction(() => document.documentElement.dir === "rtl", null, { timeout: 20000 })
   await A.page.getByText("الملاحظات").first().waitFor({ timeout: 20000 })
   await shot(A.page, "05-findings-ar")
   const arF = await A.page.locator("body").innerText()
   assert.ok(arF.includes("الملاحظات"), "the Arabic findings screen does not render its Arabic title")
-  await A.open("/portal/actions", async () => { await A.page.getByText("الإجراءات التصحيحية").first().waitFor({ timeout: 45000 }) })
+  await A.open("/hse/actions", async () => { await A.page.getByText("الإجراءات التصحيحية").first().waitFor({ timeout: 45000 }) })
   await shot(A.page, "06-actions-ar")
   const arA = await A.page.locator("body").innerText()
   assert.ok(arA.includes("الإجراءات التصحيحية"), "the Arabic actions screen does not render its Arabic title")

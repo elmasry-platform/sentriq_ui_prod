@@ -126,13 +126,13 @@ let step = "start"
 try {
   step = "sign in on the deployed UI"
   if (process.env.E2E_EMAIL && process.env.E2E_PASSWORD) {
-    await page.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await page.goto(`${BASE}/signin`, { waitUntil: "domcontentloaded" })
     await page.locator('input[type="email"]').fill(process.env.E2E_EMAIL)
     await page.locator('input[type="password"]').fill(process.env.E2E_PASSWORD)
     await page.locator('button[type="submit"]').click()
-    await page.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+    await page.waitForURL((u) => u.pathname.startsWith("/company") || u.pathname.startsWith("/hse") || u.pathname.startsWith("/platform"), { timeout: 45000 })
   } else if (process.env.E2E_STORAGE_STATE) {
-    await page.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
+    await page.goto(`${BASE}/company/home`, { waitUntil: "domcontentloaded" })
   } else {
     console.error("missing env E2E_EMAIL + E2E_PASSWORD, or E2E_STORAGE_STATE")
     process.exit(2)
@@ -168,13 +168,13 @@ try {
   const ctxB = await browser.newContext({ viewport: { width: 1440, height: 950 }, locale: "en-US", ...(process.env.E2E_B_STORAGE_STATE ? { storageState: process.env.E2E_B_STORAGE_STATE } : {}) })
   const pageB = await ctxB.newPage()
   if (B_EMAIL && B_PASSWORD) {
-    await pageB.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await pageB.goto(`${BASE}/signin`, { waitUntil: "domcontentloaded" })
     await pageB.locator('input[type="email"]').fill(B_EMAIL)
     await pageB.locator('input[type="password"]').fill(B_PASSWORD)
     await pageB.locator('button[type="submit"]').click()
-    await pageB.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+    await pageB.waitForURL((u) => u.pathname.startsWith("/company") || u.pathname.startsWith("/hse") || u.pathname.startsWith("/platform"), { timeout: 45000 })
   } else {
-    await pageB.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
+    await pageB.goto(`${BASE}/company/home`, { waitUntil: "domcontentloaded" })
   }
   const tokenB = await pageB.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
   assert.ok(tokenB, "company B has no session token")
@@ -367,13 +367,13 @@ try {
   const restrictedCtx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-US", ...(process.env.E2E_RESTRICTED_STORAGE_STATE ? { storageState: process.env.E2E_RESTRICTED_STORAGE_STATE } : {}) })
   const restrictedPage = await restrictedCtx.newPage()
   if (process.env.E2E_RESTRICTED_EMAIL && process.env.E2E_RESTRICTED_PASSWORD) {
-    await restrictedPage.goto(`${BASE}/portal/login`, { waitUntil: "domcontentloaded" })
+    await restrictedPage.goto(`${BASE}/signin`, { waitUntil: "domcontentloaded" })
     await restrictedPage.locator('input[type="email"]').fill(process.env.E2E_RESTRICTED_EMAIL)
     await restrictedPage.locator('input[type="password"]').fill(process.env.E2E_RESTRICTED_PASSWORD)
     await restrictedPage.locator('button[type="submit"]').click()
-    await restrictedPage.waitForURL((u) => u.pathname.startsWith("/portal") && !u.pathname.startsWith("/portal/login"), { timeout: 45000 })
+    await restrictedPage.waitForURL((u) => u.pathname.startsWith("/company") || u.pathname.startsWith("/hse") || u.pathname.startsWith("/platform"), { timeout: 45000 })
   } else if (process.env.E2E_RESTRICTED_STORAGE_STATE) {
-    await restrictedPage.goto(`${BASE}/portal`, { waitUntil: "domcontentloaded" })
+    await restrictedPage.goto(`${BASE}/company/home`, { waitUntil: "domcontentloaded" })
   } else {
     console.error("missing E2E_RESTRICTED_STORAGE_STATE, or E2E_RESTRICTED_EMAIL + E2E_RESTRICTED_PASSWORD")
     process.exit(2)
@@ -537,8 +537,8 @@ try {
   evidence.reports = { findings: reportFRows.length, actions: reportARows.length, csvRows, foreignSiteFilter: 0 }
 
   // ---------------------------------------------------------------- scenario 6: the real UI journeys, English then Arabic
-  step = "scenario 6: /portal/findings shows the derived finding"
-  await openPortal("/portal/findings", async () => { await page.getByRole("table").or(page.getByText("No findings yet")).first().waitFor({ timeout: 45000 }) })
+  step = "scenario 6: /hse/findings shows the derived finding"
+  await openPortal("/hse/findings", async () => { await page.getByRole("table").or(page.getByText("No findings yet")).first().waitFor({ timeout: 45000 }) })
   await shot(page, "01-findings-en")
   const findingRow = page.getByRole("row").filter({ hasText: finding.title })
   assert.ok(await findingRow.count() >= 1, `the findings table does not show the derived finding "${finding.title}"`)
@@ -546,8 +546,8 @@ try {
   assert.ok(rowText.includes(finding.title), "the finding row does not carry the finding title")
   evidence.ui.findingsList = { title: finding.title, row: rowText.replace(/\s+/g, " ").slice(0, 200) }
 
-  step = "scenario 6: /portal/actions shows the action and its readable history"
-  await openPortal("/portal/actions", async () => { await page.getByRole("table").or(page.getByText("No corrective actions yet")).first().waitFor({ timeout: 45000 }) })
+  step = "scenario 6: /hse/actions shows the action and its readable history"
+  await openPortal("/hse/actions", async () => { await page.getByRole("table").or(page.getByText("No corrective actions yet")).first().waitFor({ timeout: 45000 }) })
   await shot(page, "02-actions-en")
   const actionRow = page.getByRole("row").filter({ hasText: a0.title ?? "" }).first()
   const actionRowByStatus = page.getByRole("row").filter({ hasText: /In progress|Open/i }).first()
@@ -565,15 +565,15 @@ try {
     evidence.ui.actionDetail = { hasHistory: true, mentionsActor: detailText.includes(String(evidence.action.actorName ?? "")) }
   }
 
-  step = "scenario 6: /portal/dashboard renders the counts"
-  await openPortal("/portal/dashboard", async () => { await page.getByText("Findings", { exact: true }).first().waitFor({ timeout: 45000 }) })
+  step = "scenario 6: /hse/overview renders the counts"
+  await openPortal("/hse/overview", async () => { await page.getByText("Findings", { exact: true }).first().waitFor({ timeout: 45000 }) })
   await shot(page, "04-dashboard-en")
   const dashText = await page.locator("body").innerText()
   assert.ok(/Findings/.test(dashText) && /Corrective actions/.test(dashText), "the dashboard does not render the findings and actions counts")
   evidence.ui.dashboard = { text: dashText.replace(/\s+/g, " ").slice(0, 300) }
 
   step = "scenario 6: Arabic switches the portal to RTL and the screens stay readable"
-  await openPortal("/portal/findings", async () => { await page.getByRole("table").or(page.getByText("No findings yet")).first().waitFor({ timeout: 45000 }) })
+  await openPortal("/hse/findings", async () => { await page.getByRole("table").or(page.getByText("No findings yet")).first().waitFor({ timeout: 45000 }) })
   await page.getByRole("button", { name: /Switch to Arabic/i }).first().click()
   await page.waitForFunction(() => document.documentElement.dir === "rtl" && document.documentElement.lang === "ar", null, { timeout: 20000 })
   await page.getByText("الملاحظات").first().waitFor({ timeout: 20000 })
@@ -581,7 +581,7 @@ try {
   const arFindings = await page.locator("body").innerText()
   assert.ok(arFindings.includes("الملاحظات"), "the Arabic findings screen does not render its Arabic title")
   assert.equal(await page.evaluate(() => document.documentElement.dir), "rtl", "the document direction is not rtl")
-  await openPortal("/portal/actions", async () => { await page.getByText("الإجراءات التصحيحية").first().waitFor({ timeout: 45000 }) })
+  await openPortal("/hse/actions", async () => { await page.getByText("الإجراءات التصحيحية").first().waitFor({ timeout: 45000 }) })
   await shot(page, "06-actions-ar")
   const arActions = await page.locator("body").innerText()
   assert.ok(arActions.includes("الإجراءات التصحيحية"), "the Arabic actions screen does not render its Arabic title")
