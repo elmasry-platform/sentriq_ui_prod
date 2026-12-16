@@ -351,6 +351,8 @@ export interface CatalogueEntry {
   featureKey: string | null
   labelEn: string | null
   labelAr: string | null
+  moduleLabelEn: string | null
+  moduleLabelAr: string | null
 }
 
 export const getPermissionCatalogue = (options: JourneyCallOptions) =>

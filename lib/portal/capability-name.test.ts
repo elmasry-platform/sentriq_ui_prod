@@ -1,9 +1,17 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { capabilityName, indexCatalogue } from "./capability-name.ts"
+import { capabilityName, indexCatalogue, indexModules, moduleName } from "./capability-name.ts"
 
-const entry = (permissionKey: string, labelEn: string | null, labelAr: string | null) => ({ permissionKey, moduleKey: "hse", featureKey: null, labelEn, labelAr })
+const entry = (permissionKey: string, labelEn: string | null, labelAr: string | null, moduleLabelEn: string | null = "HSE", moduleLabelAr: string | null = "السلامة والصحة المهنية") => ({
+  permissionKey,
+  moduleKey: "hse",
+  featureKey: null,
+  labelEn,
+  labelAr,
+  moduleLabelEn,
+  moduleLabelAr,
+})
 
 test("the Arabic name is shown on an Arabic screen and the English one on an English screen", () => {
   const e = entry("hse.contractors.manage", "Manage contractor companies", "إدارة شركات المقاولين")
@@ -39,4 +47,21 @@ test("an unreadable catalogue degrades to keys, not to a crash", () => {
   const empty = indexCatalogue(null)
   assert.equal(empty.size, 0)
   assert.equal(capabilityName(empty.get("anything"), "anything", "ar").text, "anything")
+})
+
+test("module headings come from the catalogue row, in the page's language", () => {
+  const rows = [
+    { ...entry("hse.forms.read", "View forms", "عرض النماذج"), moduleKey: "hse" },
+    { ...entry("iam.members.lifecycle", "Manage members", "إدارة الأعضاء"), moduleKey: "iam", moduleLabelEn: "Identity and access", moduleLabelAr: "الهوية والصلاحيات" },
+  ]
+  const modules = indexModules(rows)
+  assert.deepEqual(moduleName(modules.get("hse"), "hse", "ar"), { text: "السلامة والصحة المهنية", fromCatalogue: true })
+  assert.deepEqual(moduleName(modules.get("iam"), "iam", "en"), { text: "Identity and access", fromCatalogue: true })
+})
+
+test("a module with no name is its key, and a missing module row is the key too", () => {
+  const rows = [{ ...entry("hse.forms.read", "View forms", "عرض النماذج"), moduleLabelEn: null, moduleLabelAr: null }]
+  const modules = indexModules(rows)
+  assert.deepEqual(moduleName(modules.get("hse"), "hse", "ar"), { text: "hse", fromCatalogue: false })
+  assert.deepEqual(moduleName(undefined, "risk", "ar"), { text: "risk", fromCatalogue: false })
 })
