@@ -28,6 +28,26 @@ covered when the account behind it was the same one.
 | company B | `E2E_B_EMAIL` + `E2E_B_PASSWORD`, or `E2E_B_STORAGE_STATE` | an account of company B, a different TEST company |
 | restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD`, or `E2E_RESTRICTED_STORAGE_STATE` | an account of company A that does NOT hold `hse.corrective_actions.manage` |
 
+### Two routes, one requirement
+
+A session may be established two ways, and CI accepts either: the account's credentials, or a Playwright storage state
+captured once from a real sign-in. There is no third route and no fallback.
+
+| Identity | Credentials | Storage state (CI secret) | Local path |
+| --- | --- | --- | --- |
+| company A | `E2E_EMAIL` + `E2E_PASSWORD` | `E2E_STORAGE_STATE_JSON` | `E2E_STORAGE_STATE` |
+| company B | `E2E_B_EMAIL` + `E2E_B_PASSWORD` | `E2E_B_STORAGE_STATE_JSON` | `E2E_B_STORAGE_STATE` |
+| restricted | `E2E_RESTRICTED_EMAIL` + `E2E_RESTRICTED_PASSWORD` | `E2E_RESTRICTED_STORAGE_STATE_JSON` | `E2E_RESTRICTED_STORAGE_STATE` |
+
+The gate requires one of the two for **each** of the three identities and fails the job when any one of them has
+neither. A storage state is a session, not a mock: the browser is still the deployed UI, the backend is still the real
+staging one, and no assertion changes. A storage state secret is JSON text, so the workflow writes it to a file and
+validates that it parses and carries a session before any journey runs; a malformed one fails by name rather than
+producing a browser with no session.
+
+A captured session expires. When it does, the job goes red on a real assertion (no token, or a 401), which is the
+honest outcome; it never passes by skipping.
+
 The read journey opens all three. The write journey opens company A and company B, and uses a third, restricted context of its own for the denial check.
 
 ## Environment, and where each value is used
@@ -44,7 +64,8 @@ The read journey opens all three. The write journey opens company A and company 
 | `E2E_TEMPLATE_ID`, `E2E_FINDING_QUESTION_ID`, `E2E_FINDING_CHOICE_ID` | write journey | the published template and the answer that derives a finding |
 | `E2E_OWNER_MEMBERSHIP_ID` | write journey | the membership the action is assigned to |
 | `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_B_EMAIL`, `E2E_B_PASSWORD`, `E2E_RESTRICTED_EMAIL`, `E2E_RESTRICTED_PASSWORD` | both journeys | the three real sign-ins |
-| `E2E_STORAGE_STATE`, `E2E_B_STORAGE_STATE`, `E2E_RESTRICTED_STORAGE_STATE` | both journeys | alternative to the credentials above, for a run that must not hold a password |
+| `E2E_STORAGE_STATE`, `E2E_B_STORAGE_STATE`, `E2E_RESTRICTED_STORAGE_STATE` | both journeys | a Playwright storage state file, the alternative to the credentials above, for a run that must not hold a password |
+| `E2E_STORAGE_STATE_JSON`, `E2E_B_STORAGE_STATE_JSON`, `E2E_RESTRICTED_STORAGE_STATE_JSON` | the CI job | the same three states as secret text; the workflow writes each to a file and points the matching path variable at it |
 | `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY` | both journeys | the TEST project REST base and its anon key, for the direct PostgREST reads that prove RLS row by row. Read from the environment; nothing is scraped out of a frontend bundle any more. |
 | `E2E_SHOTS` | both journeys | screenshot folder for the evidence |
 | `E2E_NO_RELAY` | both journeys | `1` for the deployed origin, which the backend already allows for CORS |
@@ -79,9 +100,21 @@ The write journey proves A -> B with B's real ids before it writes anything, and
   in the A-to-B direction, and the read journey fails by name rather than pretending one direction covers both.
 - **A restricted account of company A** that genuinely lacks `hse.corrective_actions.manage`.
 
+## Known blocker: the backend refuses the tenant header from the browser
+
+Measured on 2026-12-16 against the deployed backend. Its CORS preflight answers
+`access-control-allow-headers: authorization,content-type` for the deployed UI origin and nothing else
+(`src/cors.ts`, `allowedHeaders`). Any request carrying `x-tenant-id` therefore dies at preflight, and the endpoints
+that require that context cannot be reached from a browser at all: `GET /v1/sites` and `GET /v1/me/capabilities`
+answer `400 invalid_tenant_id` without it and cannot be sent with it.
+
+These journeys are written to pass tenant context in the query string, so they are not affected. The deployed UI is:
+screens that need a site list or the capability envelope cannot load until the backend allows the header. That is a
+backend change (add `x-tenant-id` to `allowedHeaders`), not something this branch can work around.
+
 ## Known fixture blocker: the permission matrix in QA Co 1
 
-Checked on 2026-12-13 with real sessions, before writing any assertion:
+Checked on 2026-12-13 with real sessions, before writing any assertion, and re-measured on 2026-12-16: unchanged.
 
 - `POST /v1/authorize` returns `{"allowed":false}` for **every** permission key tried (`hse.findings.read`,
   `hse.actions.read`, `hse.dashboard.read`, `hse.findings.manage`, `hse.corrective_actions.manage`,

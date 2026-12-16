@@ -40,6 +40,9 @@ jobs:
     # backend and the TEST database with a real signed-in session. Nothing here is mocked.
     #
     # A missing E2E_* secret FAILS this job instead of skipping it: a green run has to mean the release was exercised.
+    # Each of the three identities may sign in with credentials or with a captured storage state; with neither,
+    # the job is red. A storage state is a session, not a mock: the browser is still the deployed UI, the backend is
+    # still the real one, and the assertions are unchanged.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: checks
@@ -64,19 +67,41 @@ jobs:
       E2E_B_FINDING_ID: ${{ secrets.E2E_B_FINDING_ID }}
       E2E_RESTRICTED_EMAIL: ${{ secrets.E2E_RESTRICTED_EMAIL }}
       E2E_RESTRICTED_PASSWORD: ${{ secrets.E2E_RESTRICTED_PASSWORD }}
+      # The same three sessions, captured once as Playwright storage states, for a run that must not hold a password.
+      E2E_STORAGE_STATE_JSON: ${{ secrets.E2E_STORAGE_STATE_JSON }}
+      E2E_B_STORAGE_STATE_JSON: ${{ secrets.E2E_B_STORAGE_STATE_JSON }}
+      E2E_RESTRICTED_STORAGE_STATE_JSON: ${{ secrets.E2E_RESTRICTED_STORAGE_STATE_JSON }}
       E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://sentriq-staging-ui.pages.dev' }}
     steps:
-      - name: Require the staging E2E secrets
+      - name: Require the staging E2E fixtures and a real session for all three identities
         run: |
           set -euo pipefail
           missing=""
-          for v in E2E_EMAIL E2E_PASSWORD E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL \
+          # Fixtures: no alternative route exists for these, so a missing one is red by itself.
+          for v in E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL \
                    E2E_TENANT_ID E2E_TENANT_B_ID E2E_SITE_ID E2E_TEMPLATE_ID E2E_FINDING_QUESTION_ID \
                    E2E_FINDING_CHOICE_ID E2E_OWNER_MEMBERSHIP_ID E2E_B_ACTION_ID E2E_A_FINDING_ID \
-                   E2E_A_ACTION_ID E2E_B_FINDING_ID E2E_B_EMAIL E2E_B_PASSWORD E2E_RESTRICTED_EMAIL \
-                   E2E_RESTRICTED_PASSWORD; do
+                   E2E_A_ACTION_ID E2E_B_FINDING_ID; do
             [ -n "${!v:-}" ] || missing="$missing $v"
           done
+          # Each identity needs one REAL session: its credentials, or a captured storage state.
+          # Two routes, never a third: with neither present the job fails, exactly as a missing
+          # secret always did. There is no warning path and no skip.
+          require_session() {
+            label="$1"; email="$2"; password="$3"; state="$4"
+            if [ -n "${!state:-}" ]; then
+              echo "session for $label: captured storage state"
+              return 0
+            fi
+            if [ -n "${!email:-}" ] && [ -n "${!password:-}" ]; then
+              echo "session for $label: credentials"
+              return 0
+            fi
+            missing="$missing session:$label(needs $email+$password or $state)"
+          }
+          require_session "companyA" E2E_EMAIL E2E_PASSWORD E2E_STORAGE_STATE_JSON
+          require_session "companyB" E2E_B_EMAIL E2E_B_PASSWORD E2E_B_STORAGE_STATE_JSON
+          require_session "restricted" E2E_RESTRICTED_EMAIL E2E_RESTRICTED_PASSWORD E2E_RESTRICTED_STORAGE_STATE_JSON
           if [ -n "$missing" ]; then
             echo "::error title=Staging E2E blocked::Missing repository secret(s):$missing. The release is NOT covered by this run."
             exit 1
@@ -99,6 +124,25 @@ jobs:
           sleep 2
           pnpm test:e2e
           pnpm test:e2e:published
+      - name: Materialise the captured sessions
+        # A storage state secret is JSON text; the journeys take a path. A malformed one fails here,
+        # by name, instead of producing a browser with no session and a confusing assertion later.
+        run: |
+          set -euo pipefail
+          write_state() {
+            name="$1"; json="$2"; target="$3"
+            [ -n "$json" ] || return 0
+            printf '%s' "$json" > "$RUNNER_TEMP/$name.json"
+            if ! node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!Array.isArray(s.origins)||s.origins.length===0||!Array.isArray(s.origins[0].localStorage)||s.origins[0].localStorage.length===0)process.exit(1);' "$RUNNER_TEMP/$name.json"; then
+              echo "::error title=Bad storage state::$target is not a Playwright storage state with a session"
+              exit 1
+            fi
+            echo "$target=$RUNNER_TEMP/$name.json" >> "$GITHUB_ENV"
+            echo "wrote the session file for $target"
+          }
+          write_state session-a "${E2E_STORAGE_STATE_JSON:-}" E2E_STORAGE_STATE
+          write_state session-b "${E2E_B_STORAGE_STATE_JSON:-}" E2E_B_STORAGE_STATE
+          write_state session-r "${E2E_RESTRICTED_STORAGE_STATE_JSON:-}" E2E_RESTRICTED_STORAGE_STATE
       - name: Findings and actions journey (writes real TEST data)
         env:
           E2E_NO_RELAY: "1"
