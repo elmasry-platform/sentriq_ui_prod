@@ -5,6 +5,7 @@ import './sentriq.css'
 import './sentriq-polish.css'
 import './home.css'
 import './sentriq-workspace.css'
+import './journey.css'
 
 export const metadata: Metadata = {
   title: {

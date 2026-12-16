@@ -1,0 +1,6482 @@
+[
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "موقع"
+  },
+  {
+    "key": null,
+    "en": "Finding",
+    "ar": "ملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Corrective Action",
+    "ar": "إجراء تصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Inspection",
+    "ar": "تفتيش"
+  },
+  {
+    "key": null,
+    "en": "Person",
+    "ar": "فرد"
+  },
+  {
+    "key": null,
+    "en": "SaaS Platform Governance",
+    "ar": "حوكمة وإدارة المنصة"
+  },
+  {
+    "key": null,
+    "en": "Platform navigation",
+    "ar": "تنقل المنصة"
+  },
+  {
+    "key": null,
+    "en": "Platform Overview",
+    "ar": "نظرة عامة على المنصة"
+  },
+  {
+    "key": null,
+    "en": "Companies",
+    "ar": "الشركات المشتركة"
+  },
+  {
+    "key": null,
+    "en": "Platform Operators",
+    "ar": "مشغّلو المنصة"
+  },
+  {
+    "key": null,
+    "en": "Platform Invitations",
+    "ar": "دعوات المنصة"
+  },
+  {
+    "key": null,
+    "en": "Platform Access",
+    "ar": "صلاحيات وحوكمة المنصة"
+  },
+  {
+    "key": null,
+    "en": "Tenant Context Boundary",
+    "ar": "عزل بيئات الشركات"
+  },
+  {
+    "key": null,
+    "en": "Platform Administration governs tenant provisioning and entitlements separately from daily company HSE operations.",
+    "ar": "تُدار الشركات والاشتراكات هنا بمعزل تام عن العمليات اليومية للسلامة داخل كل شركة."
+  },
+  {
+    "key": null,
+    "en": "Company Control",
+    "ar": "إدارة الشركة"
+  },
+  {
+    "key": null,
+    "en": "Company navigation",
+    "ar": "تنقل الشركة"
+  },
+  {
+    "key": null,
+    "en": "Company Home",
+    "ar": "الرئيسية للشركة"
+  },
+  {
+    "key": null,
+    "en": "Operational Structure",
+    "ar": "الهيكل التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Structure navigation",
+    "ar": "تنقل الهيكل"
+  },
+  {
+    "key": null,
+    "en": "Sites",
+    "ar": "المواقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "القوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Governance",
+    "ar": "الحوكمة والصلاحيات"
+  },
+  {
+    "key": null,
+    "en": "Governance navigation",
+    "ar": "تنقل الحوكمة"
+  },
+  {
+    "key": null,
+    "en": "Company Access",
+    "ar": "صلاحيات الشركة"
+  },
+  {
+    "key": null,
+    "en": "Module Availability",
+    "ar": "إتاحة الوحدات"
+  },
+  {
+    "key": null,
+    "en": "Open HSE Workspace",
+    "ar": "فتح مساحة عمل HSE"
+  },
+  {
+    "key": null,
+    "en": "HSE Command",
+    "ar": "قيادة السلامة HSE"
+  },
+  {
+    "key": null,
+    "en": "HSE overview navigation",
+    "ar": "تنقل السلامة"
+  },
+  {
+    "key": null,
+    "en": "HSE Overview",
+    "ar": "نظرة عامة على HSE"
+  },
+  {
+    "key": null,
+    "en": "Forms & Execution",
+    "ar": "النماذج والتفتيش الميداني"
+  },
+  {
+    "key": null,
+    "en": "HSE operations navigation",
+    "ar": "عمليات التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Forms Library",
+    "ar": "مكتبة القوالب العامة"
+  },
+  {
+    "key": null,
+    "en": "Company Forms",
+    "ar": "نماذج الشركة"
+  },
+  {
+    "key": null,
+    "en": "Inspections",
+    "ar": "عمليات التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Follow-Up & Closure",
+    "ar": "المتابعة والإغلاق"
+  },
+  {
+    "key": null,
+    "en": "HSE follow-up navigation",
+    "ar": "الملاحظات والإجراءات"
+  },
+  {
+    "key": null,
+    "en": "Findings",
+    "ar": "الملاحظات المرصودة"
+  },
+  {
+    "key": null,
+    "en": "Corrective Actions",
+    "ar": "الإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "Reports & Exports",
+    "ar": "التقارير والتصدير"
+  },
+  {
+    "key": null,
+    "en": "Roadmap Phases",
+    "ar": "مراحل قادمة"
+  },
+  {
+    "key": null,
+    "en": "Planned modules",
+    "ar": "وحدات مخططة"
+  },
+  {
+    "key": null,
+    "en": "Hazards & Risk",
+    "ar": "المخاطر والتقييم"
+  },
+  {
+    "key": null,
+    "en": "Planned",
+    "ar": "مخطط"
+  },
+  {
+    "key": null,
+    "en": "Incident Management",
+    "ar": "إدارة الحوادث"
+  },
+  {
+    "key": null,
+    "en": "Planned",
+    "ar": "مخطط"
+  },
+  {
+    "key": null,
+    "en": "Toggle navigation menu",
+    "ar": "فتح قائمة التنقل"
+  },
+  {
+    "key": null,
+    "en": "Workspace switcher",
+    "ar": "مبدّل مساحات العمل"
+  },
+  {
+    "key": null,
+    "en": "Platform",
+    "ar": "المنصة"
+  },
+  {
+    "key": null,
+    "en": "Company",
+    "ar": "الشركة"
+  },
+  {
+    "key": null,
+    "en": "HSE",
+    "ar": "السلامة HSE"
+  },
+  {
+    "key": null,
+    "en": "Active tenant company",
+    "ar": "الشركة النشطة"
+  },
+  {
+    "key": null,
+    "en": "Active isolated tenant context",
+    "ar": "نطاق الشركة النشط والمعزول"
+  },
+  {
+    "key": null,
+    "en": "Search records",
+    "ar": "البحث في السجلات"
+  },
+  {
+    "key": null,
+    "en": "Search IDs, sites, people",
+    "ar": "بحث بالرمز أو الموقع أو الفرد"
+  },
+  {
+    "key": null,
+    "en": "Language selector",
+    "ar": "اختيار اللغة"
+  },
+  {
+    "key": null,
+    "en": "Prototype Review Utility",
+    "ar": "أداة مراجعة النموذج"
+  },
+  {
+    "key": null,
+    "en": "Session & Sign-In Entry",
+    "ar": "صفحة الجلسة وتسجيل الدخول"
+  },
+  {
+    "key": null,
+    "en": "Company",
+    "ar": "الشركة"
+  },
+  {
+    "key": null,
+    "en": "Tenant scope",
+    "ar": "نطاق الشركة"
+  },
+  {
+    "key": null,
+    "en": "Scope",
+    "ar": "النطاق"
+  },
+  {
+    "key": null,
+    "en": "Close menu",
+    "ar": "إغلاق القائمة"
+  },
+  {
+    "key": null,
+    "en": "Quick search",
+    "ar": "البحث السريع"
+  },
+  {
+    "key": null,
+    "en": "Search ${scope.company.name} (${scope.company.code}) records...",
+    "ar": "ابحث في سجلات ${scope.company.nameAr} (${scope.company.code})..."
+  },
+  {
+    "key": null,
+    "en": "Type an ID (e.g. FND-001, ACT-039, INS-2026-015), site name, or person name. Results are strictly isolated to the active tenant.",
+    "ar": "اكتب رمز السجل (مثل FND-001 أو ACT-039) أو اسم الموقع أو الموظف. النتائج معزولة حصرياً للشركة النشطة."
+  },
+  {
+    "key": null,
+    "en": "No matching records in current tenant.",
+    "ar": "لا توجد سجلات مطابقة في الشركة الحالية."
+  },
+  {
+    "key": null,
+    "en": "Isolated Evaluation Utility",
+    "ar": "أداة تقييم ومراجعة معزولة"
+  },
+  {
+    "key": null,
+    "en": "SENTRIQ Prototype Review Panel",
+    "ar": "لوحة مراجعة نموذج SENTRIQ"
+  },
+  {
+    "key": null,
+    "en": "Hidden in normal customer mode. Toggle anytime via Alt+R or the user menu.",
+    "ar": "مخفية في وضع العميل الفعلي. يمكن فتحها أو إخفاؤها عبر Alt+R أو قائمة المستخدم."
+  },
+  {
+    "key": null,
+    "en": "Close review utility",
+    "ar": "إغلاق لوحة المراجعة"
+  },
+  {
+    "key": null,
+    "en": "Frontend Simulation Boundary",
+    "ar": "حدود المحاكاة المحلية"
+  },
+  {
+    "key": null,
+    "en": "All role permissions, tenant boundaries, file evidence, and invitations are simulated locally in browser localStorage (key: sentriq_enterprise_prototype_v2). Not production RBAC.",
+    "ar": "جميع الصلاحيات وعزل الشركات والمرفقات والدعوات محاكاة محلياً في المتصفح فقط وليست نظام صلاحيات خادم إنتاجي."
+  },
+  {
+    "key": null,
+    "en": "Active Tenant Context (Isolation Test)",
+    "ar": "الشركة النشطة (اختبار عزل البيانات)"
+  },
+  {
+    "key": null,
+    "en": "Switch Simulated Persona (7 Locked Roles)",
+    "ar": "تبديل الدور المحاكى (7 أدوار معتمدة)"
+  },
+  {
+    "key": null,
+    "en": "Reset Demo Data",
+    "ar": "إعادة ضبط البيانات التجريبية"
+  },
+  {
+    "key": null,
+    "en": "Return to Customer View",
+    "ar": "العودة لواجهة العميل"
+  },
+  {
+    "key": "critical",
+    "en": "Critical",
+    "ar": "حرج"
+  },
+  {
+    "key": "high",
+    "en": "High",
+    "ar": "عالٍ"
+  },
+  {
+    "key": "medium",
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  {
+    "key": "low",
+    "en": "Low",
+    "ar": "منخفض"
+  },
+  {
+    "key": "complete",
+    "en": "Complete",
+    "ar": "مكتمل"
+  },
+  {
+    "key": "completed",
+    "en": "Completed",
+    "ar": "مكتمل"
+  },
+  {
+    "key": "closed",
+    "en": "Closed",
+    "ar": "مُغلق"
+  },
+  {
+    "key": "active",
+    "en": "Active",
+    "ar": "نشط"
+  },
+  {
+    "key": "published",
+    "en": "Published",
+    "ar": "منشور"
+  },
+  {
+    "key": "enabled",
+    "en": "Enabled",
+    "ar": "مُفعّل"
+  },
+  {
+    "key": "accepted",
+    "en": "Accepted",
+    "ar": "مقبول"
+  },
+  {
+    "key": "in_progress",
+    "en": "In progress",
+    "ar": "قيد التنفيذ"
+  },
+  {
+    "key": "under_review",
+    "en": "Under review",
+    "ar": "قيد المراجعة"
+  },
+  {
+    "key": "closure_requested",
+    "en": "Closure requested",
+    "ar": "طلب إغلاق"
+  },
+  {
+    "key": "open",
+    "en": "Open",
+    "ar": "مفتوح"
+  },
+  {
+    "key": "draft",
+    "en": "Draft",
+    "ar": "مسودة"
+  },
+  {
+    "key": "pending",
+    "en": "Pending",
+    "ar": "معلّق"
+  },
+  {
+    "key": "commissioning",
+    "en": "Commissioning",
+    "ar": "قيد التهيئة"
+  },
+  {
+    "key": "queued",
+    "en": "Queued",
+    "ar": "مجدول"
+  },
+  {
+    "key": "action_needed",
+    "en": "Action needed",
+    "ar": "يتطلب إجراء"
+  },
+  {
+    "key": "overdue",
+    "en": "Overdue",
+    "ar": "متأخر"
+  },
+  {
+    "key": "expired",
+    "en": "Expired",
+    "ar": "منتهي الصلاحية"
+  },
+  {
+    "key": "revoked",
+    "en": "Revoked",
+    "ar": "ملغى"
+  },
+  {
+    "key": "suspended",
+    "en": "Suspended",
+    "ar": "موقوف"
+  },
+  {
+    "key": "deactivated",
+    "en": "Deactivated",
+    "ar": "معطّل"
+  },
+  {
+    "key": "disabled",
+    "en": "Disabled",
+    "ar": "غير مفعّل"
+  },
+  {
+    "key": "archived",
+    "en": "Archived",
+    "ar": "مؤرشف"
+  },
+  {
+    "key": "planned",
+    "en": "Planned",
+    "ar": "مخطط"
+  },
+  {
+    "key": "open",
+    "en": "Open",
+    "ar": "مفتوح"
+  },
+  {
+    "key": "in_progress",
+    "en": "In progress",
+    "ar": "قيد التنفيذ"
+  },
+  {
+    "key": "closure_requested",
+    "en": "Closure req.",
+    "ar": "طلب إغلاق"
+  },
+  {
+    "key": "closed",
+    "en": "Closed",
+    "ar": "مُغلق"
+  },
+  {
+    "key": null,
+    "en": "Local prototype simulation — not stored on external server",
+    "ar": "محاكاة محلية في النموذج — غير مخزنة على خادم خارجي"
+  },
+  {
+    "key": null,
+    "en": "Close dialog",
+    "ar": "إغلاق النافذة"
+  },
+  {
+    "key": "platform_owner",
+    "en": "Kareem El-Masry",
+    "ar": "كريم المصري"
+  },
+  {
+    "key": "platform_owner",
+    "en": "Platform Owner",
+    "ar": "مالك المنصة"
+  },
+  {
+    "key": "platform_owner",
+    "en": "Full SaaS governance across tenants, entitlements, invitations, and platform operators. Sole role authorized to add or deactivate Subowners.",
+    "ar": "صلاحية كاملة لإدارة المنصة والشركات والاشتراكات والدعوات، والدور الوحيد المخوّل بإضافة أو تعطيل مشغّلي المنصة الفرعيين."
+  },
+  {
+    "key": "platform_subowner",
+    "en": "Salma Nabil",
+    "ar": "سلمى نبيل"
+  },
+  {
+    "key": "platform_subowner",
+    "en": "Platform Subowner",
+    "ar": "مشغّل منصة مفوّض"
+  },
+  {
+    "key": "platform_subowner",
+    "en": "Delegated platform operations across tenants and invitations; cannot provision or deactivate Platform Subowners.",
+    "ar": "إدارة تشغيلية مفوّضة للشركات والدعوات على مستوى المنصة؛ لا يمكنه إضافة أو تعطيل مشغّلي المنصة الفرعيين."
+  },
+  {
+    "key": "company_superadmin",
+    "en": "Ahmed Hassan",
+    "ar": "أحمد حسن"
+  },
+  {
+    "key": "company_superadmin",
+    "en": "Company Superadmin",
+    "ar": "المدير الأعلى للشركة"
+  },
+  {
+    "key": "company_superadmin",
+    "en": "Full tenant authority within Northstar Mining (NSM-01): sites, org units, workforce, engagements, access delegation, and HSE oversight.",
+    "ar": "صلاحية كاملة داخل شركة نورث ستار للتعدين (NSM-01): المواقع، الوحدات التنظيمية، القوى العاملة، الصلاحيات، وإشراف HSE."
+  },
+  {
+    "key": "company_admin",
+    "en": "Layla Mansour",
+    "ar": "ليلى منصور"
+  },
+  {
+    "key": "company_admin",
+    "en": "Company Admin (Delegated)",
+    "ar": "مسؤول شركة (نطاق مفوّض)"
+  },
+  {
+    "key": "company_admin",
+    "en": "Operates strictly within delegated envelope (Plant North & Concentrator 2); cannot activate/suspend users, publish forms, or override task-level explicit denies.",
+    "ar": "تعمل ضمن النطاق المفوّض فقط (المصنع الشمالي والمكثّف 2)؛ لا يمكنها تفعيل أو إيقاف المستخدمين أو نشر النماذج."
+  },
+  {
+    "key": "inspector",
+    "en": "Nour Samir",
+    "ar": "نور سمير"
+  },
+  {
+    "key": "inspector",
+    "en": "Field HSE Inspector",
+    "ar": "مفتش سلامة ميداني"
+  },
+  {
+    "key": "inspector",
+    "en": "Executes assigned site inspections, captures field evidence, and flags non-compliant observations; no tenant governance controls.",
+    "ar": "تنفيذ جولات التفتيش الميدانية المكلّفة وتوثيق الأدلة ورصد الملاحظات؛ بدون صلاحيات إدارة الشركة."
+  },
+  {
+    "key": "action_assignee",
+    "en": "Omar Khaled",
+    "ar": "عمر خالد"
+  },
+  {
+    "key": "action_assignee",
+    "en": "Corrective Action Assignee",
+    "ar": "مسؤول تنفيذ الإجراء التصحيحي"
+  },
+  {
+    "key": "action_assignee",
+    "en": "Maintenance Supervisor executing assigned corrective work and submitting closure requests; cannot self-approve closure. Holds supervisor notes-only access on assigned contractors.",
+    "ar": "مشرف صيانة ينفّذ الإجراءات التصحيحية المكلّف بها ويقدّم طلبات الإغلاق؛ لا يمكنه اعتماد إغلاق إجرائه ذاتياً."
+  },
+  {
+    "key": "closure_reviewer",
+    "en": "Mariam Ali",
+    "ar": "مريم علي"
+  },
+  {
+    "key": "closure_reviewer",
+    "en": "HSE Closure Reviewer",
+    "ar": "مراجع اعتماد الإغلاق (HSE)"
+  },
+  {
+    "key": "closure_reviewer",
+    "en": "Independent HSE Manager verifying completion evidence on closure requests; approves closure or returns to assignee with a mandatory reason.",
+    "ar": "مديرة سلامة مستقلة تتحقق من أدلة الإنجاز في طلبات الإغلاق؛ تعتمد الإغلاق أو تعيده مع سبب إلزامي."
+  },
+  {
+    "key": "title",
+    "en": "Forklift & Mobile Plant Pre-Use Check",
+    "ar": "فحص ما قبل التشغيل للرافعات الشوكية والمعدات المتنقلة"
+  },
+  {
+    "key": "summary",
+    "en": "Shift-start walkaround verifying hydraulic hoses, mast locks, service brakes, reverse alarms, and operator restraint.",
+    "ar": "فحص ميداني قبل بدء الوردية للتحقق من الخراطيم الهيدروليكية والمكابح وأجهزة الإنذار وحزام المشغّل."
+  },
+  {
+    "key": "typicalUsers",
+    "en": "Mobile Plant Operators, Yard Supervisors, Field HSE Inspectors",
+    "ar": "مشغّلو المعدات، مشرفو الساحات، مفتشو السلامة"
+  },
+  {
+    "key": "title",
+    "en": "Hydraulics, Forks & Mast Integrity",
+    "ar": "سلامة النظام الهيدروليكي والشوكات والصاري"
+  },
+  {
+    "key": "description",
+    "en": "Visual walkaround before energizing the equipment.",
+    "ar": "فحص بصري كامل قبل تشغيل المعدة."
+  },
+  {
+    "key": "prompt",
+    "en": "Are hydraulic hoses, mast cylinders, and fittings free from active leaks or abrasion?",
+    "ar": "هل الخراطيم الهيدروليكية وأسطوانات الصاري والوصلات خالية من التسريبات أو التآكل؟"
+  },
+  {
+    "key": "help",
+    "en": "Inspect beneath carriage and around lift cylinder seals.",
+    "ar": "افحص أسفل العربة وحول موانع تسرب أسطوانة الرفع."
+  },
+  {
+    "key": "prompt",
+    "en": "Are forks straight, free of structural cracks, and locked with positioning pins?",
+    "ar": "هل الشوكات مستقيمة وخالية من الشقوق ومثبتة بدبابيس الأمان؟"
+  },
+  {
+    "key": "title",
+    "en": "Controls, Warning Devices & Meter Log",
+    "ar": "أجهزة التحكم والإنذار وقراءة العداد"
+  },
+  {
+    "key": "prompt",
+    "en": "Do service brakes, parking brake, horn, and reverse strobe/alarm operate properly?",
+    "ar": "هل تعمل مكابح الخدمة ومكبح التوقف والمنبه وجرس الرجوع للخلف بكفاءة؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Equipment fleet ID and shift-start hour-meter reading",
+    "ar": "رقم المعدة في الأسطول وقراءة عداد الساعات بداية الوردية"
+  },
+  {
+    "key": "prompt",
+    "en": "Equipment condition photo (local prototype preview)",
+    "ar": "صورة حالة المعدة (معاينة محلية تجريبية)"
+  },
+  {
+    "key": "title",
+    "en": "Compressed Gas Cylinders Storage & Restraint",
+    "ar": "تخزين وتثبيت أسطوانات الغاز المضغوط"
+  },
+  {
+    "key": "summary",
+    "en": "Confirm upright dual-chain restraint, valve protection caps, oxidizer/fuel segregation, and hazard signage.",
+    "ar": "التحقق من التثبيت الرأسي المزدوج وأغطية الصمامات وفصل الغازات المؤكسدة عن الوقود واللوحات التحذيرية."
+  },
+  {
+    "key": "typicalUsers",
+    "en": "Maintenance Technicians, Fabrication Supervisors, HSE Officers",
+    "ar": "فنيو الصيانة، مشرفو الورش، مسؤولو السلامة"
+  },
+  {
+    "key": "title",
+    "en": "Restraint, Caps & Segregation",
+    "ar": "التثبيت وأغطية الحماية والفصل الآمن"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all cylinders secured upright with dual steel chains or rigid brackets?",
+    "ar": "هل جميع الأسطوانات مثبتة عمودياً بسلاسل فولاذية مزدوجة أو حوامل صلبة؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Are oxygen cylinders separated from fuel-gas cylinders by at least 6m or a 30-min fire barrier?",
+    "ar": "هل أسطوانات الأكسجين مفصولة عن غازات الوقود بمسافة 6 أمتار أو حاجز مقاوم للحريق؟"
+  },
+  {
+    "key": "title",
+    "en": "Flammable Liquids & Bunded Cabinet Inspection",
+    "ar": "فحص السوائل القابلة للاشتعال وخزائن الاحتواء الثانوي"
+  },
+  {
+    "key": "summary",
+    "en": "Verify FM-approved cabinets, secondary spill sumps, bonding/grounding straps, and ignition source clearance.",
+    "ar": "فحص خزائن السلامة المعتمدة وأحواض الاحتواء الثانوي ووصلات التأريض وإبعاد مصادر الاشتعال."
+  },
+  {
+    "key": "typicalUsers",
+    "en": "Warehouse Leads, Reagent Bay Supervisors, HSE Inspectors",
+    "ar": "مسؤولو المستودعات، مشرفو مناطق الكواشف، مفتشو السلامة"
+  },
+  {
+    "key": "title",
+    "en": "Containment & Static Bonding",
+    "ar": "الاحتواء والتأريض الاستاتيكي"
+  },
+  {
+    "key": "prompt",
+    "en": "Are dispensing drums connected to verified static grounding and bonding clamps?",
+    "ar": "هل براميل التفريغ متصلة بمشابك تأريض وتفريغ شحنات سليمة؟"
+  },
+  {
+    "key": "title",
+    "en": "Portable Power Tools & Guarding Check",
+    "ar": "فحص العدد الكهربائية المحمولة وواقيات الحماية"
+  },
+  {
+    "key": "summary",
+    "en": "Inspect wheel guards, dead-man switches, cord insulation, RCD/GFCI protection, and quarterly inspection tags.",
+    "ar": "فحص واقيات الأقراص ومفاتيح الفصل التلقائي وعزل الكابلات وبطاقات الفحص الدوري."
+  },
+  {
+    "key": "typicalUsers",
+    "en": "Workshop Foremen, Mechanical Maintenance Crews",
+    "ar": "رؤساء الورش، فرق الصيانة الميكانيكية"
+  },
+  {
+    "key": "title",
+    "en": "Guards, Cords & RCD Protection",
+    "ar": "الواقيات والكابلات وحماية التيار المتبقي"
+  },
+  {
+    "key": "prompt",
+    "en": "Are rotating guards and dead-man triggers intact without bypass modifications?",
+    "ar": "هل واقيات الدوران ومفاتيح الأمان سليمة وبدون أي تعطيل؟"
+  },
+  {
+    "key": "title",
+    "en": "Chemical Hazard Communication & Emergency Wash",
+    "ar": "التواصل بشأن المخاطر الكيميائية ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "summary",
+    "en": "Verify current GHS container labeling, accessible SDS binders, PPE station stock, and eyewash/shower flow.",
+    "ar": "التحقق من ملصقات GHS وبطاقات بيانات السلامة وتوفر معدات الوقاية وتدفق محطات غسل العين."
+  },
+  {
+    "key": "typicalUsers",
+    "en": "Assay Lab Supervisors, Chemical Storage Leads, HSE Officers",
+    "ar": "مشرفو المختبرات، مسؤولو المخازن الكيميائية، ضباط السلامة"
+  },
+  {
+    "key": "title",
+    "en": "GHS Labeling, SDS & Eyewash Readiness",
+    "ar": "ملصقات GHS وبيانات السلامة وجاهزية غسل العين"
+  },
+  {
+    "key": "prompt",
+    "en": "Does plumbed emergency eyewash deliver continuous tepid flow above minimum gauge threshold?",
+    "ar": "هل توفر محطة غسل العين الطارئة تدفقاً مستمراً فوق الحد الأدنى المعتمد؟"
+  },
+  {
+    "key": "title",
+    "en": "Site Access & Employer Verification",
+    "ar": "تصريح دخول الموقع والتحقق من جهة العمل"
+  },
+  {
+    "key": "description",
+    "en": "Completed for every contractor or visitor before entry to active mining and processing zones.",
+    "ar": "يُستكمل لكل عامل مقاول أو زائر قبل دخول مناطق التعدين والمعالجة النشطة."
+  },
+  {
+    "key": "prompt",
+    "en": "Worker full name and national / badge ID",
+    "ar": "اسم العامل الكامل ورقم الهوية أو البطاقة"
+  },
+  {
+    "key": "help",
+    "en": "Match against gate security manifest.",
+    "ar": "طابق البيانات مع سجل أمن البوابة."
+  },
+  {
+    "key": "prompt",
+    "en": "Engagement classification",
+    "ar": "تصنيف الارتباط الوظيفي"
+  },
+  {
+    "key": "prompt",
+    "en": "Has mandatory site HSE orientation been completed within the last 12 months?",
+    "ar": "هل أتمّ العامل التوجيه الإلزامي للسلامة بالموقع خلال آخر 12 شهراً؟"
+  },
+  {
+    "key": "title",
+    "en": "Task Hazards & Critical Controls",
+    "ar": "مخاطر المهمة والضوابط الحرجة"
+  },
+  {
+    "key": "description",
+    "en": "Identify high-consequence hazards on the assigned work order and verify physical controls.",
+    "ar": "تحديد المخاطر عالية الأثر في أمر العمل والتحقق من الضوابط الميدانية."
+  },
+  {
+    "key": "prompt",
+    "en": "High-risk activities on the current work order",
+    "ar": "الأنشطة عالية الخطورة المرتبطة بالمهمة الحالية"
+  },
+  {
+    "key": "help",
+    "en": "Select all activities applicable to today’s shift scope.",
+    "ar": "اختر جميع الأنشطة المنطبقة على نطاق عمل الوردية الحالية."
+  },
+  {
+    "key": "prompt",
+    "en": "Work area & permit board photo verification",
+    "ar": "صورة التحقق من منطقة العمل ولوحة التصاريح"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all required permits and physical energy isolations verified in place?",
+    "ar": "هل تم التحقق ميدانياً من جميع التصاريح وعوازل الطاقة المطلوبة؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Internal Supervisor field remarks",
+    "ar": "ملاحظات المشرف الداخلي الميدانية"
+  },
+  {
+    "key": "title",
+    "en": "Emergency Protocol & Sign-Off",
+    "ar": "إقرار إجراءات الطوارئ والتوقيع"
+  },
+  {
+    "key": "prompt",
+    "en": "Worker confirms understanding of muster points, radio channel 4 emergency call, and stop-work authority",
+    "ar": "يقرّ العامل بمعرفة نقاط التجمع وقناة الطوارئ اللاسلكية رقم 4وصلاحية إيقاف العمل غير الآمن"
+  },
+  {
+    "key": "prompt",
+    "en": "Induction validation date",
+    "ar": "تاريخ اعتماد التوجيه الميداني"
+  },
+  {
+    "key": "name",
+    "en": "Northstar Mining",
+    "ar": "نورث ستار للتعدين"
+  },
+  {
+    "key": "industry",
+    "en": "Mining & Mineral Processing",
+    "ar": "التعدين ومعالجة المعادن"
+  },
+  {
+    "key": "region",
+    "en": "Northern Industrial Corridor",
+    "ar": "الممر الصناعي الشمالي"
+  },
+  {
+    "key": "name",
+    "en": "Al-Jazira Industrial Logistics",
+    "ar": "الجزيرة للخدمات اللوجستية الصناعية"
+  },
+  {
+    "key": "industry",
+    "en": "Port Warehousing & Heavy Fleet",
+    "ar": "المستودعات المينائية والأسطول الثقيل"
+  },
+  {
+    "key": "region",
+    "en": "Jeddah Port Logistics Zone",
+    "ar": "منطقة ميناء جدة اللوجستية"
+  },
+  {
+    "key": "name",
+    "en": "Plant North",
+    "ar": "المصنع الشمالي"
+  },
+  {
+    "key": "location",
+    "en": "Sector A · Primary Processing & Shaft 3 Bay",
+    "ar": "القطاع أ · المعالجة الرئيسية وعنبر البئر 3"
+  },
+  {
+    "key": "name",
+    "en": "Pit B",
+    "ar": "المنجم المكشوف ب"
+  },
+  {
+    "key": "location",
+    "en": "Open Pit Bench 4 · Haul Road & Crusher Intake",
+    "ar": "المصطبة 4 · طريق النقل ومدخل الكسارة"
+  },
+  {
+    "key": "name",
+    "en": "Concentrator 2",
+    "ar": "وحدة التركيز 2"
+  },
+  {
+    "key": "location",
+    "en": "Flotation Circuit & Grinding Mill Complex",
+    "ar": "دائرة التعويم ومجمع طواحين الخام"
+  },
+  {
+    "key": "name",
+    "en": "Lab Block C",
+    "ar": "مبنى المختبرات ج"
+  },
+  {
+    "key": "location",
+    "en": "Metallurgical Assay & Acid Digestion Wing",
+    "ar": "مختبر التحليل المعدني وجناح الهضم الحمضي"
+  },
+  {
+    "key": "name",
+    "en": "Logistics Yard",
+    "ar": "ساحة الإمداد واللوجستيات"
+  },
+  {
+    "key": "location",
+    "en": "East Reagent Yard, Heavy Spares & Dispatch Gate",
+    "ar": "ساحة الكواشف الشرقية وبوابة الشحن"
+  },
+  {
+    "key": "name",
+    "en": "Port Terminal East",
+    "ar": "محطة الميناء الشرقية"
+  },
+  {
+    "key": "location",
+    "en": "Berth 14 Container & Bulk Handling Apron",
+    "ar": "رصيف 14 لمناولة الحاويات والبضائع السائبة"
+  },
+  {
+    "key": "name",
+    "en": "Cold Chain Hub 4",
+    "ar": "مركز السلسلة المبردة 4"
+  },
+  {
+    "key": "location",
+    "en": "South Bonded Zone · Ammonia Chiller Plant",
+    "ar": "المنطقة الجمركية الجنوبية · محطة التبريد"
+  },
+  {
+    "key": "name",
+    "en": "Extraction & Haulage",
+    "ar": "الاستخراج والنقل الثقيل"
+  },
+  {
+    "key": "description",
+    "en": "Open-pit bench excavation, haul truck dispatch, and primary crusher feed.",
+    "ar": "حفر المصاطب وتشغيل شاحنات النقل وتغذية الكسارة الأولية."
+  },
+  {
+    "key": "name",
+    "en": "Mineral Processing",
+    "ar": "معالجة وتركيز الخامات"
+  },
+  {
+    "key": "description",
+    "en": "Milling, flotation circuits, thickeners, and concentrate filtration.",
+    "ar": "الطحن ودوائر التعويم والمكثفات وترشيح المركزات."
+  },
+  {
+    "key": "name",
+    "en": "Fixed Plant Maintenance",
+    "ar": "صيانة المنشآت الثابتة"
+  },
+  {
+    "key": "description",
+    "en": "Mechanical fabrication, welding bays, conveyors, and slurry pump overhaul.",
+    "ar": "التصنيع الميكانيكي وعنابر اللحام والسيور الناقلة ومضخات الملاط."
+  },
+  {
+    "key": "name",
+    "en": "Electrical & Instrumentation",
+    "ar": "الكهرباء والأجهزة الدقيقة"
+  },
+  {
+    "key": "description",
+    "en": "Substations, HV switchgear, gas detection loops, and PLC control rooms.",
+    "ar": "المحطات الفرعية ولوحات الجهد العالي وأنظمة كشف الغاز."
+  },
+  {
+    "key": "name",
+    "en": "Assay & Metallurgy Lab",
+    "ar": "مختبر التحليل والمعادن"
+  },
+  {
+    "key": "description",
+    "en": "Sample preparation, fire assay furnaces, and wet chemical analysis.",
+    "ar": "تجهيز العينات وأفران التحليل الحراري والتحليل الكيميائي."
+  },
+  {
+    "key": "name",
+    "en": "Chemical & Reagent Storage",
+    "ar": "تخزين الكواشف والمواد الكيميائية"
+  },
+  {
+    "key": "description",
+    "en": "Bulk reagent tanks, bunded flammable cabinets, and SDS governance.",
+    "ar": "خزانات الكواشف وخزائن المواد القابلة للاشتعال وحوكمة بيانات السلامة."
+  },
+  {
+    "key": "name",
+    "en": "Warehouse & Dispatch",
+    "ar": "المستودعات والإمداد"
+  },
+  {
+    "key": "description",
+    "en": "Critical spares warehousing, receiving bays, and outbound concentrate staging.",
+    "ar": "تخزين قطع الغيار الحرجة وأرصفة الاستلام والشحن."
+  },
+  {
+    "key": "name",
+    "en": "Heavy Fleet Operations",
+    "ar": "تشغيل وصيانة الأسطول المتنقل"
+  },
+  {
+    "key": "description",
+    "en": "Forklifts, cranes, loaders, and mobile service equipment.",
+    "ar": "الرافعات الشوكية والكرينات واللوادر ومعدات الخدمة المتنقلة."
+  },
+  {
+    "key": "name",
+    "en": "Site HSE & Emergency Response",
+    "ar": "السلامة المهنية والاستجابة للطوارئ"
+  },
+  {
+    "key": "description",
+    "en": "Field safety inspections, permit-to-work audits, and rescue readiness.",
+    "ar": "التفتيش الميداني وتدقيق تصاريح العمل وجاهزية الطوارئ."
+  },
+  {
+    "key": "name",
+    "en": "Quayside Crane Operations",
+    "ar": "عمليات رافعات الرصيف"
+  },
+  {
+    "key": "description",
+    "en": "Ship-to-shore crane operations and berth safety.",
+    "ar": "تشغيل رافعات الميناء وسلامة الأرصفة."
+  },
+  {
+    "key": "name",
+    "en": "Refrigerated Storage",
+    "ar": "التخزين المبرد"
+  },
+  {
+    "key": "description",
+    "en": "Temperature-controlled chambers and ammonia safety controls.",
+    "ar": "غرف التبريد وضوابط سلامة غاز الأمونيا."
+  },
+  {
+    "key": "name",
+    "en": "Terminal HSE Compliance",
+    "ar": "امتثال السلامة بالميناء"
+  },
+  {
+    "key": "description",
+    "en": "Port terminal HSE inspections and contractor gate control.",
+    "ar": "تفتيش السلامة في المحطة ومراقبة دخول المقاولين."
+  },
+  {
+    "key": "name",
+    "en": "Ahmed Hassan",
+    "ar": "أحمد حسن"
+  },
+  {
+    "key": "jobTitle",
+    "en": "VP of Operations & Company Superadmin",
+    "ar": "نائب رئيس العمليات والمدير الأعلى للشركة"
+  },
+  {
+    "key": "name",
+    "en": "Mariam Ali",
+    "ar": "مريم علي"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Corporate HSE Manager (Closure Reviewer)",
+    "ar": "مديرة السلامة والصحة المهنية (مراجع الإغلاق)"
+  },
+  {
+    "key": "name",
+    "en": "Omar Khaled",
+    "ar": "عمر خالد"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Fixed Plant Maintenance Supervisor",
+    "ar": "مشرف صيانة المنشآت الثابتة"
+  },
+  {
+    "key": "name",
+    "en": "Nour Samir",
+    "ar": "نور سمير"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Senior Field HSE Inspector",
+    "ar": "مفتش سلامة ميداني أول"
+  },
+  {
+    "key": "name",
+    "en": "Layla Mansour",
+    "ar": "ليلى منصور"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Operations Compliance Coordinator",
+    "ar": "منسقة امتثال العمليات"
+  },
+  {
+    "key": "name",
+    "en": "Rania Khoury",
+    "ar": "رانيا خوري"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Plant North Superintendent",
+    "ar": "مديرة تشغيل المصنع الشمالي"
+  },
+  {
+    "key": "name",
+    "en": "Marco Tesfaye",
+    "ar": "ماركو تسفاي"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Pit B Mine Operations Lead",
+    "ar": "قائد عمليات المنجم المكشوف ب"
+  },
+  {
+    "key": "name",
+    "en": "Jonas Lindqvist",
+    "ar": "يوناس ليندكفيست"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Concentrator 2 Process Superintendent",
+    "ar": "مدير عمليات وحدة التركيز 2"
+  },
+  {
+    "key": "name",
+    "en": "Sara Al-Mansouri",
+    "ar": "سارة المنصوري"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Chief Assay Chemist & Lab Lead",
+    "ar": "رئيسة مختبر التحليل المعدني"
+  },
+  {
+    "key": "name",
+    "en": "Daniel Osei",
+    "ar": "دانيال أوسي"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Reagent & Logistics Yard Supervisor",
+    "ar": "مشرف ساحة الإمداد والكواشف"
+  },
+  {
+    "key": "name",
+    "en": "Tariq Al-Harbi",
+    "ar": "طارق الحربي"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Certified Welding & Rigging Lead",
+    "ar": "فني لحام وتصبين معتمد"
+  },
+  {
+    "key": "name",
+    "en": "Hisham Al-Qahtani",
+    "ar": "هشام القحطاني"
+  },
+  {
+    "key": "jobTitle",
+    "en": "Crusher Liner Technician (Contractor)",
+    "ar": "فني بطانات كسارات (مقاول)"
+  },
+  {
+    "key": "name",
+    "en": "${fn[0]} ${capLast}",
+    "ar": "${fn[1]} ${ln[1]}"
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "View HSE Dashboards & Operational Registers",
+    "ar": "عرض لوحات مؤشرات وسجلات السلامة"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Northstar Mining (Company-wide read)",
+    "ar": "نورث ستار للتعدين (قراءة على مستوى الشركة)"
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "Schedule & Start Site Inspections",
+    "ar": "جدولة وبدء عمليات التفتيش الميداني"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Delegated Sites: Plant North, Concentrator 2",
+    "ar": "المواقع المفوّضة: المصنع الشمالي، وحدة التركيز 2"
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "Publish or Retire Company Form Revisions",
+    "ar": "نشر أو إيقاف إصدارات نماذج الشركة"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Company Forms Governance",
+    "ar": "حوكمة نماذج الشركة"
+  },
+  {
+    "key": "explicitDenyReason",
+    "en": "Outside delegated Company Admin envelope; restricted to Superadmin & HSE Manager.",
+    "ar": "خارج نطاق التفويض؛ مقتصر على المدير الأعلى ومدير السلامة."
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "Verify Standard Corrective Action Closures",
+    "ar": "مراجعة إغلاق الإجراءات التصحيحية الاعتيادية"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Plant North (Low / Medium priority)",
+    "ar": "المصنع الشمالي (الأولوية المنخفضة والمتوسطة)"
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "Approve High / Critical Corrective Action Closure",
+    "ar": "اعتماد إغلاق الإجراءات التصحيحية الحرجة والعالية"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Task-scoped · Critical & High Severity Closure Verification",
+    "ar": "نطاق المهمة · التحقق من إغلاق الحالات الحرجة والعالية"
+  },
+  {
+    "key": "explicitDenyReason",
+    "en": "Task-level Explicit Deny overrides broader Site Allow — fails closed.",
+    "ar": "الرفض الصريح على مستوى المهمة يتجاوز السماح الأوسع على مستوى الموقع."
+  },
+  {
+    "key": "capabilityLabel",
+    "en": "Activate or Suspend Workforce User Accounts",
+    "ar": "تفعيل أو تعليق حسابات المستخدمين"
+  },
+  {
+    "key": "scopeDetail",
+    "en": "Tenant Identity Lifecycle",
+    "ar": "دورة حياة حسابات الشركة"
+  },
+  {
+    "key": "explicitDenyReason",
+    "en": "Not granted in delegation envelope; Company Admin cannot elevate user state.",
+    "ar": "غير ممنوح ضمن نطاق التفويض؛ لا يمكن لمسؤول الشركة تفعيل أو تعطيل الحسابات."
+  },
+  {
+    "key": "name",
+    "en": "HSE Operations Core (Forms, Inspections, Findings & Actions)",
+    "ar": "عمليات السلامة الأساسية (النماذج، التفتيش، الملاحظات، الإجراءات)"
+  },
+  {
+    "key": "description",
+    "en": "End-to-end field inspection execution, finding derivation, and independent closure verification.",
+    "ar": "تشغيل جولات التفتيش الميداني واستخراج الملاحظات والتحقق المستقل من الإغلاق."
+  },
+  {
+    "key": "name",
+    "en": "Workforce & Contractor Engagement Governance",
+    "ar": "حوكمة القوى العاملة وارتباطات المقاولين"
+  },
+  {
+    "key": "description",
+    "en": "Multi-engagement workforce tracking, contractor company compliance, and supervisor coverage.",
+    "ar": "إدارة الارتباطات المتعددة للعاملين وشركات المقاولات وتغطية المشرفين الداخليين."
+  },
+  {
+    "key": "name",
+    "en": "Operational Reporting & Regulated CSV Exports",
+    "ar": "التقارير التشغيلية وتصدير البيانات المعتمد"
+  },
+  {
+    "key": "description",
+    "en": "Cohort completion reporting, overdue SLA analysis, and tenant-isolated CSV data exports.",
+    "ar": "تقارير نسب الإنجاز وتحليل التأخير وتصدير ملفات CSV المعزولة للشركة."
+  },
+  {
+    "key": "name",
+    "en": "Hazards & Risk Register (Priority 4 Roadmap)",
+    "ar": "سجل المخاطر وتقييمها (المرحلة الرابعة - مخطط)"
+  },
+  {
+    "key": "description",
+    "en": "Site hazard registers, likelihood-severity matrices, and control verification.",
+    "ar": "سجلات المخاطر للمواقع ومصفوفات التقييم والتحقق من الضوابط."
+  },
+  {
+    "key": "name",
+    "en": "Incident Management & Root-Cause Investigation (Priority 5 — Last)",
+    "ar": "إدارة الحوادث والتحقيق الجذري (المرحلة الخامسة والأخيرة - مخطط)"
+  },
+  {
+    "key": "description",
+    "en": "Near-miss intake, formal investigation workflows, and corrective linkage.",
+    "ar": "تسجيل الحوادث الوشيكة ومسارات التحقيق الرسمي وربط الإجراءات."
+  },
+  {
+    "key": "name",
+    "en": "HSE Operations Core (Forms, Inspections, Findings & Actions)",
+    "ar": "عمليات السلامة الأساسية"
+  },
+  {
+    "key": "description",
+    "en": "Core terminal inspection and corrective action suite.",
+    "ar": "حزمة التفتيش والإجراءات التصحيحية الأساسية للمحطة."
+  },
+  {
+    "key": "capabilityName",
+    "en": "Extended Multi-Site Audit Archive Export (90-Day Pre-Renewal Window)",
+    "ar": "استثناء تصدير أرشيف التدقيق متعدد المواقع للمدير الأعلى"
+  },
+  {
+    "key": "title",
+    "en": "Contractor Site Induction & Hazard Verification",
+    "ar": "توجيه سلامة المقاولين بالموقع والتحقق من مخاطر المهمة"
+  },
+  {
+    "key": "summary",
+    "en": "Completed for every contractor worker before first shift entry to a Northstar-managed site.",
+    "ar": "يُستكمل لكل عامل مقاول قبل دخول الوردية الأولى في مواقع نورث ستار."
+  },
+  {
+    "key": "title",
+    "en": "Hot Work, Welding Bay & Energy Isolation Audit",
+    "ar": "تدقيق الأعمال الساخنة وعنابر اللحام وعزل الطاقة"
+  },
+  {
+    "key": "summary",
+    "en": "Verifies hot-work permits, fire-watch readiness, LOTO padlocks, and gas-free testing.",
+    "ar": "التحقق من تصاريح الأعمال الساخنة ومراقب الحريق وأقفال عزل الطاقة وفحص الغازات."
+  },
+  {
+    "key": "title",
+    "en": "Permit Validation & Atmosphere Testing",
+    "ar": "اعتماد التصريح وفحص أجواء العمل"
+  },
+  {
+    "key": "prompt",
+    "en": "Is a signed hot-work permit posted at the bay entrance and gas-free check logged within 2 hours?",
+    "ar": "هل تصريح العمل الساخن الموقّع معلّق عند مدخل العنبر وفحص خلو الغازات مسجّل خلال ساعتين؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Are charged fire extinguishers and welding curtains positioned within 5 meters?",
+    "ar": "هل طفايات الحريق المشحونة وستائر اللحام متوفرة ضمن مسافة 5 أمتار؟"
+  },
+  {
+    "key": "title",
+    "en": "Energy Isolation (LOTO) & Access Structures",
+    "ar": "عزل مصادر الطاقة (LOTO) وهياكل الوصول"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all isolation padlocks tagged and logged in the shift LOTO register?",
+    "ar": "هل جميع أقفال العزل معلّمة ومسجّلة في سجل عزل الطاقة للوردية؟"
+  },
+  {
+    "key": "title",
+    "en": "Northstar — Compressed Gas Cylinder Rack Weekly Check",
+    "ar": "نورث ستار — الفحص الأسبوعي لحوامل أسطوانات الغاز المضغوط"
+  },
+  {
+    "key": "summary",
+    "en": "Weekly bay check for cylinder dual-chain restraints, regulator condition, and oxygen segregation.",
+    "ar": "فحص أسبوعي لتثبيت الأسطوانات بالسلاسل المزدوجة وحالة المنظمات وفصل الأكسجين."
+  },
+  {
+    "key": "title",
+    "en": "Restraint & Valve Protection",
+    "ar": "التثبيت وحماية الصمامات"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all cylinders secured upright with dual steel chains or rigid brackets?",
+    "ar": "هل جميع الأسطوانات مثبتة عمودياً بسلاسل فولاذية مزدوجة أو حوامل صلبة؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Are valve protection caps installed on all cylinders not connected to active regulators?",
+    "ar": "هل أغطية حماية الصمامات مركّبة على جميع الأسطوانات غير المتصلة بالمنظمات؟"
+  },
+  {
+    "key": "title",
+    "en": "Segregation & Pressure Gauge Check",
+    "ar": "الفصل وفحص مؤشرات الضغط"
+  },
+  {
+    "key": "prompt",
+    "en": "Are oxygen cylinders segregated from acetylene/fuel gas by 6m or rated fire wall?",
+    "ar": "هل أسطوانات الأكسجين مفصولة عن غازات الوقود بالمسافة المعتمدة أو جدار مقاوم للحريق؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Manifold line pressure reading (bar)",
+    "ar": "قراءة ضغط خط التوزيع (بار)"
+  },
+  {
+    "key": "title",
+    "en": "Process Reagent, Gas Detector & Eyewash Audit",
+    "ar": "تدقيق الكواشف وأجهزة كشف الغاز ومحطات غسل العين"
+  },
+  {
+    "key": "summary",
+    "en": "Calibration verification for fixed/portable gas sensors, bund sumps, and emergency wash stations.",
+    "ar": "التحقق من معايرة حساسات الغاز وأحواض الاحتواء ومحطات غسل العين الطارئة."
+  },
+  {
+    "key": "title",
+    "en": "Gas Detection & Emergency Wash Stations",
+    "ar": "أجهزة كشف الغاز ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "prompt",
+    "en": "Are fixed and portable multi-gas detectors within valid 180-day calibration certificate?",
+    "ar": "هل أجهزة كشف الغاز الثابتة والمحمولة ضمن فترة صلاحية شهادة المعايرة (180 يوماً)؟"
+  },
+  {
+    "key": "prompt",
+    "en": "Does the emergency eyewash and drench shower deliver >= 1.5 L/min continuous flow?",
+    "ar": "هل توفر محطة غسل العين والدش الطارئ تدفقاً مستمراً لا يقل عن 1.5 لتر/دقيقة؟"
+  },
+  {
+    "key": "title",
+    "en": "Al-Jazira Quayside Reach-Stacker Shift Check",
+    "ar": "فحص وردية معدات مناولة الحاويات بالميناء"
+  },
+  {
+    "key": "summary",
+    "en": "Daily quayside container handler pre-use inspection.",
+    "ar": "الفحص اليومي لمعدات مناولة الحاويات على الرصيف."
+  },
+  {
+    "key": "sectionTitle",
+    "en": "Permit Validation & Atmosphere Testing",
+    "ar": "اعتماد التصريح وفحص أجواء العمل"
+  },
+  {
+    "key": "prompt",
+    "en": "Is a signed hot-work permit posted at the bay entrance and gas-free check logged within 2 hours?",
+    "ar": "هل تصريح العمل الساخن الموقّع معلّق عند مدخل العنبر وفحص خلو الغازات مسجّل خلال ساعتين؟"
+  },
+  {
+    "key": "sectionTitle",
+    "en": "Gas Detection & Emergency Wash Stations",
+    "ar": "أجهزة كشف الغاز ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "prompt",
+    "en": "Are fixed and portable multi-gas detectors within valid 180-day calibration certificate?",
+    "ar": "هل أجهزة كشف الغاز الثابتة والمحمولة ضمن فترة صلاحية شهادة المعايرة (180 يوماً)؟"
+  },
+  {
+    "key": "sectionTitle",
+    "en": "Gas Detection & Emergency Wash Stations",
+    "ar": "أجهزة كشف الغاز ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "prompt",
+    "en": "Does the emergency eyewash and drench shower deliver >= 1.5 L/min continuous flow?",
+    "ar": "هل توفر محطة غسل العين والدش الطارئ تدفقاً مستمراً لا يقل عن 1.5 لتر/دقيقة؟"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Primary Crusher & Slurry Pump Room L-07",
+    "ar": "الكسارة الأولية وغرفة مضخات الملاط L-07"
+  },
+  {
+    "key": "formTitle",
+    "en": "Hot Work, Welding Bay & Energy Isolation Audit",
+    "ar": "تدقيق الأعمال الساخنة وعنابر اللحام وعزل الطاقة"
+  },
+  {
+    "key": "title",
+    "en": "Pit B Crusher Access & Slurry Pump LOTO Inspection",
+    "ar": "تفتيش سلالم الكسارة وعزل الطاقة بغرفة المضخات — المنجم ب"
+  },
+  {
+    "key": "sectionTitle",
+    "en": "Energy Isolation (LOTO) & Access Structures",
+    "ar": "عزل مصادر الطاقة (LOTO) وهياكل الوصول"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all isolation padlocks tagged and logged in the shift LOTO register?",
+    "ar": "هل جميع أقفال العزل معلّمة ومسجّلة في سجل عزل الطاقة للوردية؟"
+  },
+  {
+    "key": "sectionTitle",
+    "en": "Restraint & Valve Protection",
+    "ar": "التثبيت وحماية الصمامات"
+  },
+  {
+    "key": "prompt",
+    "en": "Are all cylinders secured upright with dual steel chains or rigid brackets?",
+    "ar": "هل جميع الأسطوانات مثبتة عمودياً بسلاسل فولاذية مزدوجة أو حوامل صلبة؟"
+  },
+  {
+    "key": "facilityArea",
+    "en": "${siteObj.name} Operational Zone ${(i % 3) + 1}",
+    "ar": "${siteObj.nameAr} · المنطقة التشغيلية ${(i % 3) + 1}"
+  },
+  {
+    "key": "title",
+    "en": "${form.titleEn.replace('Northstar — ', '')} — ${siteObj.name}",
+    "ar": "${form.titleAr.replace('نورث ستار — ', '')} — ${siteObj.nameAr}"
+  },
+  {
+    "key": "formTitle",
+    "en": "Al-Jazira Quayside Reach-Stacker Shift Check",
+    "ar": "فحص وردية معدات مناولة الحاويات بالميناء"
+  },
+  {
+    "key": "title",
+    "en": "Berth Equipment Safety Check #${k}",
+    "ar": "فحص سلامة معدات الرصيف #${k}"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Shaft 3 Fabrication Bay",
+    "ar": "عنبر التصنيع واللحام - البئر 3"
+  },
+  {
+    "key": "title",
+    "en": "Hot-work permit not validated before welding at Shaft 3 bay",
+    "ar": "عدم اعتماد تصريح العمل الساخن قبل بدء اللحام في عنبر البئر 3"
+  },
+  {
+    "key": "description",
+    "en": "Welding preparation initiated on structural chute frame without countersigned hot-work permit or posted 2-hour LEL atmosphere verification.",
+    "ar": "بدء تجهيز اللحام على هيكل المجرى المعدني دون توقيع تصريح العمل الساخن أو تسجيل فحص الغازات القابلة للاشتعال."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Permit Validation & Atmosphere Testing",
+    "ar": "اعتماد التصريح وفحص أجواء العمل"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Is a signed hot-work permit posted at the bay entrance and gas-free check logged within 2 hours?",
+    "ar": "هل تصريح العمل الساخن الموقّع معلّق عند مدخل العنبر وفحص خلو الغازات مسجّل خلال ساعتين؟"
+  },
+  {
+    "key": "action",
+    "en": "Finding automatically derived from flagged response Q-1.1 in INS-2026-015",
+    "ar": "تم استخراج الملاحظة تلقائياً من الإجابة المعلّمة Q-1.1 في التفتيش INS-2026-015"
+  },
+  {
+    "key": "action",
+    "en": "Assigned finding ownership to Rania Khoury (Plant North) and linked Corrective Action ACT-038",
+    "ar": "تم إسناد الملاحظة إلى رانيا خوري (المصنع الشمالي) وربط الإجراء التصحيحي ACT-038"
+  },
+  {
+    "key": "action",
+    "en": "Target due date passed; flagged Overdue for management intervention",
+    "ar": "تجاوز تاريخ الاستحقاق المستهدف؛ تم تمييزها كمتأخرة لتدخل الإدارة"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Flotation Process Control Area",
+    "ar": "منطقة التحكم بدائرة التعويم"
+  },
+  {
+    "key": "title",
+    "en": "Gas detector calibration certificate expired in Concentrator 2 reagent bay",
+    "ar": "انتهاء شهادة معايرة جهاز كشف الغاز في منطقة الكواشف بوحدة التركيز 2"
+  },
+  {
+    "key": "description",
+    "en": "Fixed multi-gas sensor GD-C2-04 (H2S/LEL) found operating 19 days past 180-day calibration validity.",
+    "ar": "جهاز كشف الغازات المتعددة GD-C2-04 تجاوز صلاحية المعايرة الدورية البالغة 180 يوماً بـ 19 يوماً."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Gas Detection & Emergency Wash Stations",
+    "ar": "أجهزة كشف الغاز ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are fixed and portable multi-gas detectors within valid 180-day calibration certificate?",
+    "ar": "هل أجهزة كشف الغاز الثابتة والمحمولة ضمن فترة صلاحية شهادة المعايرة (180 يوماً)؟"
+  },
+  {
+    "key": "action",
+    "en": "Raised Critical finding from INS-2026-009 Q-1.1",
+    "ar": "تم رصد ملاحظة حرجة من التفتيش INS-2026-009 السؤال Q-1.1"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Primary Crusher Haul Approach",
+    "ar": "مدخل الكسارة الأولية — طريق النقل"
+  },
+  {
+    "key": "title",
+    "en": "Scaffold inspection tag missing on Level 2 crusher access ladder",
+    "ar": "بطاقة فحص السقالة مفقودة على سلم الوصول للطابق الثاني بالكسارة"
+  },
+  {
+    "key": "description",
+    "en": "Tube-and-coupler maintenance access platform on Crusher Level 2 had no current weekly green/red load rating tag.",
+    "ar": "منصة الصيانة المؤقتة عند المستوى الثاني للكسارة بدون بطاقة صلاحية أسبوعية معتمدة."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Energy Isolation (LOTO) & Access Structures",
+    "ar": "عزل مصادر الطاقة (LOTO) وهياكل الوصول"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are all isolation padlocks and access tags verified before maintenance entry?",
+    "ar": "هل تم التحقق من بطاقات السقالات وأقفال العزل قبل دخول الصيانة؟"
+  },
+  {
+    "key": "action",
+    "en": "Finding logged during Pit B morning inspection INS-2026-016",
+    "ar": "تم تسجيل الملاحظة خلال تفتيش الفترة الصباحية INS-2026-016"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Acid Digestion Wing · Level 1",
+    "ar": "جناح الهضم الحمضي · الطابق 1"
+  },
+  {
+    "key": "title",
+    "en": "Emergency eyewash station flow rate below minimum threshold",
+    "ar": "انخفاض تدفق محطة غسل العين الطارئة عن الحد الأدنى المعتمد"
+  },
+  {
+    "key": "description",
+    "en": "Plumbed eyewash EW-LB-02 delivered 0.8 L/min uneven flow against 1.5 L/min minimum safety threshold.",
+    "ar": "سجلت محطة غسل العين EW-LB-02 تدفقاً قدره 0.8 لتر/دقيقة مقارنة بالحد الأدنى 1.5 لتر/دقيقة."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Gas Detection & Emergency Wash Stations",
+    "ar": "أجهزة كشف الغاز ومحطات الغسل الطارئ"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Does the emergency eyewash and drench shower deliver >= 1.5 L/min continuous flow?",
+    "ar": "هل توفر محطة غسل العين والدش الطارئ تدفقاً مستمراً لا يقل عن 1.5 لتر/دقيقة؟"
+  },
+  {
+    "key": "action",
+    "en": "Finding derived from INS-2026-011 Q-1.2",
+    "ar": "تم استخراج الملاحظة من التفتيش INS-2026-011 السؤال Q-1.2"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Slurry Pump Room L-07",
+    "ar": "غرفة مضخات الملاط L-07"
+  },
+  {
+    "key": "title",
+    "en": "Lockout tag not logged in shift LOTO register at pump room L-07",
+    "ar": "عدم تسجيل قفل عزل الطاقة في سجل LOTO بغرفة المضخات L-07"
+  },
+  {
+    "key": "description",
+    "en": "Isolation padlock applied on slurry pump breaker 4B without corresponding sign-in row in the room LOTO logbook.",
+    "ar": "تم وضع قفل عزل على قاطع المضخة 4B دون تدوين بيانات العزل في سجل الغرفة."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Energy Isolation (LOTO) & Access Structures",
+    "ar": "عزل مصادر الطاقة (LOTO) وهياكل الوصول"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are all isolation padlocks tagged and logged in the shift LOTO register?",
+    "ar": "هل جميع أقفال العزل معلّمة ومسجّلة في سجل عزل الطاقة للوردية؟"
+  },
+  {
+    "key": "action",
+    "en": "Critical LOTO documentation finding raised; action ACT-039 assigned to Omar Khaled",
+    "ar": "تسجيل ملاحظة حرجة لتوثيق العزل وإسناد الإجراء ACT-039 إلى عمر خالد"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Conveyor Tunnel CV-08",
+    "ar": "نفق السير الناقل CV-08"
+  },
+  {
+    "key": "title",
+    "en": "Emergency pull-cord trip switch slack along Conveyor CV-08 return side",
+    "ar": "ارتخاء حبل الإيقاف الطارئ على جانب الرجوع للسير الناقل CV-08"
+  },
+  {
+    "key": "description",
+    "en": "Pull-cord tension switch failed latch test at 15m span due to corroded turnbuckle.",
+    "ar": "فشل اختبار شد حبل الطوارئ عند المقطع 15 متراً بسبب تآكل شداد الربط."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Energy Isolation (LOTO) & Access Structures",
+    "ar": "عزل مصادر الطاقة (LOTO) وهياكل الوصول"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are conveyor emergency trip pull-cords taut and verified operational?",
+    "ar": "هل حبال الإيقاف الطارئ للسيور مشدودة وتعمل بكفاءة؟"
+  },
+  {
+    "key": "action",
+    "en": "Critical finding raised; awaiting Corrective Action creation",
+    "ar": "تم تسجيل ملاحظة حرجة؛ بانتظار إنشاء إجراء تصحيحي"
+  },
+  {
+    "key": "facilityArea",
+    "en": "${siteObj.name} Bay ${(i % 4) + 1}",
+    "ar": "${siteObj.nameAr} · العنبر ${(i % 4) + 1}"
+  },
+  {
+    "key": "title",
+    "en": "${topic[0]} (${siteObj.code})",
+    "ar": "${topic[1]} (${siteObj.code})"
+  },
+  {
+    "key": "description",
+    "en": "Field observation recorded during scheduled ${siteObj.name} compliance walkaround.",
+    "ar": "ملاحظة ميدانية مسجّلة خلال جولة الامتثال المجدولة في ${siteObj.nameAr}."
+  },
+  {
+    "key": "sourceSection",
+    "en": "General Field Controls",
+    "ar": "الضوابط الميدانية العامة"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are physical controls, tags, and housekeeping maintained to standard?",
+    "ar": "هل الضوابط المادية والبطاقات والترتيب مطابقة للمعيار؟"
+  },
+  {
+    "key": "action",
+    "en": "Finding recorded from inspection response",
+    "ar": "تم تسجيل الملاحظة من إجابة التفتيش"
+  },
+  {
+    "key": "title",
+    "en": "${topic[0]} — verification pending",
+    "ar": "${topic[1]} — قيد مراجعة التحقق"
+  },
+  {
+    "key": "description",
+    "en": "Corrective work submitted; finding under HSE review prior to final sign-off.",
+    "ar": "تم تقديم العمل التصحيحي؛ الملاحظة قيد مراجعة السلامة قبل الإغلاق النهائي."
+  },
+  {
+    "key": "sourceSection",
+    "en": "General Field Controls",
+    "ar": "الضوابط الميدانية العامة"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are physical controls verified operational?",
+    "ar": "هل تم التحقق من فاعلية الضوابط المادية؟"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Conveyor Transfer House CV-12",
+    "ar": "محطة تحويل السير الناقل CV-12"
+  },
+  {
+    "key": "title",
+    "en": "Worn tail-pulley nip guard on conveyor CV-12",
+    "ar": "تآكل واقي بكرة الذيل للسير الناقل CV-12"
+  },
+  {
+    "key": "description",
+    "en": "Side mesh guard exhibited corroded lower bracket at CV-12 tail pulley; replaced and verified closed.",
+    "ar": "تآكل حامل التثبيت السفلي للواقي الشبكي عند بكرة السير CV-12؛ تم الاستبدال والإغلاق."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Machine Guarding",
+    "ar": "حواجز حماية المعدات"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are conveyor nip-point guards bolted and structurally sound?",
+    "ar": "هل واقيات نقاط الالتقاء بالسيور مثبتة وسليمة إنشائياً؟"
+  },
+  {
+    "key": "description",
+    "en": "Historical finding remediated and verified closed.",
+    "ar": "ملاحظة سابقة تمت معالجتها والتحقق من إغلاقها."
+  },
+  {
+    "key": "sourceSection",
+    "en": "General Field Controls",
+    "ar": "الضوابط الميدانية العامة"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are site controls maintained?",
+    "ar": "هل الضوابط الميدانية مطبّقة؟"
+  },
+  {
+    "key": "title",
+    "en": "Port Terminal Bollard Marking Observation #${af}",
+    "ar": "ملاحظة تخطيط حواجز الرصيف المينائي #${af}"
+  },
+  {
+    "key": "description",
+    "en": "Isolated Al-Jazira Logistics tenant finding.",
+    "ar": "ملاحظة خاصة بشركة الجزيرة للخدمات اللوجستية."
+  },
+  {
+    "key": "sourceSection",
+    "en": "Quayside Safety",
+    "ar": "سلامة الرصيف"
+  },
+  {
+    "key": "sourceQuestion",
+    "en": "Are berth markings visible?",
+    "ar": "هل علامات الرصيف واضحة؟"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Slurry Pump Room L-07",
+    "ar": "غرفة مضخات الملاط L-07"
+  },
+  {
+    "key": "title",
+    "en": "Retrain shift maintenance crew on LOTO register sign-off & mount lock station at L-07",
+    "ar": "إعادة تدريب طاقم الصيانة على توثيق سجل LOTO وتركيب خزانة أقفال في الغرفة L-07"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Install dedicated 12-lock LOTO wall board in Slurry Pump Room L-07, bind chained shift register, and complete toolbox verification for all 8 shift technicians.",
+    "ar": "تركيب لوحة أقفال عزل مخصصة من 12 قفلاً في غرفة المضخات L-07 مع سجل موثق وإتمام التدريب الميداني للفنيين الثمانية."
+  },
+  {
+    "key": "action",
+    "en": "Corrective Action created from FND-031 and assigned to Omar Khaled (Reviewer: Mariam Ali)",
+    "ar": "تم إنشاء الإجراء التصحيحي من FND-031 وإسناده إلى عمر خالد (المراجع المستقل: مريم علي)"
+  },
+  {
+    "key": "action",
+    "en": "Status moved from Open to In Progress — wall lock box fabricated",
+    "ar": "تم تحديث الحالة من مفتوح إلى قيد التنفيذ — تجهيز لوحة الأقفال"
+  },
+  {
+    "key": "action",
+    "en": "Submitted Closure Request with mounted board photo and 8-technician sign-off log",
+    "ar": "تم تقديم طلب اعتماد الإغلاق مع صورة اللوحة المركّبة وسجل توقيع الفنيين"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Acid Digestion Wing · Level 1",
+    "ar": "جناح الهضم الحمضي · الطابق 1"
+  },
+  {
+    "key": "title",
+    "en": "Replace eyewash pressure regulator valve & flush supply line at Lab Block C",
+    "ar": "استبدال صمام منظم ضغط محطة غسل العين وغسل خط التغذية في المختبر ج"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Replace fouled inline pressure regulator on EW-LB-02, flush sediment strainer, and verify >= 1.5 L/min balanced flow for 15 minutes.",
+    "ar": "استبدال منظم الضغط المتآكل في المحطة EW-LB-02 وتنظيف المصفاة والتحقق من استقرار التدفق فوق 1.5 لتر/دقيقة."
+  },
+  {
+    "key": "action",
+    "en": "Created action from FND-027; portable ANSI eyewash unit placed as interim control",
+    "ar": "إنشاء الإجراء من الملاحظة FND-027 مع وضع وحدة غسل عين متنقلة كضابط مؤقت"
+  },
+  {
+    "key": "action",
+    "en": "Moved to In Progress — stainless regulator valve received from central stores",
+    "ar": "تحويل إلى قيد التنفيذ — استلام صمام المنظم المقاوم للصدأ من المستودع المركزي"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Shaft 3 Fabrication Bay",
+    "ar": "عنبر التصنيع واللحام - البئر 3"
+  },
+  {
+    "key": "title",
+    "en": "Interlock Shaft 3 welding power feed with physical permit sign-off board",
+    "ar": "ربط تغذية طاقة اللحام في عنبر البئر 3 بلوحة اعتماد تصاريح العمل الساخن"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Install keyed permit-interlock disconnect on Bay 3 welding receptacles and verify shift supervisor countersignature protocol.",
+    "ar": "تركيب قاطع تعشيق بمفتاح مرتبط بلوحة التصاريح لمآخذ اللحام في العنبر 3."
+  },
+  {
+    "key": "action",
+    "en": "Urgent action issued from Critical Finding FND-001",
+    "ar": "إصدار إجراء عاجل مرتبط بالملاحظة الحرجة FND-001"
+  },
+  {
+    "key": "action",
+    "en": "Moved to In Progress — keyed disconnect enclosure wired on Bay 3 feeder",
+    "ar": "قيد التنفيذ — توصيل صندوق الفصل المقفل على مغذي العنبر 3"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Flotation Process Control Area",
+    "ar": "منطقة التحكم بدائرة التعويم"
+  },
+  {
+    "key": "title",
+    "en": "Calibrate H2S/LEL fixed & portable gas detectors at Concentrator 2",
+    "ar": "معايرة أجهزة كشف الغاز الثابتة والمحمولة في وحدة التركيز 2"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Perform certified bump and span calibration on GD-C2-04 and affix updated 180-day calibration certificate.",
+    "ar": "إجراء معايرة معتمدة للجهاز GD-C2-04 وتثبيت شهادة صلاحية جديدة لمدة 180 يوماً."
+  },
+  {
+    "key": "action",
+    "en": "Action assigned to Daniel Osei with calibration test gas cylinder kit",
+    "ar": "تم إسناد الإجراء إلى دانيال أوسي مع طقم غاز المعايرة القياسي"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Primary Crusher Haul Approach",
+    "ar": "مدخل الكسارة الأولية"
+  },
+  {
+    "key": "title",
+    "en": "Inspect Level 2 crusher scaffold & affix rated weekly scaffold tag",
+    "ar": "فحص سقالة المستوى الثاني بالكسارة وتثبيت بطاقة الحمولة الأسبوعية"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Certified scaffold supervisor to inspect couplers, base plates, and guardrails and affix green/red inspection tag.",
+    "ar": "فحص الوصلات والقواعد والحواجز بواسطة مشرف سقالات معتمد وتثبيت بطاقة الفحص."
+  },
+  {
+    "key": "action",
+    "en": "Corrective Action opened from FND-014 (Due today)",
+    "ar": "تم فتح الإجراء التصحيحي من الملاحظة FND-014 (يستحق اليوم)"
+  },
+  {
+    "key": "facilityArea",
+    "en": "Conveyor Transfer House CV-12",
+    "ar": "محطة تحويل السير الناقل CV-12"
+  },
+  {
+    "key": "title",
+    "en": "Replace worn belt nip-guard on conveyor CV-12",
+    "ar": "استبدال واقي نقطة الالتقاء المتآكل على السير الناقل CV-12"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Fabricate and bolt powder-coated yellow steel mesh guard over CV-12 tail pulley.",
+    "ar": "تصنيع وتثبيت واقي شبكي فولاذي مطلي فوق بكرة الذيل للسير CV-12."
+  },
+  {
+    "key": "action",
+    "en": "Requested closure with installed guard photo",
+    "ar": "طلب إغلاق الإجراء مع إرفاق صورة الواقي الجديد"
+  },
+  {
+    "key": "action",
+    "en": "Verified physical clearance and approved closure",
+    "ar": "تم التحقق من التثبيت واعتماد الإغلاق النهائي"
+  },
+  {
+    "key": "facilityArea",
+    "en": "${siteObj.name} Area ${(i % 3) + 1}",
+    "ar": "${siteObj.nameAr} · المنطقة ${(i % 3) + 1}"
+  },
+  {
+    "key": "title",
+    "en": "Remediate field safety control item #${codeNum} at ${siteObj.name}",
+    "ar": "معالجة بند ضوابط السلامة الميدانية #${codeNum} في ${siteObj.nameAr}"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Execute corrective maintenance work order and submit verification evidence for independent HSE closure review.",
+    "ar": "تنفيذ أمر العمل التصحيحي وإرفاق أدلة الإنجاز لمراجعة الإغلاق المستقلة."
+  },
+  {
+    "key": "action",
+    "en": "Corrective Action assigned to ${assignee.name}",
+    "ar": "تم إسناد الإجراء التصحيحي إلى ${assignee.name}"
+  },
+  {
+    "key": "title",
+    "en": "Repaint Berth 14 crane travel safety buffer zone #${aa}",
+    "ar": "إعادة طلاء منطقة أمان مسار رافعة الرصيف 14 #${aa}"
+  },
+  {
+    "key": "scopeDescription",
+    "en": "Isolated Al-Jazira Logistics corrective action.",
+    "ar": "إجراء تصحيحي خاص بشركة الجزيرة للخدمات اللوجستية."
+  },
+  {
+    "key": "name",
+    "en": "Kareem El-Masry",
+    "ar": "كريم المصري"
+  },
+  {
+    "key": "lastAction",
+    "en": "Configured Superadmin audit export exception for Northstar Mining (NSM-01)",
+    "ar": "ضبط استثناء تصدير أرشيف التدقيق لشركة نورث ستار (NSM-01)"
+  },
+  {
+    "key": "name",
+    "en": "Salma Nabil",
+    "ar": "سلمى نبيل"
+  },
+  {
+    "key": "lastAction",
+    "en": "Reviewed tenant onboarding checklist for Al-Jazira Industrial Logistics (AJL-02)",
+    "ar": "مراجعة قائمة تهيئة شركة الجزيرة للخدمات اللوجستية (AJL-02)"
+  },
+  {
+    "key": "summary",
+    "en": "Mariam Ali verified and closed ACT-044",
+    "ar": "مريم علي تحققت وأغلقت الإجراء ACT-044"
+  },
+  {
+    "key": "detail",
+    "en": "Replace worn belt nip-guard on conveyor CV-12 · Plant North",
+    "ar": "استبدال واقي السير الناقل CV-12 · المصنع الشمالي"
+  },
+  {
+    "key": "summary",
+    "en": "Omar Khaled requested closure verification on ACT-039",
+    "ar": "عمر خالد قدّم طلب مراجعة إغلاق للإجراء ACT-039"
+  },
+  {
+    "key": "detail",
+    "en": "Retrain shift maintenance crew on LOTO register · Pit B",
+    "ar": "إعادة تدريب طاقم الصيانة على سجل العزل LOTO · المنجم ب"
+  },
+  {
+    "key": "summary",
+    "en": "INS-2026-016 completed at Pit B",
+    "ar": "اكتمال التفتيش INS-2026-016 في المنجم المكشوف ب"
+  },
+  {
+    "key": "detail",
+    "en": "Derived FND-014 (Crusher Level 2 scaffold tag) for action follow-up",
+    "ar": "استخراج الملاحظة FND-014 للمتابعة التصحيحية"
+  },
+  {
+    "key": "summary",
+    "en": "Saved Draft Rev 4 of CSI-014 Contractor Site Induction",
+    "ar": "حفظ المسودة الرابعة لنموذج توجيه المقاولين CSI-014"
+  },
+  {
+    "key": "detail",
+    "en": "Updated bilingual Arabic prompts and task hazard multi-choice options",
+    "ar": "تحديث النصوص العربية وخيارات مخاطر المهمة"
+  },
+  {
+    "key": "summary",
+    "en": "Issued 2 workforce onboarding invitations",
+    "ar": "إصدار دعوتين لانضمام أعضاء جدد في الشركة"
+  },
+  {
+    "key": "detail",
+    "en": "Pit B & Lab Block C HSE coverage expansion (simulated local invites)",
+    "ar": "توسيع تغطية السلامة في المنجم ب والمختبر ج"
+  },
+  {
+    "key": "summary",
+    "en": "Completed Berth 14 quayside reach-stacker inspection AJL-INS-01",
+    "ar": "إتمام فحص معدات الرصيف 14 رقم AJL-INS-01"
+  },
+  {
+    "key": "detail",
+    "en": "Port Terminal East · Al-Jazira Industrial Logistics",
+    "ar": "محطة الميناء الشرقية · الجزيرة للخدمات اللوجستية"
+  },
+  {
+    "key": "profile",
+    "en": "Company profile",
+    "ar": "ملف الشركة الرسمي"
+  },
+  {
+    "key": "profile",
+    "en": "Legal entity (${scope.company.registrationNumber}) and time zone (${scope.company.timezone}) verified",
+    "ar": "تم التحقق من الكيان القانوني (${scope.company.registrationNumber}) والمنطقة الزمنية"
+  },
+  {
+    "key": "profile",
+    "en": "Review",
+    "ar": "مراجعة"
+  },
+  {
+    "key": "sites",
+    "en": "Sites",
+    "ar": "المواقع التشغيلية"
+  },
+  {
+    "key": "sites",
+    "en": "${scope.sites.length} active operational sites configured with human-readable codes",
+    "ar": "${scope.sites.length} مواقع تشغيلية مهيأة برموز تعريفية واضحة"
+  },
+  {
+    "key": "sites",
+    "en": "Manage sites",
+    "ar": "إدارة المواقع"
+  },
+  {
+    "key": "org_units",
+    "en": "Organizational units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": "org_units",
+    "en": "${scope.orgUnits.length} unique units linked across sites (${scope.siteOrgLinks.length} site-unit links)",
+    "ar": "${scope.orgUnits.length} وحدات تنظيمية مرتبطة بالمواقع (${scope.siteOrgLinks.length} ارتباطاً)"
+  },
+  {
+    "key": "org_units",
+    "en": "Manage units",
+    "ar": "إدارة الوحدات"
+  },
+  {
+    "key": "contractors",
+    "en": "People and contractor companies",
+    "ar": "القوى العاملة وشركات المقاولات"
+  },
+  {
+    "key": "supervisors",
+    "en": "Internal supervisors",
+    "ar": "المشرفون الداخليون"
+  },
+  {
+    "key": "forms",
+    "en": "Forms library",
+    "ar": "مكتبة نماذج الشركة"
+  },
+  {
+    "key": "invitations",
+    "en": "Invitations & access",
+    "ar": "الدعوات وصلاحيات الوصول"
+  },
+  {
+    "key": "reason",
+    "en": "Independent Review Required: The assigned action owner cannot approve or close their own Corrective Action.",
+    "ar": "مطلوب مراجعة مستقلة: لا يحق للمكلّف بتنفيذ الإجراء التصحيحي اعتماد إغلاق إجرائه بنفسه."
+  },
+  {
+    "key": "reason",
+    "en": "Restricted to designated Closure Reviewer (${action.reviewerName}) or Company Superadmin.",
+    "ar": "مقتصر على مراجع الإغلاق المعيّن (${action.reviewerName}) أو المدير الأعلى للشركة."
+  },
+  {
+    "key": "reason",
+    "en": "Denied (Fail-Closed): Task-level Explicit Deny on High/Critical closure verification overrides broader Site Allow.",
+    "ar": "مرفوض (إغلاق آمن): الرفض الصريح على مستوى المهمة لإغلاق الحالات الحرجة/العالية يتجاوز السماح الأوسع."
+  },
+  {
+    "key": null,
+    "en": "SANDBOX UX PROTOTYPE",
+    "ar": "نموذج تجربة مستخدم معزول"
+  },
+  {
+    "key": null,
+    "en": "Operational QHSE & Workforce Readiness for Multi-Site Industry",
+    "ar": "منصة إدارة السلامة والجاهزية التشغيلية للمنشآت الصناعية متعددة المواقع"
+  },
+  {
+    "key": null,
+    "en": "Select an evaluation persona to inspect SENTRIQ across Platform Administration, Company Readiness, and Field HSE Operations.",
+    "ar": "اختر شخصية التقييم لاستعراض تجربة SENTRIQ عبر إدارة المنصة، ومساحة الشركة، وعمليات السلامة الميدانية."
+  },
+  {
+    "key": null,
+    "en": "No live database, authentication, storage, or email services are connected.",
+    "ar": "لا يوجد أي اتصال بقواعد بيانات حقيقية أو مصادقة أو بريد إلكتروني."
+  },
+  {
+    "key": null,
+    "en": "Session Expired or Invalid Token (Simulated State)",
+    "ar": "انتهت صلاحية الجلسة أو رمز الدخول غير صالح (حالة محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Your workspace session timed out after inactivity or following a role delegation change. Re-authenticate to continue.",
+    "ar": "انتهت الجلسة بسبب عدم النشاط أو تغير نطاق التفويض. يرجى إعادة تسجيل الدخول للمتابعة."
+  },
+  {
+    "key": null,
+    "en": "Return to Evaluation Sign-In",
+    "ar": "العودة لاختيار جلسة التقييم"
+  },
+  {
+    "key": null,
+    "en": "Sign in to SENTRIQ",
+    "ar": "تسجيل الدخول إلى SENTRIQ"
+  },
+  {
+    "key": null,
+    "en": "Choose a role and active tenant context. Inside the app, press Alt+R anytime to open the isolated Review Panel.",
+    "ar": "اختر الدور والشركة النشطة. داخل التطبيق يمكنك الضغط على Alt+R لفتح لوحة المراجعة المعزولة."
+  },
+  {
+    "key": null,
+    "en": "Tenant Company Context",
+    "ar": "سياق الشركة (المستأجر)"
+  },
+  {
+    "key": null,
+    "en": "Preview expired-session state",
+    "ar": "معاينة حالة انتهاء الجلسة"
+  },
+  {
+    "key": null,
+    "en": "Restore canonical seed data",
+    "ar": "استعادة البيانات القياسية"
+  },
+  {
+    "key": null,
+    "en": "Reset Seed",
+    "ar": "إعادة الضبط"
+  },
+  {
+    "key": null,
+    "en": "Continue to Workspace",
+    "ar": "الدخول إلى مساحة العمل"
+  },
+  {
+    "key": null,
+    "en": "Company Access & Delegation Envelope",
+    "ar": "صلاحيات الشركة ونطاقات التفويض"
+  },
+  {
+    "key": null,
+    "en": "Manage delegated scope, direct allow/deny rules, and member invitations. Conflicting rules fail closed (Explicit Deny overrides broader Allow).",
+    "ar": "إدارة النطاقات المفوضة وقواعد السماح والرفض المباشر ودعوات الانضمام. عند التعارض يسود الرفض الصريح على السماح الأوسع."
+  },
+  {
+    "key": null,
+    "en": "Effective Access & Rules",
+    "ar": "الصلاحيات الفعلية"
+  },
+  {
+    "key": null,
+    "en": "Company Invitations",
+    "ar": "دعوات الشركة"
+  },
+  {
+    "key": null,
+    "en": "Deny-Overrides-Allow Precedence (Frontend UX Simulation):",
+    "ar": "أولوية الرفض الصريح على السماح (محاكاة تجربة المستخدم):"
+  },
+  {
+    "key": null,
+    "en": "A task-level or site-level Explicit Deny always overrides a broader Company Allow. Company Admins operate strictly inside their delegation envelope.",
+    "ar": "الرفض الصريح على مستوى المهمة أو الموقع يلغي أي سماح أوسع على مستوى الشركة، ويعمل مسؤولو الشركة داخل حدود التفويض فقط."
+  },
+  {
+    "key": null,
+    "en": "Key Company Members",
+    "ar": "أعضاء الشركة الرئيسيون"
+  },
+  {
+    "key": null,
+    "en": "Full Tenant Superadmin Scope (All company & HSE capabilities allowed)",
+    "ar": "صلاحية المدير الأعلى الكاملة داخل حدود الشركة"
+  },
+  {
+    "key": null,
+    "en": "Standard Role Inheritance (No custom allow/deny overrides configured)",
+    "ar": "صلاحيات الدور القياسية الموروثة (بدون استثناءات مخصصة)"
+  },
+  {
+    "key": null,
+    "en": "Select \"Layla Mansour\" on the left to inspect a delegated Company Admin envelope with explicit Task-level Deny overrides.",
+    "ar": "اختر \"ليلى منصور\" من القائمة لاستعراض نموذج التفويض المقيد وأولوية الرفض الصريح."
+  },
+  {
+    "key": null,
+    "en": "Effective result:",
+    "ar": "النتيجة الفعلية:"
+  },
+  {
+    "key": null,
+    "en": "Allowed",
+    "ar": "مسموح"
+  },
+  {
+    "key": null,
+    "en": "Denied / Restricted",
+    "ar": "مرفوض / مقيّد"
+  },
+  {
+    "key": null,
+    "en": "Bounded: High/Critical closures blocked by Task-level Explicit Deny",
+    "ar": "مقيّد: الحالات الحرجة والعالية محجوبة برفض صريح على مستوى المهمة"
+  },
+  {
+    "key": null,
+    "en": "Inherited",
+    "ar": "موروث"
+  },
+  {
+    "key": null,
+    "en": "Allowed",
+    "ar": "سماح"
+  },
+  {
+    "key": null,
+    "en": "Denied",
+    "ar": "رفض"
+  },
+  {
+    "key": null,
+    "en": "Recipient Name",
+    "ar": "اسم المدعو"
+  },
+  {
+    "key": null,
+    "en": "Email (Simulated Local Invite)",
+    "ar": "البريد الإلكتروني (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Issue Simulated Invite",
+    "ar": "إصدار دعوة محاكاة"
+  },
+  {
+    "key": null,
+    "en": "Invitee",
+    "ar": "المدعو"
+  },
+  {
+    "key": null,
+    "en": "Role & Scope",
+    "ar": "الدور والنطاق"
+  },
+  {
+    "key": null,
+    "en": "Expires",
+    "ar": "تاريخ الانتهاء"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Action",
+    "ar": "إجراء"
+  },
+  {
+    "key": null,
+    "en": "Resend (Simulated)",
+    "ar": "إعادة إرسال (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Module Availability & Entitlements",
+    "ar": "إتاحة الوحدات والاستحقاقات التشغيلية"
+  },
+  {
+    "key": null,
+    "en": "Company-level module availability grants versus targeted Superadmin exceptions configured by the Platform Owner.",
+    "ar": "إتاحة الوحدات على مستوى الشركة مقارنة بالاستثناءات الموجهة للمدير الأعلى والمضبوطة من مالك المنصة."
+  },
+  {
+    "key": null,
+    "en": "Company Grants vs. Targeted Superadmin Exceptions",
+    "ar": "منح الوحدات للشركة مقابل الاستثناءات الفردية المحددة"
+  },
+  {
+    "key": null,
+    "en": "Modules are granted at the company tenant boundary with a configurable duration (default 365 days / 1 year). Platform Owners can modify grant runtime durations or add targeted Superadmin exceptions in Platform Administration.",
+    "ar": "تُمنح الوحدات على مستوى الشركة بمدة صلاحية قابلة للضبط (الافتراضي 365 يوماً / سنة واحدة)، ويمكن لمالك المنصة تعديلها أو إضافة استثناء موجه للمدير الأعلى."
+  },
+  {
+    "key": null,
+    "en": "Company-Level Module Availability",
+    "ar": "إتاحة الوحدات على مستوى الشركة"
+  },
+  {
+    "key": null,
+    "en": "Duration:",
+    "ar": "المدة:"
+  },
+  {
+    "key": null,
+    "en": "Expires:",
+    "ar": "ينتهي في:"
+  },
+  {
+    "key": null,
+    "en": "Scheduled roadmap phase — not active",
+    "ar": "مرحلة خارطة طريق مخططة — غير مفعلة حالياً"
+  },
+  {
+    "key": null,
+    "en": "Targeted Superadmin Exceptions",
+    "ar": "الاستثناءات الموجهة للمدير الأعلى"
+  },
+  {
+    "key": null,
+    "en": "No targeted Superadmin exceptions configured for this company.",
+    "ar": "لا توجد استثناءات مخصصة للمدير الأعلى في هذه الشركة."
+  },
+  {
+    "key": null,
+    "en": "Beneficiary:",
+    "ar": "المستفيد:"
+  },
+  {
+    "key": null,
+    "en": "Configured by:",
+    "ar": "ضُبط بواسطة:"
+  },
+  {
+    "key": null,
+    "en": "Expires:",
+    "ar": "ينتهي في:"
+  },
+  {
+    "key": null,
+    "en": "Active since",
+    "ar": "نشطة منذ"
+  },
+  {
+    "key": null,
+    "en": "sites",
+    "ar": "مواقع"
+  },
+  {
+    "key": null,
+    "en": "org units",
+    "ar": "وحدات تنظيمية"
+  },
+  {
+    "key": null,
+    "en": "workforce",
+    "ar": "قوى عاملة"
+  },
+  {
+    "key": null,
+    "en": "Corporate operational readiness, multi-site structure, contractor supervision coverage, and module governance.",
+    "ar": "مركز جاهزية الشركة والهيكل التشغيلي متعدد المواقع وتغطية إشراف المقاولين وإتاحة الوحدات."
+  },
+  {
+    "key": null,
+    "en": "Invite people",
+    "ar": "دعوة أعضاء"
+  },
+  {
+    "key": null,
+    "en": "Open HSE workspace",
+    "ar": "فتح مساحة عمل HSE"
+  },
+  {
+    "key": null,
+    "en": "Setup readiness",
+    "ar": "جاهزية الإعداد التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Complete remaining workforce and form readiness items so every site operates with full HSE coverage.",
+    "ar": "أكمل بنود القوى العاملة والنماذج المتبقية لضمان التغطية التشغيلية الكاملة في كافة المواقع."
+  },
+  {
+    "key": null,
+    "en": "of ${readiness.totalCount} complete (${readiness.percentage}%)",
+    "ar": "من ${readiness.totalCount} مكتملة (${readiness.percentage}%)"
+  },
+  {
+    "key": null,
+    "en": "Sites and structure",
+    "ar": "المواقع والهيكل التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Supervisor coverage measures active site engagements with an assigned Internal Supervisor (${scope.siteOrgLinks.length} site-unit links across ${scope.orgUnits.length} unique units).",
+    "ar": "تقيس تغطية الإشراف نسبة الارتباطات النشطة المرتبطة بمشرف داخلي (${scope.siteOrgLinks.length} ارتباطاً عبر ${scope.orgUnits.length} وحدات تنظيمية)."
+  },
+  {
+    "key": null,
+    "en": "Manage sites",
+    "ar": "إدارة المواقع"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Org unit links",
+    "ar": "ارتباطات الوحدات"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "الأفراد"
+  },
+  {
+    "key": null,
+    "en": "Supervisor coverage",
+    "ar": "تغطية المشرفين"
+  },
+  {
+    "key": null,
+    "en": "Open findings",
+    "ar": "ملاحظات مفتوحة"
+  },
+  {
+    "key": null,
+    "en": "Total (${scope.sites.length} sites · ${scope.orgUnits.length} unique org units)",
+    "ar": "الإجمالي (${scope.sites.length} مواقع · ${scope.orgUnits.length} وحدات تنظيمية فريدة)"
+  },
+  {
+    "key": null,
+    "en": "links",
+    "ar": "ارتباطاً"
+  },
+  {
+    "key": null,
+    "en": "Per-site engagement ratio",
+    "ar": "نسبة لكل موقع"
+  },
+  {
+    "key": null,
+    "en": "Enabled Workspaces",
+    "ar": "مساحات العمل المُفعّلة"
+  },
+  {
+    "key": null,
+    "en": "HSE Operations Workspace",
+    "ar": "مساحة عمل الصحة والسلامة HSE"
+  },
+  {
+    "key": null,
+    "en": "Your effective role:",
+    "ar": "دورك الفعلي:"
+  },
+  {
+    "key": null,
+    "en": "Inspections & Field Runner",
+    "ar": "التفتيش والمشغّل الميداني"
+  },
+  {
+    "key": null,
+    "en": "Enabled",
+    "ar": "مُفعّل"
+  },
+  {
+    "key": null,
+    "en": "Findings & Corrective Actions",
+    "ar": "الملاحظات والإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "Enabled",
+    "ar": "مُفعّل"
+  },
+  {
+    "key": null,
+    "en": "Forms Library & Builder",
+    "ar": "مكتبة ومحرر النماذج"
+  },
+  {
+    "key": null,
+    "en": "Enabled (${draftFormsCount} draft)",
+    "ar": "مُفعّل (${draftFormsCount} مسودة)"
+  },
+  {
+    "key": null,
+    "en": "Reports & CSV Export",
+    "ar": "التقارير وتصدير CSV"
+  },
+  {
+    "key": null,
+    "en": "Enabled",
+    "ar": "مُفعّل"
+  },
+  {
+    "key": null,
+    "en": "Closure reviews are assigned separately from assignees.",
+    "ar": "تُسند مراجعة الإغلاق لمراجع مستقل عن المنفّذ."
+  },
+  {
+    "key": null,
+    "en": "Open HSE",
+    "ar": "فتح HSE"
+  },
+  {
+    "key": null,
+    "en": "Platform administration is managed by the SENTRIQ platform team and is strictly isolated from company workspaces.",
+    "ar": "تُدار المنصة العامة بواسطة فريق SENTRIQ وهي معزولة تماماً عن مساحات عمل الشركات."
+  },
+  {
+    "key": null,
+    "en": "Tenant Boundary: ${scope.company.name}",
+    "ar": "حدود العزل: ${scope.company.nameAr}"
+  },
+  {
+    "key": null,
+    "en": "Sites, people, forms, and HSE records displayed here belong exclusively to this tenant.",
+    "ar": "جميع المواقع والأفراد والنماذج والسجلات المعروضة هنا تخص هذه الشركة حصرياً."
+  },
+  {
+    "key": null,
+    "en": "Recent activity",
+    "ar": "النشاط الأخير"
+  },
+  {
+    "key": null,
+    "en": "View actions",
+    "ar": "عرض السجل"
+  },
+  {
+    "key": null,
+    "en": "Invite Company Member (Simulated)",
+    "ar": "دعوة عضو للشركة (محاكاة محلية)"
+  },
+  {
+    "key": null,
+    "en": "Scoped to ${scope.company.name} (${scope.company.code}). No external email is sent in this prototype.",
+    "ar": "مرتبطة بشركة ${scope.company.nameAr} (${scope.company.code}). لا يتم إرسال بريد إلكتروني خارجي في هذا النموذج."
+  },
+  {
+    "key": null,
+    "en": "Full Name",
+    "ar": "الاسم الكامل"
+  },
+  {
+    "key": null,
+    "en": "e.g. Kareem Mansour",
+    "ar": "مثال: كريم منصور"
+  },
+  {
+    "key": null,
+    "en": "Corporate Email",
+    "ar": "البريد الإلكتروني الوظيفي"
+  },
+  {
+    "key": null,
+    "en": "Role Assignment",
+    "ar": "الدور الوظيفي"
+  },
+  {
+    "key": null,
+    "en": "Primary Site Scope",
+    "ar": "نطاق الموقع الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Record Simulated Invitation",
+    "ar": "تسجيل الدعوة المحاكاة"
+  },
+  {
+    "key": "direct_employee",
+    "en": "Direct Employee",
+    "ar": "موظف مباشر"
+  },
+  {
+    "key": "contractor_worker",
+    "en": "Contractor Worker",
+    "ar": "عامل مقاول"
+  },
+  {
+    "key": "temporary_worker",
+    "en": "Temporary Worker",
+    "ar": "عامل مؤقت"
+  },
+  {
+    "key": "consultant",
+    "en": "Consultant",
+    "ar": "مستشار فني"
+  },
+  {
+    "key": "intern",
+    "en": "Intern / Trainee",
+    "ar": "متدرب"
+  },
+  {
+    "key": "seconded",
+    "en": "Seconded Specialist",
+    "ar": "معار / منتدب"
+  },
+  {
+    "key": null,
+    "en": "Contractor Company is mandatory when Engagement Type is Contractor Worker.",
+    "ar": "يجب تحديد اسم شركة المقاولات إلزامياً عند اختيار نوع الارتباط (عامل مقاول)."
+  },
+  {
+    "key": null,
+    "en": "Sites",
+    "ar": "المواقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "القوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Worker Engagements & Supervisor Coverage",
+    "ar": "الارتباطات الوظيفية وتغطية المشرفين"
+  },
+  {
+    "key": null,
+    "en": "A worker may hold multiple Engagements (at most one optional Primary). Internal Supervisor access is assigned_read with notes_only write.",
+    "ar": "يمكن للعامل أن يحمل ارتباطات متعددة (بارتباط أساسي اختياري واحد كحد أقصى). صلاحية المشرف الداخلي قراءة للمكلّف وملاحظات فقط للكتابة."
+  },
+  {
+    "key": null,
+    "en": "Add Engagement",
+    "ar": "إضافة ارتباط وظيفي"
+  },
+  {
+    "key": null,
+    "en": "All Engagements",
+    "ar": "كل الارتباطات"
+  },
+  {
+    "key": null,
+    "en": "Missing Contractor Company",
+    "ar": "بدون شركة مقاولات"
+  },
+  {
+    "key": null,
+    "en": "Missing Internal Supervisor",
+    "ar": "بدون مشرف داخلي"
+  },
+  {
+    "key": null,
+    "en": "All 6 engagement types",
+    "ar": "جميع أنواع الارتباط (6)"
+  },
+  {
+    "key": null,
+    "en": "Person",
+    "ar": "العامل"
+  },
+  {
+    "key": null,
+    "en": "Engagement Type & Contractor",
+    "ar": "نوع الارتباط والمقاول"
+  },
+  {
+    "key": null,
+    "en": "Site & Org Unit",
+    "ar": "الموقع والوحدة"
+  },
+  {
+    "key": null,
+    "en": "Internal Supervisor",
+    "ar": "المشرف الداخلي"
+  },
+  {
+    "key": null,
+    "en": "Dates",
+    "ar": "الفترة"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "Primary Engagement",
+    "ar": "ارتباط أساسي"
+  },
+  {
+    "key": null,
+    "en": "Additional / Non-primary",
+    "ar": "ارتباط إضافي"
+  },
+  {
+    "key": null,
+    "en": "Contractor Company required",
+    "ar": "شركة المقاولات مطلوبة"
+  },
+  {
+    "key": null,
+    "en": "Unassigned (Action needed)",
+    "ar": "غير معيّن (يتطلب إجراء)"
+  },
+  {
+    "key": null,
+    "en": "Optional (None)",
+    "ar": "اختياري (لا يوجد)"
+  },
+  {
+    "key": null,
+    "en": "Notes",
+    "ar": "الملاحظات"
+  },
+  {
+    "key": null,
+    "en": "Remediate",
+    "ar": "تصحيح"
+  },
+  {
+    "key": null,
+    "en": "Edit",
+    "ar": "تعديل"
+  },
+  {
+    "key": null,
+    "en": "Page ${page} of ${totalPages}",
+    "ar": "صفحة ${page} من ${totalPages}"
+  },
+  {
+    "key": null,
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  {
+    "key": null,
+    "en": "Next",
+    "ar": "التالي"
+  },
+  {
+    "key": null,
+    "en": "Engagement Detail & Internal Supervisor Notes",
+    "ar": "تفاصيل الارتباط وملاحظات المشرف الداخلي"
+  },
+  {
+    "key": null,
+    "en": "Internal Supervisor permissions: assigned_read on engagement fields, notes_only for write operations.",
+    "ar": "صلاحيات المشرف الداخلي: قراءة فقط لبيانات الارتباط (assigned_read) وكتابة الملاحظات الإشرافية فقط (notes_only)."
+  },
+  {
+    "key": null,
+    "en": "Supervisor Access Mode:",
+    "ar": "وضع صلاحية المشرف:"
+  },
+  {
+    "key": null,
+    "en": "Supervisor Field Notes",
+    "ar": "ملاحظات المشرف الميدانية"
+  },
+  {
+    "key": null,
+    "en": "No supervisor notes recorded yet.",
+    "ar": "لا توجد ملاحظات إشرافية مسجلة بعد."
+  },
+  {
+    "key": null,
+    "en": "Append Supervisor Note (notes_only write)",
+    "ar": "إضافة ملاحظة إشرافية (كتابة ملاحظات فقط)"
+  },
+  {
+    "key": null,
+    "en": "Log induction check, PPE verification, or task supervision note...",
+    "ar": "دوّن ملاحظة التحقق من التوجيه أو معدات الوقاية..."
+  },
+  {
+    "key": null,
+    "en": "Add Note",
+    "ar": "إضافة ملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Edit / Remediate Engagement",
+    "ar": "تعديل أو استكمال الارتباط الوظيفي"
+  },
+  {
+    "key": null,
+    "en": "Add Worker Engagement",
+    "ar": "إضافة ارتباط وظيفي جديد"
+  },
+  {
+    "key": null,
+    "en": "Worker / Person",
+    "ar": "الفرد / العامل"
+  },
+  {
+    "key": null,
+    "en": "Engagement Type (6 Locked Types)",
+    "ar": "نوع الارتباط الوظيفي"
+  },
+  {
+    "key": null,
+    "en": "Contractor Company (Required for Contractor Worker)",
+    "ar": "شركة المقاولات (إلزامي لعامل المقاول)"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Unit",
+    "ar": "الوحدة التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "Internal Supervisor (Conditional · assigned_read / notes_only)",
+    "ar": "المشرف الداخلي"
+  },
+  {
+    "key": null,
+    "en": "None assigned",
+    "ar": "غير معيّن"
+  },
+  {
+    "key": null,
+    "en": "Designate as Primary Engagement (optional — automatically clears any previous Primary on this worker)",
+    "ar": "تعيين كارتباط أساسي (اختياري — يلغي تلقائياً أي ارتباط أساسي سابق لنفس الفرد)"
+  },
+  {
+    "key": null,
+    "en": "Start Date",
+    "ar": "تاريخ البدء"
+  },
+  {
+    "key": null,
+    "en": "End Date (Optional)",
+    "ar": "تاريخ الانتهاء (اختياري)"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Save Engagement",
+    "ar": "حفظ الارتباط"
+  },
+  {
+    "key": null,
+    "en": "Sites",
+    "ar": "المواقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "القوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "${scope.orgUnits.length} unique Organizational Units with ${scope.siteOrgLinks.length} active Site-to-Unit links (many-to-many). Link one unit across multiple Sites instead of creating duplicates.",
+    "ar": "${scope.orgUnits.length} وحدات تنظيمية فريدة مع ${scope.siteOrgLinks.length} ارتباطاً بالمواقع (متعدد-إلى-متعدد). اربط نفس الوحدة بعدة مواقع دون تكرار إنشائها."
+  },
+  {
+    "key": null,
+    "en": "Add Organizational Unit",
+    "ar": "إضافة وحدة تنظيمية"
+  },
+  {
+    "key": null,
+    "en": "Organizational Unit",
+    "ar": "الوحدة التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "Linked Sites (Many-to-Many)",
+    "ar": "المواقع المرتبطة"
+  },
+  {
+    "key": null,
+    "en": "Active Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "No sites linked",
+    "ar": "غير مرتبطة بمواقع"
+  },
+  {
+    "key": null,
+    "en": "Linked Sites",
+    "ar": "ربط المواقع"
+  },
+  {
+    "key": null,
+    "en": "Edit",
+    "ar": "تعديل"
+  },
+  {
+    "key": null,
+    "en": "Select all Sites where this Organizational Unit operates (many-to-many relationship).",
+    "ar": "حدد جميع المواقع التي تعمل بها هذه الوحدة التنظيمية (علاقة متعدد-إلى-متعدد)."
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Save Site Links",
+    "ar": "حفظ ارتباطات المواقع"
+  },
+  {
+    "key": null,
+    "en": "Edit Organizational Unit",
+    "ar": "تعديل الوحدة التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "Create Organizational Unit",
+    "ar": "إضافة وحدة تنظيمية جديدة"
+  },
+  {
+    "key": null,
+    "en": "Unit Name (English)",
+    "ar": "اسم الوحدة (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Unit Code",
+    "ar": "رمز الوحدة"
+  },
+  {
+    "key": null,
+    "en": "Unit Name (Arabic)",
+    "ar": "اسم الوحدة (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Operational Scope",
+    "ar": "النطاق التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Link to Sites",
+    "ar": "ربط بالمواقع"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Save Unit",
+    "ar": "حفظ الوحدة"
+  },
+  {
+    "key": null,
+    "en": "Sites",
+    "ar": "المواقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "القوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Workforce Directory (HSE Minimal Scope)",
+    "ar": "دليل القوى العاملة لعمليات السلامة"
+  },
+  {
+    "key": null,
+    "en": "Focused HSE operational workforce identities, site assignments, and multiple worker engagements (no HR/payroll bloat).",
+    "ar": "سجل هويات العاملين والمقاولين المرتبطين بالمواقع والارتباطات الوظيفية لعمليات السلامة."
+  },
+  {
+    "key": null,
+    "en": "Manage Engagements",
+    "ar": "إدارة الارتباطات"
+  },
+  {
+    "key": null,
+    "en": "Add Person",
+    "ar": "إضافة فرد"
+  },
+  {
+    "key": null,
+    "en": "Search name, badge ID, email...",
+    "ar": "بحث بالاسم أو الرقم أو البريد..."
+  },
+  {
+    "key": null,
+    "en": "All sites",
+    "ar": "كل المواقع"
+  },
+  {
+    "key": null,
+    "en": "Showing ${paged.length} of ${filtered.length} people",
+    "ar": "عرض ${paged.length} من أصل ${filtered.length} فرد"
+  },
+  {
+    "key": null,
+    "en": "Person",
+    "ar": "الاسم والهوية"
+  },
+  {
+    "key": null,
+    "en": "Company Role",
+    "ar": "الدور في الشركة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Primary Site",
+    "ar": "الموقع الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "active",
+    "ar": "نشط"
+  },
+  {
+    "key": null,
+    "en": "No primary designated (optional)",
+    "ar": "بدون ارتباط أساسي (اختياري)"
+  },
+  {
+    "key": null,
+    "en": "Profile",
+    "ar": "الملف"
+  },
+  {
+    "key": null,
+    "en": "Suspend",
+    "ar": "إيقاف"
+  },
+  {
+    "key": null,
+    "en": "Activate",
+    "ar": "تفعيل"
+  },
+  {
+    "key": null,
+    "en": "Page ${page} of ${totalPages}",
+    "ar": "صفحة ${page} من ${totalPages}"
+  },
+  {
+    "key": null,
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  {
+    "key": null,
+    "en": "Next",
+    "ar": "التالي"
+  },
+  {
+    "key": null,
+    "en": "Email",
+    "ar": "البريد"
+  },
+  {
+    "key": null,
+    "en": "Role",
+    "ar": "الدور"
+  },
+  {
+    "key": null,
+    "en": "Worker Engagements",
+    "ar": "الارتباطات الوظيفية للفرد"
+  },
+  {
+    "key": null,
+    "en": "Primary Engagement",
+    "ar": "الارتباط الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Contractor Firm:",
+    "ar": "شركة المقاولات:"
+  },
+  {
+    "key": null,
+    "en": "Add Workforce Person",
+    "ar": "إضافة فرد للقوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Minimal HSE workforce identity. Add worker engagements separately to configure contractor or multi-site assignments.",
+    "ar": "تسجيل هوية الفرد لعمليات السلامة. يمكن إضافة ارتباط واحد أو أكثر له لاحقاً."
+  },
+  {
+    "key": null,
+    "en": "Full Name (English)",
+    "ar": "الاسم الكامل (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Full Name (Arabic)",
+    "ar": "الاسم الكامل (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Email Address",
+    "ar": "البريد الإلكتروني"
+  },
+  {
+    "key": null,
+    "en": "Job Title",
+    "ar": "المسمى الوظيفي"
+  },
+  {
+    "key": null,
+    "en": "Primary Site",
+    "ar": "الموقع الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Membership Role",
+    "ar": "مستوى العضوية"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Add Person",
+    "ar": "إضافة الفرد"
+  },
+  {
+    "key": null,
+    "en": "Sites",
+    "ar": "المواقع"
+  },
+  {
+    "key": null,
+    "en": "Organizational Units",
+    "ar": "الوحدات التنظيمية"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "القوى العاملة"
+  },
+  {
+    "key": null,
+    "en": "Engagements",
+    "ar": "الارتباطات الوظيفية"
+  },
+  {
+    "key": null,
+    "en": "Operational Sites",
+    "ar": "المواقع التشغيلية"
+  },
+  {
+    "key": null,
+    "en": "Sites are identified by human-readable names and operational codes — never raw UUIDs. Linked many-to-many with Organizational Units.",
+    "ar": "تُعرّف المواقع بأسماء واضحة ورموز تشغيلية — دون استخدام معرّفات UUID خام — وترتبط بعلاقة متعدد-إلى-متعدد مع الوحدات التنظيمية."
+  },
+  {
+    "key": null,
+    "en": "Restore sites list",
+    "ar": "إظهار قائمة المواقع"
+  },
+  {
+    "key": null,
+    "en": "Preview empty state",
+    "ar": "معاينة الحالة الفارغة"
+  },
+  {
+    "key": null,
+    "en": "Add Site",
+    "ar": "إضافة موقع"
+  },
+  {
+    "key": null,
+    "en": "Filter by site name, code, or area...",
+    "ar": "تصفية باسم الموقع أو الرمز..."
+  },
+  {
+    "key": null,
+    "en": "sites shown",
+    "ar": "مواقع معروضة"
+  },
+  {
+    "key": null,
+    "en": "No operational sites configured yet",
+    "ar": "لا توجد مواقع تشغيلية مضافة بعد"
+  },
+  {
+    "key": null,
+    "en": "Create your first operational Site with a human-readable code (e.g. NSM-PN) before linking Organizational Units or starting field inspections.",
+    "ar": "أنشئ الموقع التشغيلي الأول برمز واضح قبل ربط الوحدات التنظيمية أو بدء جولات التفتيش."
+  },
+  {
+    "key": null,
+    "en": "Create First Site",
+    "ar": "إنشاء الموقع الأول"
+  },
+  {
+    "key": null,
+    "en": "Site & Code",
+    "ar": "الموقع والرمز"
+  },
+  {
+    "key": null,
+    "en": "Linked Org Units",
+    "ar": "الوحدات التنظيمية المرتبطة"
+  },
+  {
+    "key": null,
+    "en": "People",
+    "ar": "الأفراد"
+  },
+  {
+    "key": null,
+    "en": "Supervisor Coverage",
+    "ar": "تغطية الإشراف"
+  },
+  {
+    "key": null,
+    "en": "Open Findings",
+    "ar": "ملاحظات مفتوحة"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "units linked",
+    "ar": "وحدات"
+  },
+  {
+    "key": null,
+    "en": "None linked",
+    "ar": "لا يوجد"
+  },
+  {
+    "key": null,
+    "en": "Details",
+    "ar": "تفاصيل"
+  },
+  {
+    "key": null,
+    "en": "Edit",
+    "ar": "تعديل"
+  },
+  {
+    "key": null,
+    "en": "Workforce",
+    "ar": "الأفراد"
+  },
+  {
+    "key": null,
+    "en": "Supervisor Cov.",
+    "ar": "تغطية الإشراف"
+  },
+  {
+    "key": null,
+    "en": "Open Findings",
+    "ar": "ملاحظات مفتوحة"
+  },
+  {
+    "key": null,
+    "en": "Linked Organizational Units (Many-to-Many)",
+    "ar": "الوحدات التنظيمية المرتبطة بالموقع"
+  },
+  {
+    "key": null,
+    "en": "Site Superintendent:",
+    "ar": "مدير الموقع:"
+  },
+  {
+    "key": null,
+    "en": "Manage Org Unit Links",
+    "ar": "إدارة ارتباطات الوحدات"
+  },
+  {
+    "key": null,
+    "en": "Edit Site",
+    "ar": "تعديل بيانات الموقع"
+  },
+  {
+    "key": null,
+    "en": "Create Operational Site",
+    "ar": "إضافة موقع تشغيلي جديد"
+  },
+  {
+    "key": null,
+    "en": "Define a clear human-readable name and short operational site code.",
+    "ar": "أدخل اسماً واضحاً ورمزاً تشغيلياً مختصراً للموقع."
+  },
+  {
+    "key": null,
+    "en": "Site Name (English)",
+    "ar": "اسم الموقع (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Site Code",
+    "ar": "رمز الموقع"
+  },
+  {
+    "key": null,
+    "en": "Site Name (Arabic)",
+    "ar": "اسم الموقع (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Facility Location / Sector",
+    "ar": "الموقع الجغرافي / القطاع"
+  },
+  {
+    "key": null,
+    "en": "Site Lead",
+    "ar": "مسؤول الموقع"
+  },
+  {
+    "key": null,
+    "en": "Operational Status",
+    "ar": "الحالة التشغيلية"
+  },
+  {
+    "key": null,
+    "en": "Active",
+    "ar": "نشط"
+  },
+  {
+    "key": null,
+    "en": "Commissioning",
+    "ar": "قيد التهيئة"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Save Site",
+    "ar": "حفظ الموقع"
+  },
+  {
+    "key": null,
+    "en": "Corrective Action not found in active tenant.",
+    "ar": "الإجراء التصحيحي غير موجود في الشركة النشطة."
+  },
+  {
+    "key": "open",
+    "en": "Open",
+    "ar": "مفتوح"
+  },
+  {
+    "key": "in_progress",
+    "en": "In Progress",
+    "ar": "قيد التنفيذ"
+  },
+  {
+    "key": "closure_requested",
+    "en": "Closure Requested",
+    "ar": "طلب إغلاق"
+  },
+  {
+    "key": "closed",
+    "en": "Verified Closed",
+    "ar": "مُغلق ومعتمد"
+  },
+  {
+    "key": null,
+    "en": "A clear return reason is mandatory before returning a Closure Request to the assignee.",
+    "ar": "يجب إدخال سبب واضح وإلزامي قبل إعادة طلب الإغلاق إلى المكلّف بالتنفيذ."
+  },
+  {
+    "key": null,
+    "en": "Corrective Actions register",
+    "ar": "سجل الإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "Origin chain:",
+    "ar": "سلسلة المصدر:"
+  },
+  {
+    "key": null,
+    "en": "Assignee:",
+    "ar": "المكلّف:"
+  },
+  {
+    "key": null,
+    "en": "Reviewer:",
+    "ar": "المراجع المستقل:"
+  },
+  {
+    "key": null,
+    "en": "Returned from Closure Review:",
+    "ar": "أُعيد من مراجعة الإغلاق للسبب التالي:"
+  },
+  {
+    "key": null,
+    "en": "Start Work (Move to In Progress)",
+    "ar": "بدء التنفيذ (تحويل إلى قيد التنفيذ)"
+  },
+  {
+    "key": null,
+    "en": "Acknowledges assignment and logs active remediation.",
+    "ar": "تأكيد استلام المهمة وبدء المعالجة الميدانية."
+  },
+  {
+    "key": null,
+    "en": "Submit work update or request independent closure verification",
+    "ar": "تسجيل تحديث التنفيذ أو تقديم طلب مراجعة الإغلاق المستقلة"
+  },
+  {
+    "key": null,
+    "en": "Describe completed corrective work, parts installed, and verification test...",
+    "ar": "اشرح العمل التصحيحي المنفّذ والقطع المستبدلة ونتيجة الفحص..."
+  },
+  {
+    "key": null,
+    "en": "Attach simulated completion photo evidence",
+    "ar": "إرفاق صورة إثبات الإنجاز (محاكاة محلية)"
+  },
+  {
+    "key": null,
+    "en": "Request Closure Verification",
+    "ar": "تقديم طلب اعتماد الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Approve & Close Action",
+    "ar": "اعتماد وإغلاق الإجراء"
+  },
+  {
+    "key": null,
+    "en": "Return to Assignee",
+    "ar": "إعادة للمكلّف"
+  },
+  {
+    "key": null,
+    "en": "Independent Reviewer check passed (reviewer is distinct from assignee).",
+    "ar": "تحقق الاستقلالية مستوفى (المراجع مختلف عن المنفّذ)."
+  },
+  {
+    "key": null,
+    "en": "Closure Approval Restricted",
+    "ar": "اعتماد الإغلاق مقيّد بالحوكمة"
+  },
+  {
+    "key": null,
+    "en": "Verified and closed on",
+    "ar": "تم التحقق واعتماد الإغلاق بتاريخ"
+  },
+  {
+    "key": null,
+    "en": "Corrective work scope & traceability",
+    "ar": "نطاق العمل التصحيحي والارتباط المصدر"
+  },
+  {
+    "key": null,
+    "en": "Source Finding",
+    "ar": "الملاحظة المصدر"
+  },
+  {
+    "key": null,
+    "en": "View originating non-conformance & question",
+    "ar": "عرض تفاصيل عدم المطابقة والسؤال"
+  },
+  {
+    "key": null,
+    "en": "Originating Inspection",
+    "ar": "سجل التفتيش الأصل"
+  },
+  {
+    "key": null,
+    "en": "Inspect complete field checklist submission",
+    "ar": "استعراض قائمة الفحص الميداني الكاملة"
+  },
+  {
+    "key": null,
+    "en": "Remediation & verification evidence",
+    "ar": "أدلة التنفيذ والتحقق المرفقة"
+  },
+  {
+    "key": null,
+    "en": "No completion evidence attached yet. Evidence is captured when submitting a Closure Request.",
+    "ar": "لم يتم إرفاق أدلة إنجاز بعد. يتم إرفاقها عند تقديم طلب اعتماد الإغلاق."
+  },
+  {
+    "key": null,
+    "en": "Audit history & lifecycle log",
+    "ar": "سجل التدقيق وتغييرات الحالة"
+  },
+  {
+    "key": null,
+    "en": "Separation of duties & SLA dates",
+    "ar": "فصل المهام وتواريخ الاستحقاق"
+  },
+  {
+    "key": null,
+    "en": "Assignee (Executor)",
+    "ar": "المكلّف بالتنفيذ"
+  },
+  {
+    "key": null,
+    "en": "Closure Reviewer",
+    "ar": "مراجع الإغلاق المستقل"
+  },
+  {
+    "key": null,
+    "en": "Created date",
+    "ar": "تاريخ الإنشاء"
+  },
+  {
+    "key": null,
+    "en": "Response due",
+    "ar": "استحقاق الاستجابة"
+  },
+  {
+    "key": null,
+    "en": "Closure due",
+    "ar": "استحقاق الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Governance enforcement: Assignees cannot close their own action. Closure verification requires an independent reviewer.",
+    "ar": "ضابط الحوكمة: لا يمكن للمكلّف بالتنفيذ إغلاق إجرائه ذاتياً، ويتطلب الإغلاق اعتماداً من مراجع مستقل."
+  },
+  {
+    "key": null,
+    "en": "Return Closure Request to Assignee",
+    "ar": "إعادة طلب الإغلاق إلى المكلّف بالتنفيذ"
+  },
+  {
+    "key": null,
+    "en": "Returning ${action.code} moves status back to In Progress and requires an explicit verification deficiency reason.",
+    "ar": "إعادة الإجراء ${action.code} ترجعه إلى حالة قيد التنفيذ وتتطلب تدوين سبب واضح وإلزامي."
+  },
+  {
+    "key": null,
+    "en": "Mandatory Return Reason",
+    "ar": "سبب الإعادة الإلزامي"
+  },
+  {
+    "key": null,
+    "en": "Explain what physical evidence or field remediation is missing before closure can be approved...",
+    "ar": "وضّح الأدلة أو المعالجات الميدانية الناقصة المطلوب استكمالها قبل اعتماد الإغلاق..."
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Confirm Return to In Progress",
+    "ar": "تأكيد الإعادة لاستكمال التنفيذ"
+  },
+  {
+    "key": null,
+    "en": "Corrective Actions Register",
+    "ar": "سجل الإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "${metrics.actions.total} total (${metrics.actions.open} open + ${metrics.actions.inProgress} in progress + ${metrics.actions.closureRequested} closure requested = ${metrics.actions.active} active [${metrics.actions.overdue} overdue], plus ${metrics.actions.closed} verified closed).",
+    "ar": "الإجمالي ${metrics.actions.total} (${metrics.actions.open} مفتوحة + ${metrics.actions.inProgress} قيد التنفيذ + ${metrics.actions.closureRequested} طلب إغلاق = ${metrics.actions.active} نشطة [${metrics.actions.overdue} متأخرة]، بالإضافة إلى ${metrics.actions.closed} مغلقة)."
+  },
+  {
+    "key": null,
+    "en": "Active (${metrics.actions.active})",
+    "ar": "النشطة (${metrics.actions.active})"
+  },
+  {
+    "key": null,
+    "en": "Overdue (${metrics.actions.overdue})",
+    "ar": "متأخرة (${metrics.actions.overdue})"
+  },
+  {
+    "key": null,
+    "en": "Closure Requested (${metrics.actions.closureRequested})",
+    "ar": "طلبات الإغلاق (${metrics.actions.closureRequested})"
+  },
+  {
+    "key": null,
+    "en": "Closed (${metrics.actions.closed})",
+    "ar": "مغلقة (${metrics.actions.closed})"
+  },
+  {
+    "key": null,
+    "en": "All (${metrics.actions.total})",
+    "ar": "الكل (${metrics.actions.total})"
+  },
+  {
+    "key": null,
+    "en": "My assigned / review queue",
+    "ar": "مهامي ومراجعاتي فقط"
+  },
+  {
+    "key": null,
+    "en": "Search ID, title, assignee...",
+    "ar": "بحث بالرمز أو المكلّف..."
+  },
+  {
+    "key": null,
+    "en": "Site: All",
+    "ar": "الموقع: الكل"
+  },
+  {
+    "key": null,
+    "en": "ID & Corrective Action",
+    "ar": "الإجراء التصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Origin Chain",
+    "ar": "سلسلة المصدر"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Assignee",
+    "ar": "المكلّف بالتنفيذ"
+  },
+  {
+    "key": null,
+    "en": "Independent Reviewer",
+    "ar": "مراجع الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Lifecycle",
+    "ar": "المرحلة"
+  },
+  {
+    "key": null,
+    "en": "Due",
+    "ar": "الاستحقاق"
+  },
+  {
+    "key": null,
+    "en": "Showing ${paged.length} of ${filtered.length} records (Page ${page}/${totalPages})",
+    "ar": "عرض ${paged.length} من ${filtered.length} سجل (صفحة ${page}/${totalPages})"
+  },
+  {
+    "key": null,
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  {
+    "key": null,
+    "en": "Next",
+    "ar": "التالي"
+  },
+  {
+    "key": null,
+    "en": "Company Forms",
+    "ar": "نماذج الشركة المعتمدة والمسودات"
+  },
+  {
+    "key": null,
+    "en": "Tenant-owned inspection templates with controlled Draft, Revision, and Published lifecycle states.",
+    "ar": "قوالب التفتيش الخاصة بالشركة مع التحكم الكامل بحالات المسودة والإصدارات والنشر الميداني."
+  },
+  {
+    "key": null,
+    "en": "Browse Public Library",
+    "ar": "مكتبة القوالب العامة"
+  },
+  {
+    "key": null,
+    "en": "Create Blank Form",
+    "ar": "إنشاء نموذج جديد"
+  },
+  {
+    "key": null,
+    "en": "All",
+    "ar": "الكل"
+  },
+  {
+    "key": null,
+    "en": "Published",
+    "ar": "منشور"
+  },
+  {
+    "key": null,
+    "en": "Draft",
+    "ar": "مسودة"
+  },
+  {
+    "key": null,
+    "en": "Archived",
+    "ar": "مؤرشف"
+  },
+  {
+    "key": null,
+    "en": "Form Template",
+    "ar": "النموذج"
+  },
+  {
+    "key": null,
+    "en": "Revision",
+    "ar": "الإصدار"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Owner & Updated",
+    "ar": "المالك وآخر تحديث"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "sections",
+    "ar": "أقسام"
+  },
+  {
+    "key": null,
+    "en": "questions",
+    "ar": "أسئلة"
+  },
+  {
+    "key": null,
+    "en": "Builder",
+    "ar": "المحرر"
+  },
+  {
+    "key": null,
+    "en": "Clone Rev",
+    "ar": "استنساخ"
+  },
+  {
+    "key": null,
+    "en": "Inspect",
+    "ar": "تفتيش"
+  },
+  {
+    "key": null,
+    "en": "Create Blank Company Form",
+    "ar": "إنشاء نموذج فحص جديد للشركة"
+  },
+  {
+    "key": null,
+    "en": "Form Code",
+    "ar": "رمز النموذج"
+  },
+  {
+    "key": null,
+    "en": "Form Title (English)",
+    "ar": "عنوان النموذج (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Form Title (Arabic)",
+    "ar": "عنوان النموذج (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Open in Form Builder",
+    "ar": "فتح في محرر النماذج"
+  },
+  {
+    "key": null,
+    "en": "Finding not found in active tenant.",
+    "ar": "الملاحظة غير موجودة في الشركة الحالية."
+  },
+  {
+    "key": null,
+    "en": "Governance rule: The Corrective Action Assignee and Closure Reviewer must be two separate people.",
+    "ar": "قاعدة حوكمة: يجب أن يكون المكلّف بتنفيذ الإجراء التصحيحي ومراجع الإغلاق شخصين مختلفين."
+  },
+  {
+    "key": null,
+    "en": "Findings register",
+    "ar": "سجل الملاحظات المرصودة"
+  },
+  {
+    "key": null,
+    "en": "Case reference:",
+    "ar": "مرجع الملف:"
+  },
+  {
+    "key": null,
+    "en": "Raised on",
+    "ar": "تم الرصد بتاريخ"
+  },
+  {
+    "key": null,
+    "en": "Open Corrective Action",
+    "ar": "فتح الإجراء التصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Create Corrective Action",
+    "ar": "إنشاء إجراء تصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Recorded non-conformance observation",
+    "ar": "تفاصيل عدم المطابقة المرصودة"
+  },
+  {
+    "key": null,
+    "en": "Source inspection & question traceability",
+    "ar": "التتبع الكامل للتفتيش والسؤال المصدر"
+  },
+  {
+    "key": null,
+    "en": "Open source inspection",
+    "ar": "فتح سجل التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Source Inspection",
+    "ar": "التفتيش المصدر"
+  },
+  {
+    "key": null,
+    "en": "Where it was found",
+    "ar": "موقع الرصد الميداني"
+  },
+  {
+    "key": null,
+    "en": "Section:",
+    "ar": "القسم:"
+  },
+  {
+    "key": null,
+    "en": "Recorded triggering answer:",
+    "ar": "الإجابة المسجّلة المسببة للملاحظة:"
+  },
+  {
+    "key": null,
+    "en": "Attached field evidence",
+    "ar": "الأدلة والصور الميدانية المرفقة"
+  },
+  {
+    "key": null,
+    "en": "No photo attachment logged on source response.",
+    "ar": "لم يتم إرفاق صورة مع الإجابة المصدر."
+  },
+  {
+    "key": null,
+    "en": "Case activity & audit trail",
+    "ar": "سجل النشاط والتدقيق الزمني"
+  },
+  {
+    "key": null,
+    "en": "Initial finding creation logged.",
+    "ar": "تم توثيق إنشاء الملاحظة."
+  },
+  {
+    "key": null,
+    "en": "Ownership & SLA",
+    "ar": "المسؤولية ومواعيد الاستحقاق"
+  },
+  {
+    "key": null,
+    "en": "Finding owner",
+    "ar": "مسؤول الملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Raised date",
+    "ar": "تاريخ الرصد"
+  },
+  {
+    "key": null,
+    "en": "Target due date",
+    "ar": "تاريخ الاستحقاق"
+  },
+  {
+    "key": null,
+    "en": "Linked Corrective Actions",
+    "ar": "الإجراءات التصحيحية المرتبطة"
+  },
+  {
+    "key": null,
+    "en": "No Corrective Action assigned yet",
+    "ar": "لم يُربط إجراء تصحيحي بعد"
+  },
+  {
+    "key": null,
+    "en": "Assign an action owner and an independent closure reviewer to track remediation.",
+    "ar": "قم بتعيين مسؤول للتنفيذ ومراجع إغلاق مستقل لمتابعة المعالجة."
+  },
+  {
+    "key": null,
+    "en": "Assign Corrective Action",
+    "ar": "إسناد إجراء تصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Assignee:",
+    "ar": "المكلّف:"
+  },
+  {
+    "key": null,
+    "en": "Reviewer:",
+    "ar": "المراجع المستقل:"
+  },
+  {
+    "key": null,
+    "en": "Create Corrective Action",
+    "ar": "إنشاء إجراء تصحيحي مرتبط بالملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Origin: ${finding.code} ← ${finding.sourceInspectionCode}. Assignee and Closure Reviewer must be separate individuals.",
+    "ar": "المصدر: ${finding.code} ← ${finding.sourceInspectionCode}. يجب فصل منفّذ الإجراء عن مراجع الإغلاق."
+  },
+  {
+    "key": null,
+    "en": "Corrective Action Title",
+    "ar": "عنوان الإجراء التصحيحي"
+  },
+  {
+    "key": null,
+    "en": "Corrective Work Scope & Verification Criteria",
+    "ar": "نطاق العمل التصحيحي ومعايير التحقق"
+  },
+  {
+    "key": null,
+    "en": "Action Assignee (Executes Work)",
+    "ar": "المكلّف بالتنفيذ"
+  },
+  {
+    "key": null,
+    "en": "Independent Closure Reviewer",
+    "ar": "مراجع اعتماد الإغلاق المستقل"
+  },
+  {
+    "key": null,
+    "en": "Priority",
+    "ar": "الأولوية"
+  },
+  {
+    "key": null,
+    "en": "Critical",
+    "ar": "حرج"
+  },
+  {
+    "key": null,
+    "en": "High",
+    "ar": "عالٍ"
+  },
+  {
+    "key": null,
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  {
+    "key": null,
+    "en": "Low",
+    "ar": "منخفض"
+  },
+  {
+    "key": null,
+    "en": "Target Closure Due Date",
+    "ar": "تاريخ استحقاق الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Create & Assign Action",
+    "ar": "إنشاء وإسناد الإجراء"
+  },
+  {
+    "key": null,
+    "en": "Findings Register",
+    "ar": "سجل الملاحظات المرصودة"
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.total} total raised (${metrics.findings.open} open [${metrics.findings.criticalOpen} critical] + ${metrics.findings.underReview} under review + ${metrics.findings.closed} closed). Linked directly to source inspections.",
+    "ar": "إجمالي ${metrics.findings.total} ملاحظة (${metrics.findings.open} مفتوحة [${metrics.findings.criticalOpen} حرجة] + ${metrics.findings.underReview} قيد المراجعة + ${metrics.findings.closed} مغلقة). مرتبطة مباشرة بالتفتيش المصدر."
+  },
+  {
+    "key": null,
+    "en": "Open (${metrics.findings.open})",
+    "ar": "مفتوحة (${metrics.findings.open})"
+  },
+  {
+    "key": null,
+    "en": "Under Review (${metrics.findings.underReview})",
+    "ar": "قيد المراجعة (${metrics.findings.underReview})"
+  },
+  {
+    "key": null,
+    "en": "Closed (${metrics.findings.closed})",
+    "ar": "مغلقة (${metrics.findings.closed})"
+  },
+  {
+    "key": null,
+    "en": "All (${metrics.findings.total})",
+    "ar": "الكل (${metrics.findings.total})"
+  },
+  {
+    "key": null,
+    "en": "Search ID, title, owner...",
+    "ar": "بحث بالرمز أو المالك..."
+  },
+  {
+    "key": null,
+    "en": "Severity: All",
+    "ar": "الخطورة: الكل"
+  },
+  {
+    "key": null,
+    "en": "Critical",
+    "ar": "حرج"
+  },
+  {
+    "key": null,
+    "en": "High",
+    "ar": "عالٍ"
+  },
+  {
+    "key": null,
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  {
+    "key": null,
+    "en": "Low",
+    "ar": "منخفض"
+  },
+  {
+    "key": null,
+    "en": "Site: All",
+    "ar": "الموقع: الكل"
+  },
+  {
+    "key": null,
+    "en": "Finding",
+    "ar": "الملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Source Inspection",
+    "ar": "التفتيش المصدر"
+  },
+  {
+    "key": null,
+    "en": "Severity",
+    "ar": "الخطورة"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Linked Action",
+    "ar": "الإجراء المرتبط"
+  },
+  {
+    "key": null,
+    "en": "Due / SLA",
+    "ar": "الاستحقاق"
+  },
+  {
+    "key": null,
+    "en": "Owner:",
+    "ar": "المسؤول:"
+  },
+  {
+    "key": null,
+    "en": "Unassigned",
+    "ar": "غير مسند"
+  },
+  {
+    "key": null,
+    "en": "Page ${page} of ${totalPages}",
+    "ar": "صفحة ${page} من ${totalPages}"
+  },
+  {
+    "key": null,
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  {
+    "key": null,
+    "en": "Next",
+    "ar": "التالي"
+  },
+  {
+    "key": "yes_no",
+    "en": "Yes / No Compliance",
+    "ar": "نعم / لا (مطابقة)"
+  },
+  {
+    "key": "single_choice",
+    "en": "Single Choice",
+    "ar": "اختيار فردي"
+  },
+  {
+    "key": "multi_choice",
+    "en": "Multiple Choice",
+    "ar": "اختيار متعدد"
+  },
+  {
+    "key": "text",
+    "en": "Short Text",
+    "ar": "نص قصير"
+  },
+  {
+    "key": "number",
+    "en": "Numeric Reading",
+    "ar": "قراءة رقمية"
+  },
+  {
+    "key": "date",
+    "en": "Date",
+    "ar": "تاريخ"
+  },
+  {
+    "key": "photo",
+    "en": "Photo / Evidence",
+    "ar": "صورة / دليل ميداني"
+  },
+  {
+    "key": "repeating_group",
+    "en": "Repeating Equipment Row",
+    "ar": "مجموعة متكررة للمعدات"
+  },
+  {
+    "key": null,
+    "en": "No form found in active tenant.",
+    "ar": "لم يتم العثور على النموذج في الشركة النشطة."
+  },
+  {
+    "key": "prompt",
+    "en": "${orig.promptEn} (Copy)",
+    "ar": "${orig.promptAr} (نسخة)"
+  },
+  {
+    "key": "title",
+    "en": "New Verification Section ${nextNum}",
+    "ar": "قسم تحقق جديد ${nextNum}"
+  },
+  {
+    "key": "prompt",
+    "en": "Verify area control requirement",
+    "ar": "تحقق من متطلبات الضبط في المنطقة"
+  },
+  {
+    "key": "prompt",
+    "en": "New inspection verification prompt",
+    "ar": "بند تحقق ميداني جديد"
+  },
+  {
+    "key": null,
+    "en": "Company forms",
+    "ar": "نماذج الشركة"
+  },
+  {
+    "key": null,
+    "en": "Draft · Rev ${form.revision}",
+    "ar": "مسودة · إصدار ${form.revision}"
+  },
+  {
+    "key": null,
+    "en": "Published · Rev ${form.revision}",
+    "ar": "منشور · إصدار ${form.revision}"
+  },
+  {
+    "key": null,
+    "en": "Form builder mode",
+    "ar": "وضع محرر النماذج"
+  },
+  {
+    "key": null,
+    "en": "Builder",
+    "ar": "المحرر"
+  },
+  {
+    "key": null,
+    "en": "Form settings",
+    "ar": "إعدادات النموذج"
+  },
+  {
+    "key": null,
+    "en": "Field worker preview",
+    "ar": "معاينة المفتش الميداني"
+  },
+  {
+    "key": null,
+    "en": "Draft saved to local store",
+    "ar": "تم حفظ المسودة محلياً"
+  },
+  {
+    "key": null,
+    "en": "Save draft",
+    "ar": "حفظ المسودة"
+  },
+  {
+    "key": null,
+    "en": "New draft revision",
+    "ar": "استنساخ إصدار جديد"
+  },
+  {
+    "key": null,
+    "en": "Revision published",
+    "ar": "تم نشر الإصدار"
+  },
+  {
+    "key": null,
+    "en": "Publish revision",
+    "ar": "نشر الإصدار"
+  },
+  {
+    "key": null,
+    "en": "Publish permission denied in delegated envelope",
+    "ar": "صلاحية النشر غير متاحة في النطاق المفوّض"
+  },
+  {
+    "key": null,
+    "en": "Publish restricted",
+    "ar": "النشر مقيّد"
+  },
+  {
+    "key": null,
+    "en": "Form Identity & Bilingual Metadata",
+    "ar": "بيانات النموذج والعناوين ثنائية اللغة"
+  },
+  {
+    "key": null,
+    "en": "Form Title (English)",
+    "ar": "عنوان النموذج (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Form Title (Arabic)",
+    "ar": "عنوان النموذج (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Operational Guidance / Summary (English)",
+    "ar": "الوصف التشغيلي (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Operational Guidance / Summary (Arabic)",
+    "ar": "الوصف التشغيلي (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Field Worker Runner Preview — Read-only simulation separate from authoring mode",
+    "ar": "معاينة شاشة المفتش الميداني — منفصلة عن وضع التحرير"
+  },
+  {
+    "key": null,
+    "en": "Back to editor",
+    "ar": "العودة للمحرر"
+  },
+  {
+    "key": null,
+    "en": "FIELD PREVIEW",
+    "ar": "معاينة ميدانية"
+  },
+  {
+    "key": null,
+    "en": "Section ${sIdx + 1}",
+    "ar": "القسم ${sIdx + 1}"
+  },
+  {
+    "key": null,
+    "en": "Yes — Compliant",
+    "ar": "نعم — مطابق"
+  },
+  {
+    "key": null,
+    "en": "No — Flag Finding",
+    "ar": "لا — رصد ملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Tap to capture field photo (simulated)",
+    "ar": "اضغط لالتقاط صورة ميدانية (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Worker response input...",
+    "ar": "إجابة المفتش الميداني..."
+  },
+  {
+    "key": null,
+    "en": "1. Structure",
+    "ar": "1. الهيكل"
+  },
+  {
+    "key": null,
+    "en": "2. Canvas",
+    "ar": "2. مساحة التحرير"
+  },
+  {
+    "key": null,
+    "en": "3. Properties",
+    "ar": "3. الخصائص"
+  },
+  {
+    "key": null,
+    "en": "Structure",
+    "ar": "هيكل النموذج"
+  },
+  {
+    "key": null,
+    "en": "sections",
+    "ar": "أقسام"
+  },
+  {
+    "key": null,
+    "en": "questions",
+    "ar": "أسئلة"
+  },
+  {
+    "key": null,
+    "en": "Section",
+    "ar": "قسم"
+  },
+  {
+    "key": null,
+    "en": "Question",
+    "ar": "سؤال"
+  },
+  {
+    "key": null,
+    "en": "Reorder with toolbar arrows or Alt + Up/Down keys.",
+    "ar": "أعد الترتيب بأسهم الأداة أو مفاتيح Alt + أعلى/أسفل."
+  },
+  {
+    "key": null,
+    "en": "Form authoring canvas",
+    "ar": "مساحة تحرير النموذج"
+  },
+  {
+    "key": null,
+    "en": "Authoring canvas — English primary with bilingual Arabic labels",
+    "ar": "مساحة التأليف — عرض ثنائي اللغة (العربية والإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "selected",
+    "ar": "محدد"
+  },
+  {
+    "key": null,
+    "en": "Revision ${form.revision}",
+    "ar": "الإصدار ${form.revision}"
+  },
+  {
+    "key": null,
+    "en": "Draft",
+    "ar": "مسودة"
+  },
+  {
+    "key": null,
+    "en": "Published",
+    "ar": "منشور"
+  },
+  {
+    "key": null,
+    "en": "Languages: English (required) · Arabic bilingual labels enabled",
+    "ar": "اللغات: الإنجليزية والعربية مفعّلة للمفتش الميداني"
+  },
+  {
+    "key": null,
+    "en": "Section ${sIdx + 1}",
+    "ar": "القسم ${sIdx + 1}"
+  },
+  {
+    "key": null,
+    "en": "questions",
+    "ar": "أسئلة"
+  },
+  {
+    "key": null,
+    "en": "Move up (Alt+Up)",
+    "ar": "تحريك لأعلى"
+  },
+  {
+    "key": null,
+    "en": "Move down (Alt+Down)",
+    "ar": "تحريك لأسفل"
+  },
+  {
+    "key": null,
+    "en": "Duplicate with ID remap",
+    "ar": "تكرار السؤال مع إعادة ترقيم المعرف"
+  },
+  {
+    "key": null,
+    "en": "Delete question",
+    "ar": "حذف السؤال"
+  },
+  {
+    "key": null,
+    "en": "Yes — Compliant",
+    "ar": "نعم — مطابق"
+  },
+  {
+    "key": null,
+    "en": "No — Non-Compliant",
+    "ar": "لا — غير مطابق"
+  },
+  {
+    "key": null,
+    "en": "Add photo from camera or local file (simulated evidence)",
+    "ar": "إرفاق صورة من الكاميرا أو ملف محلي (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Derives ${q.defaultFindingSeverity} Finding if unsafe",
+    "ar": "يولّد ملاحظة (${q.defaultFindingSeverity}) عند عدم المطابقة"
+  },
+  {
+    "key": null,
+    "en": "Condition:",
+    "ar": "شرط:"
+  },
+  {
+    "key": null,
+    "en": "Score weight: ${q.scoringWeight} pts",
+    "ar": "وزن التقييم: ${q.scoringWeight} نقطة"
+  },
+  {
+    "key": null,
+    "en": "Question properties inspector",
+    "ar": "خصائص السؤال المحدد"
+  },
+  {
+    "key": null,
+    "en": "Question properties",
+    "ar": "خصائص السؤال"
+  },
+  {
+    "key": null,
+    "en": "Required",
+    "ar": "إلزامي"
+  },
+  {
+    "key": null,
+    "en": "Question text (English)",
+    "ar": "نص السؤال (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Question text (Arabic)",
+    "ar": "نص السؤال (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Answer type",
+    "ar": "نوع الإجابة"
+  },
+  {
+    "key": null,
+    "en": "Required question",
+    "ar": "سؤال إلزامي"
+  },
+  {
+    "key": null,
+    "en": "Worker must answer before submitting",
+    "ar": "يجب الإجابة قبل إرسال التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Options",
+    "ar": "الخيارات"
+  },
+  {
+    "key": null,
+    "en": "Remove option",
+    "ar": "حذف الخيار"
+  },
+  {
+    "key": null,
+    "en": "Add option",
+    "ar": "إضافة خيار"
+  },
+  {
+    "key": null,
+    "en": "Help text (optional)",
+    "ar": "نص إرشادي للمفتش (اختياري)"
+  },
+  {
+    "key": null,
+    "en": "Shown under the question in field runner",
+    "ar": "يظهر أسفل السؤال في شاشة التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Finding & evidence triggers",
+    "ar": "قواعد استخراج الملاحظات والأدلة"
+  },
+  {
+    "key": null,
+    "en": "Derive Finding when flagged unsafe",
+    "ar": "استخراج ملاحظة عند الإجابة غير المطابقة"
+  },
+  {
+    "key": null,
+    "en": "Default Finding severity",
+    "ar": "خطورة الملاحظة الافتراضية"
+  },
+  {
+    "key": null,
+    "en": "Critical",
+    "ar": "حرج"
+  },
+  {
+    "key": null,
+    "en": "High",
+    "ar": "عالٍ"
+  },
+  {
+    "key": null,
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  {
+    "key": null,
+    "en": "Low",
+    "ar": "منخفض"
+  },
+  {
+    "key": null,
+    "en": "Require photo evidence when flagged",
+    "ar": "إلزام إرفاق صورة عند الرصد"
+  },
+  {
+    "key": null,
+    "en": "Advanced logic, scoring & formula",
+    "ar": "المنطق الشرطي والأوزان والمعادلات"
+  },
+  {
+    "key": null,
+    "en": "Conditional display / requirement",
+    "ar": "الشرط المنطقي (إظهار / إلزام)"
+  },
+  {
+    "key": null,
+    "en": "Domain capability (simulated)",
+    "ar": "مدعوم (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Compliance scoring weight (pts)",
+    "ar": "وزن نقاط التقييم"
+  },
+  {
+    "key": null,
+    "en": "Safe formula expression",
+    "ar": "معادلة الاحتساب الآمنة"
+  },
+  {
+    "key": null,
+    "en": "Global Public Forms Library",
+    "ar": "مكتبة قوالب التفتيش العامة"
+  },
+  {
+    "key": null,
+    "en": "Browse structured HSE starter templates and copy them non-destructively into your company forms library.",
+    "ar": "استعرض قوالب السلامة التأسيسية وانسخها بشكل مستقل وغير مدمّر إلى مكتبة نماذج شركتك."
+  },
+  {
+    "key": null,
+    "en": "Company Forms (${scope.companyForms.length})",
+    "ar": "نماذج الشركة (${scope.companyForms.length})"
+  },
+  {
+    "key": null,
+    "en": "Template Technical & Regulatory Governance Notice",
+    "ar": "تنبيه حوكمة المراجعة الفنية والتنظيمية للقوالب"
+  },
+  {
+    "key": null,
+    "en": "These five starter templates are illustrative SENTRIQ checklists — they are NOT an official OSHA publication or regulatory compliance certificate. All checklist content must be reviewed by qualified HSE personnel and validated against applicable local law before production release.",
+    "ar": "هذه القوالب الخمسة هي نماذج تأسيسية توضيحية من SENTRIQ — وليست إصداراً رسمياً من OSHA أو شهادة امتثال قانوني. يجب مراجعة كافة البنود بواسطة مختصي سلامة مؤهلين والتحقق من مطابقتها للتشريعات المحلية قبل الاعتماد الميداني."
+  },
+  {
+    "key": null,
+    "en": "All Starters",
+    "ar": "الكل"
+  },
+  {
+    "key": null,
+    "en": "Equipment & Tools",
+    "ar": "المعدات والعدد"
+  },
+  {
+    "key": null,
+    "en": "Storage & Cylinders",
+    "ar": "التخزين والأسطوانات"
+  },
+  {
+    "key": null,
+    "en": "Chemical Safety",
+    "ar": "السلامة الكيميائية"
+  },
+  {
+    "key": null,
+    "en": "Search starter templates...",
+    "ar": "البحث في القوالب..."
+  },
+  {
+    "key": null,
+    "en": "sections",
+    "ar": "أقسام"
+  },
+  {
+    "key": null,
+    "en": "questions",
+    "ar": "أسئلة"
+  },
+  {
+    "key": null,
+    "en": "Typical users:",
+    "ar": "المستخدمون:"
+  },
+  {
+    "key": null,
+    "en": "Preview Template",
+    "ar": "معاينة القالب"
+  },
+  {
+    "key": null,
+    "en": "Copy to Company Library",
+    "ar": "نسخ إلى مكتبة الشركة"
+  },
+  {
+    "key": null,
+    "en": "Assign Action",
+    "ar": "إنشاء إجراء"
+  },
+  {
+    "key": null,
+    "en": "Open Finding",
+    "ar": "فتح الملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Review Closure",
+    "ar": "مراجعة الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Inspect Action",
+    "ar": "فحص الإجراء"
+  },
+  {
+    "key": null,
+    "en": "Reference date:",
+    "ar": "تاريخ القياس:"
+  },
+  {
+    "key": null,
+    "en": "HSE overview",
+    "ar": "نظرة عامة على السلامة (HSE)"
+  },
+  {
+    "key": null,
+    "en": "Filter by site",
+    "ar": "تصفية حسب الموقع"
+  },
+  {
+    "key": null,
+    "en": "All sites (${scope.sites.length})",
+    "ar": "كل المواقع (${scope.sites.length})"
+  },
+  {
+    "key": null,
+    "en": "Reporting window",
+    "ar": "الفترة الزمنية"
+  },
+  {
+    "key": null,
+    "en": "${d} days",
+    "ar": "${d} يوماً"
+  },
+  {
+    "key": null,
+    "en": "Start inspection",
+    "ar": "بدء تفتيش جديد"
+  },
+  {
+    "key": null,
+    "en": "Management attention needed",
+    "ar": "يتطلب متابعة إدارية عاجلة"
+  },
+  {
+    "key": null,
+    "en": "Inspection completion is ${belowTargetPts} points below target, and ${metrics.actions.overdue} corrective actions are overdue.",
+    "ar": "إنجاز التفتيش أقل من المستهدف بـ ${belowTargetPts} نقطة، وهناك ${metrics.actions.overdue} إجراءات تصحيحية متأخرة."
+  },
+  {
+    "key": null,
+    "en": "Inspection completion meets target (${metrics.inspections.cohortCompletionPct}%), with ${metrics.actions.overdue} overdue actions.",
+    "ar": "نسبة إنجاز التفتيش تحقق المستهدف (${metrics.inspections.cohortCompletionPct}%) مع ${metrics.actions.overdue} إجراءات متأخرة."
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.criticalOpen} open findings are classified Critical. ${metrics.actions.closureRequested} closure requests are waiting for independent reviewer verification.",
+    "ar": "توجد ${metrics.findings.criticalOpen} ملاحظات مفتوحة بتصنيف حرج، كما تنتظر ${metrics.actions.closureRequested} طلبات إغلاق اعتماد المراجع المستقل."
+  },
+  {
+    "key": null,
+    "en": "Inspection completion",
+    "ar": "إنجاز التفتيش المستحق"
+  },
+  {
+    "key": null,
+    "en": "Target ${metrics.inspections.targetPct}% (${metrics.inspections.deltaFromTarget} pts)",
+    "ar": "المستهدف ${metrics.inspections.targetPct}% (${metrics.inspections.deltaFromTarget})"
+  },
+  {
+    "key": null,
+    "en": "${metrics.inspections.cohortCompleted}/${metrics.inspections.cohortTotal} due/started cohort",
+    "ar": "${metrics.inspections.cohortCompleted} من ${metrics.inspections.cohortTotal} مستحق/نشط"
+  },
+  {
+    "key": null,
+    "en": "Open findings",
+    "ar": "الملاحظات المفتوحة"
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.criticalOpen} critical open",
+    "ar": "${metrics.findings.criticalOpen} حرجة مفتوحة"
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.underReview} under review",
+    "ar": "${metrics.findings.underReview} قيد المراجعة"
+  },
+  {
+    "key": null,
+    "en": "Overdue actions",
+    "ar": "إجراءات متأخرة"
+  },
+  {
+    "key": null,
+    "en": "Of ${metrics.actions.active} active actions",
+    "ar": "من أصل ${metrics.actions.active} نشطة"
+  },
+  {
+    "key": null,
+    "en": "Oldest ${metrics.actions.oldestOverdueDays}d late",
+    "ar": "الأقدم متأخر ${metrics.actions.oldestOverdueDays} يوم"
+  },
+  {
+    "key": null,
+    "en": "Closure review queue",
+    "ar": "بانتظار مراجعة الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Independent verification",
+    "ar": "تحقق مراجع مستقل"
+  },
+  {
+    "key": null,
+    "en": "${metrics.actions.closed} verified closed",
+    "ar": "${metrics.actions.closed} تم إغلاقها"
+  },
+  {
+    "key": null,
+    "en": "HSE workflow sequence",
+    "ar": "تسلسل مسار السلامة"
+  },
+  {
+    "key": null,
+    "en": "Connected workflow pipeline",
+    "ar": "سلسلة التتبع المترابطة للعمليات"
+  },
+  {
+    "key": null,
+    "en": "Every record retains full traceability to the inspection and question that originated it",
+    "ar": "يحتفظ كل سجل بارتباطه الكامل بالتفتيش والسؤال المصدر"
+  },
+  {
+    "key": null,
+    "en": "1. Inspections",
+    "ar": "1. عمليات التفتيش"
+  },
+  {
+    "key": null,
+    "en": "${metrics.inspections.completed} complete · ${metrics.inspections.inProgress} active · ${metrics.inspections.queued} queued",
+    "ar": "${metrics.inspections.completed} مكتمل · ${metrics.inspections.inProgress} جاري · ${metrics.inspections.queued} مجدول"
+  },
+  {
+    "key": null,
+    "en": "2. Findings raised",
+    "ar": "2. إجمالي الملاحظات"
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.open} open · ${metrics.findings.underReview} review · ${metrics.findings.closed} closed",
+    "ar": "${metrics.findings.open} مفتوحة · ${metrics.findings.underReview} مراجعة · ${metrics.findings.closed} مغلقة"
+  },
+  {
+    "key": null,
+    "en": "3. Corrective actions",
+    "ar": "3. الإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "${metrics.actions.active} active (${metrics.actions.overdue} overdue)",
+    "ar": "${metrics.actions.active} نشطة (${metrics.actions.overdue} متأخرة)"
+  },
+  {
+    "key": null,
+    "en": "4. Closure requests",
+    "ar": "4. طلبات الإغلاق"
+  },
+  {
+    "key": null,
+    "en": "Awaiting independent review",
+    "ar": "بانتظار مراجع مستقل"
+  },
+  {
+    "key": null,
+    "en": "5. Verified closed",
+    "ar": "5. إجراءات مُغلقة"
+  },
+  {
+    "key": null,
+    "en": "${metrics.actions.closedPct}% of ${metrics.actions.total} total actions",
+    "ar": "${metrics.actions.closedPct}% من إجمالي ${metrics.actions.total} إجراء"
+  },
+  {
+    "key": null,
+    "en": "Requires management intervention",
+    "ar": "بنود تتطلب تدخل الإدارة"
+  },
+  {
+    "key": null,
+    "en": "Critical overdue findings and pending closure verifications prioritized by risk and days late.",
+    "ar": "الملاحظات الحرجة المتأخرة وطلبات الإغلاق المعلّقة مرتبة حسب الخطورة وأيام التأخير."
+  },
+  {
+    "key": null,
+    "en": "priority items",
+    "ar": "بنود ذات أولوية"
+  },
+  {
+    "key": null,
+    "en": "Open Findings Register (${metrics.findings.open} open)",
+    "ar": "فتح سجل الملاحظات (${metrics.findings.open} مفتوحة)"
+  },
+  {
+    "key": null,
+    "en": "Open Corrective Actions Register (${metrics.actions.active} active)",
+    "ar": "فتح سجل الإجراءات التصحيحية (${metrics.actions.active} نشطة)"
+  },
+  {
+    "key": null,
+    "en": "Findings raised vs. closed",
+    "ar": "الملاحظات المرصودة مقابل المُغلقة"
+  },
+  {
+    "key": null,
+    "en": "Weekly operational throughput (8-week trend)",
+    "ar": "معدل الرصد والإغلاق الأسبوعي (آخر 8 أسابيع)"
+  },
+  {
+    "key": null,
+    "en": "Raised",
+    "ar": "مرصودة"
+  },
+  {
+    "key": null,
+    "en": "Closed",
+    "ar": "مُغلقة"
+  },
+  {
+    "key": null,
+    "en": "Line chart of findings raised versus closed",
+    "ar": "مخطط خطي للملاحظات المرصودة والمغلقة"
+  },
+  {
+    "key": null,
+    "en": "Closures trailed newly raised observations in the past two weeks due to Pit B and Plant North backlog.",
+    "ar": "تأخرت وتيرة الإغلاق عن الملاحظات الجديدة خلال الأسبوعين الماضيين بسبب تراكم المنجم ب والمصنع الشمالي."
+  },
+  {
+    "key": null,
+    "en": "Inspection completion by site",
+    "ar": "نسبة إنجاز التفتيش حسب الموقع"
+  },
+  {
+    "key": null,
+    "en": "Due/started cohort completion against 90% operational target",
+    "ar": "نسبة إنجاز الدفعة المستحقة مقارنة بالمستهدف التشغيلي 90%"
+  },
+  {
+    "key": null,
+    "en": "Target 90%",
+    "ar": "المستهدف 90%"
+  },
+  {
+    "key": null,
+    "en": "Exported ${rows.length} tenant-scoped records to ${fileName}",
+    "ar": "تم تصدير ${rows.length} سجل معزول للشركة إلى الملف ${fileName}"
+  },
+  {
+    "key": null,
+    "en": "HSE Operational Reports & CSV Export",
+    "ar": "تقارير السلامة التشغيلية وتصدير CSV"
+  },
+  {
+    "key": null,
+    "en": "Derived directly from the canonical store for ${scope.company.name} (${scope.company.code}). Zero cross-tenant records included.",
+    "ar": "محتسبة مباشرة من البيانات الموحدة لشركة ${scope.company.nameAr} (${scope.company.code}) مع عزل تام عن بقية الشركات."
+  },
+  {
+    "key": null,
+    "en": "Scope: All Sites",
+    "ar": "النطاق: كل المواقع"
+  },
+  {
+    "key": null,
+    "en": "Export CSV (Tenant-Scoped)",
+    "ar": "تصدير ملف CSV"
+  },
+  {
+    "key": null,
+    "en": "Metric & Denominator Definitions",
+    "ar": "تعريفات المؤشرات والمقامات الحسابية المعتمدة"
+  },
+  {
+    "key": null,
+    "en": "Inspection Cohort Completion:",
+    "ar": "نسبة إنجاز دفعة التفتيش:"
+  },
+  {
+    "key": null,
+    "en": "Denominator = ${metrics.inspections.cohortTotal} due/started inspections (${metrics.inspections.cohortCompleted} completed + ${metrics.inspections.inProgress} in progress). Excludes ${metrics.inspections.queued} future queued (${metrics.inspections.overallCompletionPct}% of ${metrics.inspections.total} total).",
+    "ar": "المقام = ${metrics.inspections.cohortTotal} تفتيش مستحق أو جاري (${metrics.inspections.cohortCompleted} مكتمل + ${metrics.inspections.inProgress} قيد التنفيذ)، باستثناء ${metrics.inspections.queued} مجدول مستقبلياً (${metrics.inspections.overallCompletionPct}% من الإجمالي ${metrics.inspections.total})."
+  },
+  {
+    "key": null,
+    "en": "Findings Reconciliation:",
+    "ar": "تطابق سجل الملاحظات:"
+  },
+  {
+    "key": null,
+    "en": "total",
+    "ar": "إجمالي"
+  },
+  {
+    "key": null,
+    "en": "${metrics.findings.open} Open (${metrics.findings.criticalOpen} Critical) + ${metrics.findings.underReview} Under Review + ${metrics.findings.closed} Closed = ${metrics.findings.total}.",
+    "ar": "${metrics.findings.open} مفتوحة (${metrics.findings.criticalOpen} حرجة) + ${metrics.findings.underReview} قيد المراجعة + ${metrics.findings.closed} مغلقة = ${metrics.findings.total}."
+  },
+  {
+    "key": null,
+    "en": "Corrective Actions Reconciliation:",
+    "ar": "تطابق الإجراءات التصحيحية:"
+  },
+  {
+    "key": null,
+    "en": "total",
+    "ar": "إجمالي"
+  },
+  {
+    "key": null,
+    "en": "${metrics.actions.open} Open + ${metrics.actions.inProgress} In Progress + ${metrics.actions.closureRequested} Closure Requested (${metrics.actions.active} active, ${metrics.actions.overdue} overdue) + ${metrics.actions.closed} Closed = ${metrics.actions.total}.",
+    "ar": "${metrics.actions.open} مفتوحة + ${metrics.actions.inProgress} جارية + ${metrics.actions.closureRequested} طلب إغلاق (${metrics.actions.active} نشطة، منها ${metrics.actions.overdue} متأخرة) + ${metrics.actions.closed} مغلقة = ${metrics.actions.total}."
+  },
+  {
+    "key": null,
+    "en": "Multi-Site Performance Rollup",
+    "ar": "ملخص الأداء المقارن عبر المواقع"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Workforce",
+    "ar": "الأفراد"
+  },
+  {
+    "key": null,
+    "en": "Supervisor Cov.",
+    "ar": "تغطية الإشراف"
+  },
+  {
+    "key": null,
+    "en": "Cohort Completion",
+    "ar": "إنجاز التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Open Findings",
+    "ar": "ملاحظات مفتوحة"
+  },
+  {
+    "key": null,
+    "en": "Corrective Actions",
+    "ar": "الإجراءات التصحيحية"
+  },
+  {
+    "key": null,
+    "en": "Findings",
+    "ar": "الملاحظات"
+  },
+  {
+    "key": null,
+    "en": "Inspections",
+    "ar": "التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Previewing top 10 rows of exportable dataset",
+    "ar": "معاينة أول 10 صفوف من البيانات القابلة للتصدير"
+  },
+  {
+    "key": null,
+    "en": "Code",
+    "ar": "الرمز"
+  },
+  {
+    "key": null,
+    "en": "Corrective Action",
+    "ar": "الإجراء"
+  },
+  {
+    "key": null,
+    "en": "Assignee / Reviewer",
+    "ar": "المكلّف / المراجع"
+  },
+  {
+    "key": null,
+    "en": "Priority",
+    "ar": "الأولوية"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Code",
+    "ar": "الرمز"
+  },
+  {
+    "key": null,
+    "en": "Finding",
+    "ar": "الملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Owner",
+    "ar": "المالك"
+  },
+  {
+    "key": null,
+    "en": "Severity",
+    "ar": "الخطورة"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Code",
+    "ar": "الرمز"
+  },
+  {
+    "key": null,
+    "en": "Inspection",
+    "ar": "التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Inspector",
+    "ar": "المفتش"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Date",
+    "ar": "التاريخ"
+  },
+  {
+    "key": null,
+    "en": "Inspections Register",
+    "ar": "سجل عمليات التفتيش الميداني"
+  },
+  {
+    "key": null,
+    "en": "${metrics.inspections.total} total (${metrics.inspections.completed} completed + ${metrics.inspections.inProgress} in progress = ${metrics.inspections.cohortTotal} due/started cohort [${metrics.inspections.cohortCompletionPct}%], plus ${metrics.inspections.queued} queued).",
+    "ar": "الإجمالي ${metrics.inspections.total} (${metrics.inspections.completed} مكتملة + ${metrics.inspections.inProgress} قيد التنفيذ = ${metrics.inspections.cohortTotal} ضمن الدفعة المستحقة [${metrics.inspections.cohortCompletionPct}%]، بالإضافة إلى ${metrics.inspections.queued} مجدولة)."
+  },
+  {
+    "key": null,
+    "en": "Start Inspection",
+    "ar": "بدء تفتيش جديد"
+  },
+  {
+    "key": null,
+    "en": "All (${metrics.inspections.total})",
+    "ar": "الكل (${metrics.inspections.total})"
+  },
+  {
+    "key": null,
+    "en": "In Progress (${metrics.inspections.inProgress})",
+    "ar": "قيد التنفيذ (${metrics.inspections.inProgress})"
+  },
+  {
+    "key": null,
+    "en": "Completed (${metrics.inspections.completed})",
+    "ar": "مكتمل (${metrics.inspections.completed})"
+  },
+  {
+    "key": null,
+    "en": "Queued (${metrics.inspections.queued})",
+    "ar": "مجدول (${metrics.inspections.queued})"
+  },
+  {
+    "key": null,
+    "en": "Search ID, title, inspector...",
+    "ar": "بحث بالرمز أو المفتش..."
+  },
+  {
+    "key": null,
+    "en": "All sites",
+    "ar": "كل المواقع"
+  },
+  {
+    "key": null,
+    "en": "Inspection & Source Form",
+    "ar": "التفتيش والنموذج المصدر"
+  },
+  {
+    "key": null,
+    "en": "Site",
+    "ar": "الموقع"
+  },
+  {
+    "key": null,
+    "en": "Inspector",
+    "ar": "المفتش"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Date",
+    "ar": "التاريخ"
+  },
+  {
+    "key": null,
+    "en": "Action",
+    "ar": "إجراء"
+  },
+  {
+    "key": null,
+    "en": "Open Runner",
+    "ar": "متابعة التنفيذ"
+  },
+  {
+    "key": null,
+    "en": "View Record",
+    "ar": "عرض السجل"
+  },
+  {
+    "key": null,
+    "en": "Page ${page} of ${totalPages}",
+    "ar": "صفحة ${page} من ${totalPages}"
+  },
+  {
+    "key": null,
+    "en": "Previous",
+    "ar": "السابق"
+  },
+  {
+    "key": null,
+    "en": "Next",
+    "ar": "التالي"
+  },
+  {
+    "key": null,
+    "en": "Required Site or Published Form Setup Missing",
+    "ar": "يلزم استكمال إعداد المواقع أو نشر نموذج تفتيش أولاً"
+  },
+  {
+    "key": null,
+    "en": "Before starting a field inspection, configure at least one operational Site and publish at least one Company Form.",
+    "ar": "قبل بدء عملية التفتيش، يجب إضافة موقع تشغيلي واحد على الأقل ونشر نموذج تفتيش في مكتبة الشركة."
+  },
+  {
+    "key": null,
+    "en": "Configure Sites",
+    "ar": "إعداد المواقع"
+  },
+  {
+    "key": null,
+    "en": "Copy Form from Library",
+    "ar": "نسخ قالب من المكتبة"
+  },
+  {
+    "key": null,
+    "en": "Inspections register",
+    "ar": "سجل عمليات التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Start New Field Inspection",
+    "ar": "بدء جولة تفتيش ميداني جديدة"
+  },
+  {
+    "key": null,
+    "en": "Select a published Company Form and an operational Site by human-readable name and code.",
+    "ar": "اختر نموذجاً منشوراً وموقعاً تشغيلياً بالاسم والرمز الواضح."
+  },
+  {
+    "key": null,
+    "en": "1. Select Published Form Template",
+    "ar": "1. اختر نموذج التفتيش المنشور"
+  },
+  {
+    "key": null,
+    "en": "2. Select Operational Site",
+    "ar": "2. اختر الموقع التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Specific Bay / Facility Area",
+    "ar": "المنطقة الفرعية / العنبر"
+  },
+  {
+    "key": null,
+    "en": "e.g. Welding Bay 3 / Manifold East",
+    "ar": "مثال: عنبر اللحام 3"
+  },
+  {
+    "key": null,
+    "en": "Assigned Inspector",
+    "ar": "المفتش المكلّف"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Launch Field Inspection Runner",
+    "ar": "بدء مشغّل التفتيش الميداني"
+  },
+  {
+    "key": null,
+    "en": "Inspections register",
+    "ar": "سجل عمليات التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Resume Field Runner",
+    "ar": "متابعة مشغّل التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Inspector:",
+    "ar": "المفتش:"
+  },
+  {
+    "key": null,
+    "en": "Completed:",
+    "ar": "تاريخ الإنجاز:"
+  },
+  {
+    "key": null,
+    "en": "Inspection Submitted — ${derivedFindings.length} Derived Finding(s) Created",
+    "ar": "تم إرسال التفتيش — استخراج ${derivedFindings.length} ملاحظة مرتبطة تلقائياً"
+  },
+  {
+    "key": null,
+    "en": "Open Finding Detail",
+    "ar": "فتح تفاصيل الملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Recorded Inspection Responses",
+    "ar": "إجابات الفحص الميداني المسجّلة"
+  },
+  {
+    "key": null,
+    "en": "recorded items",
+    "ar": "بنود مفحوصة"
+  },
+  {
+    "key": null,
+    "en": "All checklist items passed standard verification for this historical cohort record.",
+    "ar": "اجتازت جميع بنود القائمة التحقق القياسي في سجل الدفعة المكتمل."
+  },
+  {
+    "key": null,
+    "en": "Flagged Observation:",
+    "ar": "ملاحظة المفتش المعلّمة:"
+  },
+  {
+    "key": null,
+    "en": "Inspections",
+    "ar": "التفتيش"
+  },
+  {
+    "key": null,
+    "en": "Saved locally",
+    "ar": "تم الحفظ محلياً"
+  },
+  {
+    "key": null,
+    "en": "${answeredCount} of ${responses.length} answered (${pct}%)",
+    "ar": "تمت الإجابة على ${answeredCount} من ${responses.length} (${pct}%)"
+  },
+  {
+    "key": null,
+    "en": "flagged for Finding derivation",
+    "ar": "معلّمة لاستخراج ملاحظة"
+  },
+  {
+    "key": null,
+    "en": "Section ${sIdx + 1} of ${form.sections.length}",
+    "ar": "القسم ${sIdx + 1} من ${form.sections.length}"
+  },
+  {
+    "key": null,
+    "en": "Yes — Compliant",
+    "ar": "نعم — مطابق للمعيار"
+  },
+  {
+    "key": null,
+    "en": "No — Non-Compliant",
+    "ar": "لا — غير مطابق"
+  },
+  {
+    "key": null,
+    "en": "Enter field measurement or reading...",
+    "ar": "أدخل القراءة أو الملاحظة الميدانية..."
+  },
+  {
+    "key": null,
+    "en": "Flag answer to derive a Finding",
+    "ar": "تعليم الإجابة لاستخراج ملاحظة (Finding)"
+  },
+  {
+    "key": null,
+    "en": "Attach Simulated Photo",
+    "ar": "إرفاق صورة ميدانية (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Flagged response — submitting will create a linked Finding traced to this question.",
+    "ar": "إجابة معلّمة — عند إرسال التفتيش سيتم إنشاء ملاحظة مرتبطة تلقائياً بهذا السؤال."
+  },
+  {
+    "key": null,
+    "en": "Critical",
+    "ar": "حرج"
+  },
+  {
+    "key": null,
+    "en": "High",
+    "ar": "عالٍ"
+  },
+  {
+    "key": null,
+    "en": "Medium",
+    "ar": "متوسط"
+  },
+  {
+    "key": null,
+    "en": "Low",
+    "ar": "منخفض"
+  },
+  {
+    "key": null,
+    "en": "Describe the non-conformance observed on site...",
+    "ar": "اشرح حالة عدم المطابقة المرصودة في الموقع..."
+  },
+  {
+    "key": null,
+    "en": "Save Progress",
+    "ar": "حفظ التقدم"
+  },
+  {
+    "key": null,
+    "en": "Submit (${flaggedCount} Finding${flaggedCount === 1 ? '' : 's'})",
+    "ar": "إرسال التفتيش (${flaggedCount})"
+  },
+  {
+    "key": null,
+    "en": "PRIORITY 4 · PLANNED ROADMAP MODULE",
+    "ar": "الأولوية الرابعة · وحدة مخططة قادمة"
+  },
+  {
+    "key": null,
+    "en": "Hazards & Risk Register",
+    "ar": "سجل المخاطر ومصفوفة التقييم"
+  },
+  {
+    "key": null,
+    "en": "Site-scoped hazard registers, likelihood-by-severity risk matrices, and hierarchy-of-controls verification.",
+    "ar": "سجلات المخاطر للمواقع ومصفوفات الاحتمالية والشدة والتحقق من تسلسل الضوابط الوقائية."
+  },
+  {
+    "key": null,
+    "en": "Back to HSE Overview",
+    "ar": "العودة لنظرة HSE"
+  },
+  {
+    "key": null,
+    "en": "Planned Future Module — Intentionally Disabled in Current Release",
+    "ar": "وحدة مستقبلية مخططة — معطّلة عمداً في الإصدار الحالي"
+  },
+  {
+    "key": null,
+    "en": "Per locked SENTRIQ delivery order, Hazards & Risk is scheduled as Priority 4 following (1) Tenant Operational Structure, (2) Forms & Inspections, and (3) Corrective Actions.",
+    "ar": "وفق ترتيب الأولويات المعتمد في SENTRIQ، تأتي وحدة المخاطر والتقييم في المرتبة الرابعة بعد اكتمال الهيكل التشغيلي والنماذج والتفتيش والإجراءات التصحيحية."
+  },
+  {
+    "key": null,
+    "en": "Site Hazard Register & Control Assessment (Phase 4)",
+    "ar": "سجل المخاطر وتقييم الضوابط (المرحلة الرابعة)"
+  },
+  {
+    "key": null,
+    "en": "Planned capabilities include operational activity hazard identification, residual risk scoring, and direct linkage to inspection control verification questions.",
+    "ar": "تشمل القدرات المخططة تحديد مخاطر الأنشطة التشغيلية واحتساب المخاطر المتبقية وربطها بأسئلة التحقق في التفتيش الميداني."
+  },
+  {
+    "key": null,
+    "en": "Log Hazard (Planned Phase 4)",
+    "ar": "تسجيل خطر (المرحلة 4)"
+  },
+  {
+    "key": null,
+    "en": "Open Risk Matrix (Planned Phase 4)",
+    "ar": "مصفوفة المخاطر (المرحلة 4)"
+  },
+  {
+    "key": null,
+    "en": "PRIORITY 5 (LAST) · PLANNED ROADMAP MODULE",
+    "ar": "الأولوية الخامسة والأخيرة · وحدة مخططة قادمة"
+  },
+  {
+    "key": null,
+    "en": "Incident Management",
+    "ar": "إدارة الحوادث والتحقيقات"
+  },
+  {
+    "key": null,
+    "en": "Incident and near-miss intake, formal root-cause investigation timelines, and corrective action linkage.",
+    "ar": "تسجيل الحوادث والحوادث الوشيكة، ومسارات التحقيق في الأسباب الجذرية، وربط الإجراءات الوقائية."
+  },
+  {
+    "key": null,
+    "en": "Back to HSE Overview",
+    "ar": "العودة لنظرة HSE"
+  },
+  {
+    "key": null,
+    "en": "Scheduled Last in HSE Delivery Order — Disabled in Current Release",
+    "ar": "مجدولة في المرحلة الأخيرة ضمن أولويات التنفيذ — معطّلة حالياً"
+  },
+  {
+    "key": null,
+    "en": "Authoritative priority order places Incident Management LAST (Phase 5) after Operational Structure, Forms & Inspections, Corrective Actions, and Hazards & Risk.",
+    "ar": "وفق الترتيب المعتمد للأولويات، تأتي إدارة الحوادث في المرحلة الخامسة والأخيرة بعد اكتمال كافة وحدات التفتيش والإجراءات والمخاطر."
+  },
+  {
+    "key": null,
+    "en": "Incident Reporting & Root-Cause Investigation (Phase 5)",
+    "ar": "الإبلاغ عن الحوادث والتحقيق الجذري (المرحلة الخامسة)"
+  },
+  {
+    "key": null,
+    "en": "Clearly marked as Planned so evaluators distinguish roadmap capabilities from live Phase 1–3 operational workflows.",
+    "ar": "موسومة بوضوح كوحدة مخططة لتمييز مراحل خارطة الطريق عن المسارات التشغيلية الحية للمراحل 1–3."
+  },
+  {
+    "key": null,
+    "en": "Report Incident (Phase 5)",
+    "ar": "تسجيل حادث (المرحلة 5)"
+  },
+  {
+    "key": null,
+    "en": "Start Investigation (Phase 5)",
+    "ar": "بدء تحقيق (المرحلة 5)"
+  },
+  {
+    "key": null,
+    "en": "Back to Forms Library",
+    "ar": "العودة لمكتبة القوالب"
+  },
+  {
+    "key": null,
+    "en": "Public Read-Only Starter",
+    "ar": "قالب عام للقراءة فقط"
+  },
+  {
+    "key": null,
+    "en": "Copy to My Company",
+    "ar": "نسخ إلى شركتي"
+  },
+  {
+    "key": null,
+    "en": "Illustrative starter template — not an official OSHA publication. Copying creates an independent Draft in your company library with remapped section/question IDs for technical HSE review.",
+    "ar": "قالب تأسيسي توضيحي — وليس وثيقة رسمية من OSHA. النسخ ينشئ مسودة مستقلة في مكتبة شركتك لمراجعتها فنياً."
+  },
+  {
+    "key": null,
+    "en": "Section ${sIdx + 1} of ${tpl.sections.length}",
+    "ar": "القسم ${sIdx + 1} من ${tpl.sections.length}"
+  },
+  {
+    "key": null,
+    "en": "Derives Finding if unsafe",
+    "ar": "يستخرج ملاحظة عند المخالفة"
+  },
+  {
+    "key": null,
+    "en": "SENTRIQ SAAS CONTROL PLANE",
+    "ar": "مستوى إدارة وحوكمة منصة SENTRIQ"
+  },
+  {
+    "key": null,
+    "en": "Platform Overview",
+    "ar": "نظرة عامة على إدارة المنصة"
+  },
+  {
+    "key": null,
+    "en": "Administer tenant organizations, module availability durations, Superadmin invitations, and platform operators separately from tenant HSE data.",
+    "ar": "إدارة الشركات المشتركة وإتاحة الوحدات ودعوات المديرين ومشغّلي المنصة بمعزل عن بيانات السلامة اليومية."
+  },
+  {
+    "key": null,
+    "en": "Manage Companies",
+    "ar": "إدارة الشركات"
+  },
+  {
+    "key": null,
+    "en": "Active Tenant Companies",
+    "ar": "الشركات النشطة"
+  },
+  {
+    "key": null,
+    "en": "Strict tenant data boundary enforced",
+    "ar": "عزل كامل للبيانات بين الشركات"
+  },
+  {
+    "key": null,
+    "en": "Enabled Module Grants",
+    "ar": "إتاحات الوحدات النشطة"
+  },
+  {
+    "key": null,
+    "en": "Default 1-year runtime configurable",
+    "ar": "الافتراضي سنة واحدة قابلة للتعديل"
+  },
+  {
+    "key": null,
+    "en": "Pending Invitations",
+    "ar": "الدعوات المعلّقة"
+  },
+  {
+    "key": null,
+    "en": "Simulated onboarding tokens",
+    "ar": "رموز تهيئة محاكاة محلياً"
+  },
+  {
+    "key": null,
+    "en": "Platform Operators",
+    "ar": "مشغّلو المنصة النشطون"
+  },
+  {
+    "key": null,
+    "en": "100% Verified MFA (AAL2)",
+    "ar": "تحقق ثنائي MFA (AAL2) مكتمل"
+  },
+  {
+    "key": null,
+    "en": "Tenant Portfolio",
+    "ar": "محفظة الشركات المشتركة"
+  },
+  {
+    "key": null,
+    "en": "Platform operators only enter an individual Company Workspace via an explicit context transition.",
+    "ar": "يدخل مشغّلو المنصة إلى مساحة عمل الشركة عبر انتقال سياقي صريح وواضح."
+  },
+  {
+    "key": null,
+    "en": "All companies",
+    "ar": "كل الشركات"
+  },
+  {
+    "key": null,
+    "en": "sites",
+    "ar": "مواقع"
+  },
+  {
+    "key": null,
+    "en": "workforce",
+    "ar": "أفراد"
+  },
+  {
+    "key": null,
+    "en": "enabled modules",
+    "ar": "وحدات مفعّلة"
+  },
+  {
+    "key": null,
+    "en": "Manage Modules",
+    "ar": "إدارة الوحدات"
+  },
+  {
+    "key": null,
+    "en": "Open Company Workspace",
+    "ar": "دخول مساحة الشركة"
+  },
+  {
+    "key": null,
+    "en": "Tenant Companies",
+    "ar": "سجل الشركات المشتركة"
+  },
+  {
+    "key": null,
+    "en": "Provision isolated customer tenants, configure company lifecycle status, and manage module entitlements.",
+    "ar": "تهيئة بيئات الشركات المعزولة وإدارة حالة التفعيل وإتاحة الوحدات."
+  },
+  {
+    "key": null,
+    "en": "Create Company",
+    "ar": "إضافة شركة جديدة"
+  },
+  {
+    "key": null,
+    "en": "Company & Code",
+    "ar": "الشركة والرمز"
+  },
+  {
+    "key": null,
+    "en": "Primary Superadmin",
+    "ar": "المدير الأعلى"
+  },
+  {
+    "key": null,
+    "en": "Active Modules",
+    "ar": "الوحدات النشطة"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Actions",
+    "ar": "إجراءات"
+  },
+  {
+    "key": null,
+    "en": "Manage Modules",
+    "ar": "إدارة الوحدات"
+  },
+  {
+    "key": null,
+    "en": "Suspend",
+    "ar": "إيقاف"
+  },
+  {
+    "key": null,
+    "en": "Activate",
+    "ar": "تفعيل"
+  },
+  {
+    "key": null,
+    "en": "Open Workspace",
+    "ar": "فتح المساحة"
+  },
+  {
+    "key": null,
+    "en": "Provision New Tenant Company",
+    "ar": "تهيئة شركة مشتركة جديدة"
+  },
+  {
+    "key": null,
+    "en": "Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and logs a simulated Superadmin invitation.",
+    "ar": "ينشئ بيئة شركة معزولة مع إتاحة افتراضية لمدة عام واحد ودعوة محاكاة للمدير الأعلى."
+  },
+  {
+    "key": null,
+    "en": "Company Name (English)",
+    "ar": "اسم الشركة (بالإنجليزية)"
+  },
+  {
+    "key": null,
+    "en": "Tenant Code",
+    "ar": "رمز الشركة"
+  },
+  {
+    "key": null,
+    "en": "Company Name (Arabic)",
+    "ar": "اسم الشركة (بالعربية)"
+  },
+  {
+    "key": null,
+    "en": "Industry",
+    "ar": "القطاع الصناعي"
+  },
+  {
+    "key": null,
+    "en": "Region",
+    "ar": "المنطقة"
+  },
+  {
+    "key": null,
+    "en": "Initial Superadmin Name",
+    "ar": "اسم المدير الأعلى للشركة"
+  },
+  {
+    "key": null,
+    "en": "Superadmin Email (Simulated Invite)",
+    "ar": "بريد المدير الأعلى (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Provision Tenant & Issue Invite",
+    "ar": "تهيئة الشركة وإصدار الدعوة"
+  },
+  {
+    "key": null,
+    "en": "Companies",
+    "ar": "سجل الشركات"
+  },
+  {
+    "key": null,
+    "en": "Open Company Workspace",
+    "ar": "دخول مساحة عمل الشركة"
+  },
+  {
+    "key": null,
+    "en": "Company Module Availability (Runtime Configurable)",
+    "ar": "إتاحة وحدات الشركة (قابلة للضبط تشغيلياً)"
+  },
+  {
+    "key": null,
+    "en": "Default entitlement duration is 365 days (1 year) and can be adjusted per tenant agreement. No billing or payment engine is coupled here.",
+    "ar": "المدة الافتراضية للإتاحة هي 365 يوماً (عام واحد) وقابلة للتعديل، دون اقتران بمحرك فوترة أو دفع."
+  },
+  {
+    "key": null,
+    "en": "Days:",
+    "ar": "الأيام:"
+  },
+  {
+    "key": null,
+    "en": "Expiry:",
+    "ar": "الانتهاء:"
+  },
+  {
+    "key": null,
+    "en": "Disable",
+    "ar": "تعطيل"
+  },
+  {
+    "key": null,
+    "en": "Enable",
+    "ar": "تفعيل"
+  },
+  {
+    "key": null,
+    "en": "Targeted Superadmin Exceptions",
+    "ar": "استثناءات المدير الأعلى الموجهة"
+  },
+  {
+    "key": null,
+    "en": "Enable a targeted module/capability exception for a specific Company Superadmin.",
+    "ar": "تمكين استثناء محدد الزمن لمدير أعلى بعينه داخل الشركة."
+  },
+  {
+    "key": null,
+    "en": "Add Exception",
+    "ar": "إضافة استثناء"
+  },
+  {
+    "key": null,
+    "en": "No targeted exceptions configured.",
+    "ar": "لا توجد استثناءات مسجلة."
+  },
+  {
+    "key": null,
+    "en": "Expires:",
+    "ar": "ينتهي في:"
+  },
+  {
+    "key": null,
+    "en": "Configure Targeted Superadmin Exception",
+    "ar": "إضافة استثناء موجه للمدير الأعلى"
+  },
+  {
+    "key": null,
+    "en": "Capability / Module Exception",
+    "ar": "اسم الاستثناء"
+  },
+  {
+    "key": null,
+    "en": "Governance Rationale",
+    "ar": "المبرر التشغيلي"
+  },
+  {
+    "key": null,
+    "en": "Exception Expiry Date",
+    "ar": "تاريخ انتهاء الاستثناء"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Save Exception",
+    "ar": "حفظ الاستثناء"
+  },
+  {
+    "key": null,
+    "en": "Platform Operators",
+    "ar": "مشغّلو المنصة (المالك والمفوّضون)"
+  },
+  {
+    "key": null,
+    "en": "Platform Owner and Platform Subowner accounts. Only the Platform Owner may add or deactivate Platform Subowners.",
+    "ar": "حسابات مالك المنصة ومشغّلي المنصة الفرعيين. يملك مالك المنصة وحده صلاحية إضافة أو تعطيل المشغّلين الفرعيين."
+  },
+  {
+    "key": null,
+    "en": "Add Subowner",
+    "ar": "إضافة مشغّل فرعي"
+  },
+  {
+    "key": null,
+    "en": "Platform Subowners cannot add or deactivate other Subowners",
+    "ar": "لا يملك المشغّل الفرعي صلاحية إضافة أو تعطيل مشغّلين فرعيين آخرين"
+  },
+  {
+    "key": null,
+    "en": "Operator",
+    "ar": "المشغّل"
+  },
+  {
+    "key": null,
+    "en": "Platform Role",
+    "ar": "الدور"
+  },
+  {
+    "key": null,
+    "en": "MFA Posture",
+    "ar": "التحقق الثنائي"
+  },
+  {
+    "key": null,
+    "en": "Last Logged Action",
+    "ar": "آخر إجراء مسجل"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Action",
+    "ar": "إجراء"
+  },
+  {
+    "key": null,
+    "en": "Platform Owner",
+    "ar": "مالك المنصة"
+  },
+  {
+    "key": null,
+    "en": "Platform Subowner",
+    "ar": "مشغّل منصة مفوّض"
+  },
+  {
+    "key": null,
+    "en": "Primary Owner",
+    "ar": "المالك الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Deactivate",
+    "ar": "تعطيل"
+  },
+  {
+    "key": null,
+    "en": "Reactivate",
+    "ar": "إعادة تفعيل"
+  },
+  {
+    "key": null,
+    "en": "Owner-only control",
+    "ar": "للمالك فقط"
+  },
+  {
+    "key": null,
+    "en": "Add Platform Subowner (Owner-Only Action)",
+    "ar": "إضافة مشغّل منصة فرعي (خاص بمالك المنصة)"
+  },
+  {
+    "key": null,
+    "en": "Operator Full Name",
+    "ar": "الاسم الكامل"
+  },
+  {
+    "key": null,
+    "en": "Platform Email",
+    "ar": "البريد الإلكتروني"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Provision Subowner",
+    "ar": "إضافة المشغّل الفرعي"
+  },
+  {
+    "key": null,
+    "en": "Platform Invitations",
+    "ar": "دعوات تهيئة الشركات والمديرين"
+  },
+  {
+    "key": null,
+    "en": "Issue, resend, and revoke Company Superadmin onboarding invitations. Simulated locally — no real emails are sent.",
+    "ar": "إصدار وإعادة إرسال وإلغاء دعوات المدير الأعلى للشركات. محاكاة محلية بدون إرسال بريد إلكتروني حقيقي."
+  },
+  {
+    "key": null,
+    "en": "Invite Superadmin",
+    "ar": "دعوة مدير أعلى لشركة"
+  },
+  {
+    "key": null,
+    "en": "Invitee",
+    "ar": "المدعو"
+  },
+  {
+    "key": null,
+    "en": "Target Company",
+    "ar": "الشركة"
+  },
+  {
+    "key": null,
+    "en": "Role Scope",
+    "ar": "مستوى الدور"
+  },
+  {
+    "key": null,
+    "en": "Expires",
+    "ar": "الانتهاء"
+  },
+  {
+    "key": null,
+    "en": "Status",
+    "ar": "الحالة"
+  },
+  {
+    "key": null,
+    "en": "Action",
+    "ar": "إجراء"
+  },
+  {
+    "key": null,
+    "en": "Resend",
+    "ar": "إعادة إرسال"
+  },
+  {
+    "key": null,
+    "en": "Revoke",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Issue Simulated Superadmin Invitation",
+    "ar": "إصدار دعوة مدير أعلى لشركة (محاكاة)"
+  },
+  {
+    "key": null,
+    "en": "Target Tenant Company",
+    "ar": "الشركة المستهدفة"
+  },
+  {
+    "key": null,
+    "en": "Recipient Name",
+    "ar": "الاسم الكامل"
+  },
+  {
+    "key": null,
+    "en": "Recipient Email (No real email sent)",
+    "ar": "البريد الإلكتروني (محاكاة محلية)"
+  },
+  {
+    "key": null,
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  {
+    "key": null,
+    "en": "Record Simulated Invite",
+    "ar": "تسجيل الدعوة المحاكاة"
+  },
+  {
+    "key": "title",
+    "en": "Strict Multi-Tenant Isolation",
+    "ar": "العزل الصارم بين الشركات المشتركة"
+  },
+  {
+    "key": "body",
+    "en": "Every company operates inside an isolated tenant boundary. Sites, Org Units, People, Engagements, Forms, Inspections, Findings, Corrective Actions, and CSV exports never cross tenants.",
+    "ar": "تعمل كل شركة داخل نطاق مستأجر معزول تماماً؛ فلا تتقاطع المواقع أو الأفراد أو التفتيش أو الملاحظات أو التقارير بين شركتين إطلاقاً."
+  },
+  {
+    "key": "title",
+    "en": "Platform Owner vs. Platform Subowner Scope",
+    "ar": "حدود صلاحية مالك المنصة مقابل المشغّل الفرعي"
+  },
+  {
+    "key": "body",
+    "en": "Platform Subowners assist with tenant provisioning and onboarding invitations, but only the Platform Owner can add or deactivate Platform Subowner accounts.",
+    "ar": "يساند المشغّلون الفرعيون في تهيئة الشركات والدعوات، بينما ينفرد مالك المنصة حصرياً بصلاحية إضافة أو تعطيل حسابات المشغّلين الفرعيين."
+  },
+  {
+    "key": "title",
+    "en": "Deny-Overrides-Allow & Delegation Envelope",
+    "ar": "أولوية الرفض الصريح وحدود مظروف التفويض"
+  },
+  {
+    "key": "body",
+    "en": "Company Superadmins delegate bounded responsibilities to Company Admins. Any conflicting scope or direct deny resolves conservatively (fail-closed), and delegations revoke automatically if the grantor loses scope.",
+    "ar": "يفوّض المدير الأعلى صلاحيات محددة لمسؤولي الشركة ضمن مظروف تفويض واضح، ويسود الرفض الصريح دائماً على أي سماح أوسع."
+  },
+  {
+    "key": "title",
+    "en": "Prototype UX Boundary Disclaimer",
+    "ar": "تنبيه حدود محاكاة تجربة المستخدم"
+  },
+  {
+    "key": "body",
+    "en": "Role and permission transitions in this sandbox prototype illustrate user-facing operational states locally. Production security requires authoritative server-side enforcement.",
+    "ar": "تُحاكي الصلاحيات في هذا النموذج الحالات التشغيلية لواجهة المستخدم محلياً لأغراض التقييم التصميمي، بينما يتم الإنفاذ الأمني الفعلي على الخادم في بيئة الإنتاج."
+  },
+  {
+    "key": null,
+    "en": "Platform Access & Governance Model",
+    "ar": "نموذج صلاحيات وحوكمة المنصة"
+  },
+  {
+    "key": null,
+    "en": "Effective scopes and architectural guardrails across Platform Operators, Tenant Superadmins, and Delegated HSE roles.",
+    "ar": "النطاقات الفعلية والضوابط الحاكمة لمشغّلي المنصة ومديري الشركات وأدوار السلامة التشغيلية."
+  },
+  {
+    "key": null,
+    "en": "Effective Role Scope Summary",
+    "ar": "ملخص النطاقات الفعلية للأدوار السبعة"
+  },
+  {
+    "key": null,
+    "en": "Role",
+    "ar": "الدور"
+  },
+  {
+    "key": null,
+    "en": "Workspace Visibility",
+    "ar": "مساحات العمل المتاحة"
+  },
+  {
+    "key": null,
+    "en": "Key Governance Boundary",
+    "ar": "القيد الحوكمي الأساسي"
+  },
+  {
+    "key": null,
+    "en": "Sole role permitted to add or deactivate Platform Subowners",
+    "ar": "الدور الوحيد المخوّل بإضافة أو تعطيل المشغّلين الفرعيين"
+  },
+  {
+    "key": null,
+    "en": "Cannot add or deactivate Platform Subowners",
+    "ar": "لا يمكنه إضافة أو تعطيل مشغّلي المنصة الفرعيين"
+  },
+  {
+    "key": null,
+    "en": "Never sees Platform Administration or other tenants",
+    "ar": "معزول تماماً داخل شركته ولا يرى إدارة المنصة"
+  },
+  {
+    "key": null,
+    "en": "Cannot activate/suspend users; task-level explicit deny overrides allow",
+    "ar": "لا يفعّل/يعطّل الحسابات؛ والرفض الصريح يلغي السماح الأوسع"
+  },
+  {
+    "key": null,
+    "en": "Focused on assigned inspections and observations",
+    "ar": "يركّز على تنفيذ التفتيش ورصد الملاحظات الميدانية"
+  },
+  {
+    "key": null,
+    "en": "Moves Open → In Progress → Closure Requested; cannot self-close",
+    "ar": "ينفذ الإجراء ويطلب الإغلاق؛ يُمنع من إغلاق إجرائه ذاتياً"
+  },
+  {
+    "key": null,
+    "en": "Must be distinct from Assignee; returning requires mandatory reason",
+    "ar": "مستقل عن المنفّذ؛ وإعادة الطلب تتطلب سبباً إلزامياً"
+  },
+  {
+    "key": "title",
+    "en": "${tpl.titleEn} (Company Copy)",
+    "ar": "${tpl.titleAr} (نسخة الشركة)"
+  },
+  {
+    "key": "summary",
+    "en": "Company-authored operational HSE checklist.",
+    "ar": "قائمة فحص تشغيلية مخصصة للشركة."
+  },
+  {
+    "key": "title",
+    "en": "Primary Field Verification",
+    "ar": "التحقق الميداني الأساسي"
+  },
+  {
+    "key": "prompt",
+    "en": "Are site safety controls verified in place before starting task?",
+    "ar": "هل تم التحقق من تطبيق ضوابط السلامة بالموقع قبل بدء المهمة؟"
+  },
+  {
+    "key": "action",
+    "en": "Finding automatically derived from flagged question ${resp.questionCode} in ${targetInsp.code}",
+    "ar": "تم استخراج الملاحظة تلقائياً من السؤال المعلّم ${resp.questionCode} في التفتيش ${targetInsp.code}"
+  },
+  {
+    "key": "action",
+    "en": "Corrective Action created from ${fnd.code} · Assignee: ${assignee.name} · Independent Reviewer: ${reviewer.name}",
+    "ar": "إنشاء إجراء تصحيحي من الملاحظة ${fnd.code} · المكلّف: ${assignee.name} · المراجع المستقل: ${reviewer.name}"
+  },
+  {
+    "key": "action",
+    "en": "Linked Corrective Action ${actCode} assigned to ${assignee.name}",
+    "ar": "ربط الإجراء التصحيحي ${actCode} وإسناده إلى ${assignee.name}"
+  },
+  {
+    "key": "open",
+    "en": "Open",
+    "ar": "مفتوح"
+  },
+  {
+    "key": "in_progress",
+    "en": "In Progress",
+    "ar": "قيد التنفيذ"
+  },
+  {
+    "key": "closure_requested",
+    "en": "Closure Requested",
+    "ar": "بانتظار اعتماد الإغلاق"
+  },
+  {
+    "key": "closed",
+    "en": "Verified Closed",
+    "ar": "مُغلق ومعتمد"
+  },
+  {
+    "key": "action",
+    "en": "Lifecycle advanced to ${lblEn}",
+    "ar": "تم تحديث حالة الإجراء إلى ${lblAr}"
+  },
+  {
+    "key": "action",
+    "en": "Closure Request returned to Assignee (In Progress)",
+    "ar": "تمت إعادة طلب الإغلاق إلى المكلّف لاستكمال المتطلبات (قيد التنفيذ)"
+  },
+  {
+    "key": "name",
+    "en": "HSE Operations Core (Forms, Inspections, Findings & Actions)",
+    "ar": "عمليات السلامة الأساسية"
+  },
+  {
+    "key": "description",
+    "en": "Default 1-year onboarding module entitlement (configurable at runtime).",
+    "ar": "إتاحة افتراضية لمدة عام واحد قابلة للتعديل."
+  },
+  {
+    "key": "lastAction",
+    "en": "Provisioned by Platform Owner (simulated)",
+    "ar": "تمت الإضافة بواسطة مالك المنصة (محاكاة)"
+  }
+]

@@ -48,6 +48,9 @@ export interface SyncRequest { tenantId: Uuid; ops: SyncOp[] }
 /** GET /v1/sites?tenantId= - the sites of one tenant that the caller can reach. Read with the caller's own token, so the database decides the rows. */
 export interface SiteRow { id: Uuid; name: string; code: string; status: string }
 
+/** Every list route answers a page, never a bare array. `nextCursor` is opaque: send it back verbatim. */
+export interface ListPage<T> { items: T[]; nextCursor: string | null }
+
 /** Revision chain (DE): start gives revision 1; send answers with expectedRevision 1 (-> 2), findings with 2 (-> 3), submit with 3 (-> 4). A rejected op does not move the revision. */
 export interface SyncResultApplied {
   clientOpId: Uuid; inspectionId?: Uuid; status: 'applied' | 'duplicate'; revision?: number; version?: number; formVersionId?: Uuid; findingIds?: Uuid[]; removedFindingIds?: Uuid[];
