@@ -73,13 +73,24 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
   }
   // The portal settles its own route after sign-in (the stored language alone can trigger a redirect), so wait for
   // the session to be readable in the page rather than reading it during a navigation.
+  // A captured session can carry an access token that has already expired; the app refreshes it on load. Wait for a
+  // token that is actually still valid, otherwise the first API call answers 401 for a session that is perfectly fine.
   await page.waitForFunction(
     () => {
       const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token"))
-      return !!k && !!JSON.parse(localStorage.getItem(k)).access_token
+      if (!k) return false
+      try {
+        const s = JSON.parse(localStorage.getItem(k))
+        if (!s.access_token) return false
+        const body = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")
+        const payload = JSON.parse(atob(body))
+        return typeof payload.exp === "number" && payload.exp * 1000 > Date.now() + 60000
+      } catch (e) {
+        return false
+      }
     },
     null,
-    { timeout: 30000 },
+    { timeout: 60000 },
   )
   await page.waitForLoadState("domcontentloaded")
   const token = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
