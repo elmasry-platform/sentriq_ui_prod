@@ -7,8 +7,22 @@ const lines = file.split("\n").filter((l) => !l.startsWith("#") && l.trim() !== 
 const rules = lines.filter((l) => !l.startsWith(" "))
 const header = (name: string) => lines.map((l) => l.trim()).find((l) => l.toLowerCase().startsWith(name.toLowerCase() + ":"))?.slice(name.length + 1).trim() ?? ""
 
-test("one rule for every path (a second matching rule would add a second CSP)", () => {
-  assert.deepEqual(rules, ["/*"])
+test("one catch-all rule, plus the hashed-asset rule (a second catch-all would add a second CSP)", () => {
+  assert.deepEqual(rules, ["/*", "/_next/static/*"])
+  // The asset rule may only set Cache-Control: anything else would be a second copy of a
+  // header the catch-all already sends.
+  const blocks = file.split(/\n(?=[^\s#])/).filter((b) => !b.startsWith("#"))
+  const assetBlock = blocks.find((b) => b.startsWith("/_next/static/*")) ?? ""
+  const assetHeaders = assetBlock.split("\n").slice(1).map((l) => l.trim()).filter(Boolean).map((l) => l.split(":")[0])
+  assert.deepEqual(assetHeaders, ["Cache-Control"])
+})
+
+test("HTML revalidates and hashed assets stay cached", () => {
+  const blocks = file.split(/\n(?=[^\s#])/).filter((b) => !b.startsWith("#"))
+  const all = blocks.find((b) => b.startsWith("/*")) ?? ""
+  const assets = blocks.find((b) => b.startsWith("/_next/static/*")) ?? ""
+  assert.match(all, /Cache-Control: public, max-age=0, must-revalidate/)
+  assert.match(assets, /Cache-Control: public, max-age=31536000, immutable/)
 })
 test("required headers are present", () => {
   for (const h of ["Content-Security-Policy", "X-Frame-Options", "X-Content-Type-Options", "Referrer-Policy", "Strict-Transport-Security", "Permissions-Policy"]) {

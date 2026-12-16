@@ -263,7 +263,7 @@ function FindingScreen({ ctx }: { ctx: JourneyContext }) {
               <ul className="mt-2 space-y-1.5">
                 {finding.linkedActionIds.map((actionId) => (
                   <li key={actionId}>
-                    <Link href={`/hse/actions/${actionId}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
+                    <Link href={`/hse/actions/detail?actionId=${actionId}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
                       {t("Open Corrective Action")}
                     </Link>
                   </li>
