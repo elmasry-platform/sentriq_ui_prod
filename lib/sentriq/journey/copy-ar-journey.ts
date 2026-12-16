@@ -262,6 +262,12 @@ export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
   "Unit name and code are required.": "اسم الوحدة ورمزها مطلوبان.",
   "units": "وحدات",
   "We could not load your session": "تعذّر تحميل جلستك",
+  "We could not reach the server": "تعذّر الوصول إلى الخادم",
+  "No workspace to open yet": "لا توجد مساحة عمل لفتحها بعد",
+  "Your account is not a member of a company yet. Open the platform workspace if you administer it, or ask an administrator for an invitation.":
+    "حسابك ليس عضوًا في أي شركة بعد. افتح مساحة عمل المنصة إذا كنت تديرها، أو اطلب من أحد المسؤولين إرسال دعوة.",
+  "Open Platform Workspace": "افتح مساحة عمل المنصة",
+  "Back to sign in": "العودة إلى تسجيل الدخول",
   "Worker, site and organizational unit are all required.": "الفرد والموقع والوحدة التنظيمية مطلوبة جميعاً.",
   "Your access envelope does not allow activating or suspending users.": "نطاق صلاحياتك لا يسمح بتفعيل المستخدمين أو إيقافهم.",
   "Your access envelope does not allow creating corrective actions.": "نطاق صلاحياتك لا يسمح بإنشاء الإجراءات التصحيحية.",
