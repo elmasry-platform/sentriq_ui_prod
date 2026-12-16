@@ -183,7 +183,10 @@ export interface CapabilityEnvelopeResponse {
 export const getMe = (accessToken: string) => journeyCall<Me>("/v1/me", { accessToken })
 export const getMyTenants = (accessToken: string) => journeyCall<Page<TenantChoice>>("/v1/me/tenants", { accessToken })
 export const getMyCapabilities = (accessToken: string, tenantId?: string | null) =>
-  journeyCall<CapabilityEnvelopeResponse>("/v1/me/capabilities", { accessToken, tenantId, query: { companyId: tenantId ?? undefined } })
+  // The route reads the tenant from a query parameter named tenantId (ParseUUIDPipe, 400 invalid_tenant_id without
+  // it). Sending companyId answered 400 for every signed-in user, which the journey shell reports as a session it
+  // could not load, on every screen.
+  journeyCall<CapabilityEnvelopeResponse>("/v1/me/capabilities", { accessToken, tenantId, query: { tenantId: tenantId ?? undefined } })
 
 /* ------------------------------------------------------- company workspace */
 
