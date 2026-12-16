@@ -100,6 +100,16 @@ The write journey proves A -> B with B's real ids before it writes anything, and
   in the A-to-B direction, and the read journey fails by name rather than pretending one direction covers both.
 - **A restricted account of company A** that genuinely lacks `hse.actions.manage`.
 
+## Rows written by the journey persist, on purpose
+
+The write journey creates real rows: one inspection, the finding the database derives from it, one action, and the
+updates and comment that follow. They stay. `hse.action_updates` is append-only by trigger, so the chain cannot be
+deleted, and weakening an audit guard to tidy up test data would be a worse trade than leaving the rows.
+
+Every one of them is identifiable instead: the inspection title starts with `E2E-FINDINGS`, and the finding and the
+action hang off it by `inspection_id` and `finding_id`, both of which the journey asserts on every run. A reader, a
+report or a reviewer can therefore tell an E2E row from real work at a glance, and no cleanup is attempted.
+
 ## Known blocker: the backend refuses the tenant header from the browser
 
 Measured on 2026-12-16 against the deployed backend. Its CORS preflight answers

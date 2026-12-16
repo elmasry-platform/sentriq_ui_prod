@@ -55,9 +55,9 @@ const B_PASSWORD = process.env.E2E_B_PASSWORD || ""
 const startedAtMs = Date.now()
 const SHOTS = process.env.E2E_SHOTS || ""
 const STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14)
-// Every record this journey creates is traceable to the one title it sets, because the database derives the rest.
-// The inspection carries the prefix; the finding points at the inspection; the action points at the finding. A cleanup
-// therefore matches the title prefix and follows inspection_id and finding_id, and can never touch a real record.
+// The rows this journey creates persist by design: the audit trail is append-only, so nothing here can be deleted and
+// nothing should try. The inspection carries this prefix in its title, and the derived finding and the action are
+// reachable from it, so an E2E row is always identifiable as one and never mistaken for real work.
 const E2E_PREFIX = "E2E-FINDINGS"
 const uuid = () => crypto.randomUUID()
 
