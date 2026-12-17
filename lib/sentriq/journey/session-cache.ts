@@ -46,7 +46,9 @@ export function readSessionFacts(accessToken: string): SessionFacts | null {
 export function writeSessionFacts(accessToken: string, facts: SessionFacts): void {
   if (typeof window === "undefined") return
   try {
-    window.sessionStorage.setItem(keyFor(accessToken), JSON.stringify(facts))
+    // Stamped here rather than by the caller: the shell wrote {me, tenants} and left `at` off, so every answer looked
+    // stale and the freshness window never opened.
+    window.sessionStorage.setItem(keyFor(accessToken), JSON.stringify({ ...facts, at: facts.at ?? Date.now() }))
   } catch {
     // A full or blocked storage is not a reason to fail a sign-in; the next screen simply reads the API again.
   }
