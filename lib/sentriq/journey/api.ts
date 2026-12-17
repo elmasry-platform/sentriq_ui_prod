@@ -422,6 +422,9 @@ export interface PlatformInvitation {
   issuedAt: string
   expiresAt: string
   status: string
+  /** Present on the issue response only: the token the invitee's acceptance link carries.
+   *  It is never returned by the list, and the backend keeps only its hash. */
+  acceptanceToken?: string | null
 }
 
 export const listPlatformCompanies = (options: JourneyCallOptions) => journeyCall<Page<PlatformCompany>>("/v1/platform/companies", options)
