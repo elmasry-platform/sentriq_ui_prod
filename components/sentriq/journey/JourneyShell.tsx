@@ -6,13 +6,13 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { Building2, ChevronDown, Globe2, Languages, LogOut, Menu, ShieldCheck, X } from "lucide-react"
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
+import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
 import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
 import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
   getCompanyHomeDashboard,
   getMe,
-  getMyCapabilities,
   getMyTenants,
   JourneyApiError,
   type CapabilityEnvelopeResponse,
@@ -83,7 +83,7 @@ function initialsOf(name: string, email: string): string {
  */
 async function readCapabilities(accessToken: string, tenantId: string | null): Promise<CapabilityEnvelope> {
   try {
-    const caps = await getMyCapabilities(accessToken, tenantId)
+    const caps = await cachedCapabilities(accessToken, tenantId)
     return { items: caps.items ?? [], delegatedSiteIds: caps.delegatedSiteIds ?? [] }
   } catch (cause) {
     if (!tenantId && cause instanceof JourneyApiError && (cause.status === 400 || cause.status === 403)) {
@@ -149,7 +149,11 @@ function JourneyShellInner({
   const [navOpen, setNavOpen] = useState(false)
   const [tenantMenuOpen, setTenantMenuOpen] = useState(false)
 
-  const reload = useCallback(() => setTick((n) => n + 1), [])
+  // An explicit retry is the one case that must go back to the server: the shared read is dropped first.
+  const reload = useCallback(() => {
+    forgetCapabilities()
+    setTick((n) => n + 1)
+  }, [])
 
   /**
    * A platform operator administers the portfolio and belongs to no company by design, so the
@@ -230,7 +234,7 @@ function JourneyShellInner({
   useEffect(() => {
     if (!session || !tenantId) return
     let active = true
-    getMyCapabilities(session.accessToken, tenantId)
+    cachedCapabilities(session.accessToken, tenantId)
       .then((caps: CapabilityEnvelopeResponse) => {
         if (!active) return
         setEnvelope({ items: caps.items ?? [], delegatedSiteIds: caps.delegatedSiteIds ?? [] })
