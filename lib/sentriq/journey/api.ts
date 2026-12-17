@@ -520,8 +520,28 @@ export const addPlatformOperator = (options: JourneyCallOptions, body: { name: s
 export const setPlatformOperatorStatus = (operatorRef: string, options: JourneyCallOptions, body: { status: "active" | "deactivated" }) =>
   journeyCall<PlatformOperator>(operatorStatusPath(operatorRef), { ...options, method: "PATCH", body })
 
-export const issuePlatformInvitation = (options: JourneyCallOptions, body: { recipientName: string; email: string; companyId: string; roleScope: string }) =>
-  journeyCall<PlatformInvitation>("/v1/platform/invitations", { ...options, method: "POST", body })
+/**
+ * Issuing an invitation is a creating call, so the backend requires an Idempotency-Key and answers
+ * 400 validation_failed without one - which the screen showed as "some fields are missing" against the email
+ * field. The caller supplies the key so a retry of the same attempt reuses it and cannot issue twice.
+ */
+export const issuePlatformInvitation = (
+  options: JourneyCallOptions,
+  body: { recipientName: string; email: string; companyId: string; roleScope: string },
+) =>
+  journeyCall<PlatformInvitation>("/v1/platform/invitations", {
+    ...options,
+    method: "POST",
+    body,
+    idempotencyKey: options.idempotencyKey ?? newIdempotencyKey(),
+  })
+
+/** A fresh key for one creating attempt. Random per attempt, and reused when that attempt is retried. */
+export function newIdempotencyKey(): string {
+  const c = globalThis.crypto
+  if (c && typeof c.randomUUID === "function") return c.randomUUID()
+  return `k-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
+}
 
 /**
  * Invitation status. The segment is the invitation id, or the recipient's email -
