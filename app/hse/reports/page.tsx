@@ -8,7 +8,6 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   downloadReportCsv,
-  getCompanyHomeDashboard,
   getHseOverviewDashboard,
   getReportDefinitions,
   JourneyApiError,
@@ -19,6 +18,7 @@ import {
   type ReportDefinition,
   type Site,
 } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
@@ -70,7 +70,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
     Promise.all([
       listSites({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
       getReportDefinitions({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
-      getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
+      cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
       getHseOverviewDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
     ])
       .then(([sitePage, definitionPage, homeResult, overviewResult]) => {

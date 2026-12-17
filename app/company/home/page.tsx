@@ -9,7 +9,8 @@ import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
-import { createInvitation, getCompanyHomeDashboard, JourneyApiError, type CompanyHomeDashboard } from "@/lib/sentriq/journey/api"
+import { createInvitation, JourneyApiError, type CompanyHomeDashboard } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead, useJourneyLang } from "@/lib/sentriq/journey/i18n"
 
@@ -76,7 +77,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
     }
     setLoading(true)
     setError(null)
-    getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
+    cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
       .then((result) => {
         if (active) {
           setData(result)

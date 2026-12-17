@@ -7,7 +7,8 @@ import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
-import { createSite, getCompanyHomeDashboard, JourneyApiError, listSites, updateSite, type Site } from "@/lib/sentriq/journey/api"
+import { createSite, JourneyApiError, listSites, updateSite, type Site } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
@@ -85,7 +86,7 @@ function SitesScreen({ ctx }: { ctx: JourneyContext }) {
       })
     // Rollups: the dashboard already computes them per site; a failure here only
     // costs the rollup columns, never the register.
-    getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
+    cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
       .then((dashboard) => {
         if (!active) return
         const next: Record<string, { orgUnitLinkCount: number; peopleCount: number; supervisorCoveragePct: number; openFindingsCount: number }> = {}
