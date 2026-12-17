@@ -42,7 +42,6 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [code, setCode] = useState("")
   const [titleEn, setTitleEn] = useState("")
   const [titleAr, setTitleAr] = useState("")
   const [saving, setSaving] = useState(false)
@@ -199,16 +198,9 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
               {t("New Form")}
             </h2>
             <div className="mt-3 space-y-3">
-              <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
-                {t("Form Code")} *
-                <input
-                  dir="ltr"
-                  className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 font-mono text-sm"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.toUpperCase())}
-                  placeholder="FRM-001"
-                />
-              </label>
+              <p className="text-[11px] text-[var(--sq-ink-600)]">
+                {t("The form code is assigned when the form is created.")}
+              </p>
               <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
                 {t("Form Title (English)")} *
                 <input className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm" value={titleEn} onChange={(event) => setTitleEn(event.target.value)} />
@@ -228,22 +220,20 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
                 className="sq-btn-primary"
                 disabled={saving}
                 onClick={async () => {
-                  if (!code.trim() || !titleEn.trim()) {
-                    setError(t("Form code and English title are required."))
+                  if (!titleEn.trim()) {
+                    setError(t("An English title is required."))
                     return
                   }
                   setSaving(true)
                   setError(null)
                   try {
                     const created = await createForm({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, {
-                      code: code.trim().toUpperCase(),
                       titleEn: titleEn.trim(),
                       titleAr: titleAr.trim() || undefined,
                     })
                     window.location.assign(`/hse/forms/builder?formId=${created.id}`)
                   } catch (cause) {
-                    if (cause instanceof JourneyApiError && cause.code === "code_taken") setError(t("That form code is already used."))
-                    else setError(cause instanceof JourneyApiError ? cause.message : t("The form could not be created."))
+                    setError(cause instanceof JourneyApiError ? cause.message : t("The form could not be created."))
                   } finally {
                     setSaving(false)
                   }
