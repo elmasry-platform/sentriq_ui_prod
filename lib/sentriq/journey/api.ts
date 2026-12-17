@@ -698,24 +698,63 @@ export const saveForm = (
  * their question ids. Both the save and the validate routes take the definition, so this is the one place that turns
  * one into the other.
  */
+/** The builder names its field types differently from the definition; the definition's names are the ones stored. */
+const DEFINITION_FIELD_TYPE: Record<string, string> = {
+  yes_no: "boolean",
+  single_choice: "single_select",
+  multi_choice: "multi_select",
+  text: "short_text",
+  number: "decimal",
+  date: "date",
+  photo: "photo",
+}
+
+/** The choices a select needs, and the bounds a text or a file question needs, or the definition is refused. */
+function configFor(question: FormQuestion, type: string): Record<string, unknown> {
+  const config: Record<string, unknown> = { findingOn: question.autoFlagOnUnsafe === true }
+  if (question.defaultFindingSeverity) config.findingSeverity = question.defaultFindingSeverity
+  if (type === "single_select" || type === "multi_select") {
+    const options = question.options && question.options.length >= 2 ? question.options : ["Option 1", "Option 2"]
+    config.choices = options.map((option, index) => ({
+      id: `choice_${index + 1}`,
+      label: { en: option, ar: option },
+    }))
+  }
+  if (type === "short_text" || type === "long_text") config.maxLength = 2000
+  if (type === "decimal") config.precision = 2
+  if (type === "photo" || type === "file") {
+    config.maxFiles = 1
+    config.maxBytes = type === "photo" ? 5242880 : 10485760
+  }
+  return config
+}
+
+/**
+ * The definition the database stores, rebuilt from the sections the builder edits.
+ *
+ * The two shapes are not the same and were never meant to be: the builder works on {titleEn, titleAr, questions[]}
+ * because that is what it renders, and the definition keeps one flat questions list beside the sections that name
+ * their question ids. Both the save and the validate routes take the definition, so this is the one place that turns
+ * one into the other - including the field-type names (the builder says yes_no, the definition stores boolean) and the
+ * config a select, a text or a file question must carry to pass validation.
+ */
 export function definitionFromSections(sections: FormSection[]): Record<string, unknown> {
   const questions = sections.flatMap((section) =>
-    (section.questions ?? []).map((question) => ({
-      id: question.id,
-      title: { en: question.promptEn, ar: question.promptAr ?? question.promptEn },
-      help: { en: question.helpEn ?? "", ar: question.helpAr ?? "" },
-      type: question.fieldType === "yes_no" ? "boolean" : question.fieldType,
-      required: question.required === true,
-      config: {
-        findingOn: question.autoFlagOnUnsafe === true,
-        ...(question.defaultFindingSeverity ? { findingSeverity: question.defaultFindingSeverity } : {}),
-        ...(question.options && question.options.length ? { options: question.options } : {}),
-      },
-      scoring: { weight: question.scoringWeight ?? 1, included: true, naAllowed: false, denominator: "answered", unknownAllowed: false },
-      sectionId: section.id,
-      conditions: question.conditionalRule ? [question.conditionalRule] : [],
-      validation: {},
-    })),
+    (section.questions ?? []).map((question) => {
+      const type = DEFINITION_FIELD_TYPE[question.fieldType] ?? question.fieldType
+      return {
+        id: question.id,
+        title: { en: question.promptEn, ar: question.promptAr ?? question.promptEn },
+        help: { en: question.helpEn ?? "", ar: question.helpAr ?? "" },
+        type,
+        required: question.required === true,
+        config: configFor(question, type),
+        scoring: { weight: question.scoringWeight ?? 1, included: true, naAllowed: false, denominator: "answered", unknownAllowed: false },
+        sectionId: section.id,
+        conditions: question.conditionalRule ? [question.conditionalRule] : [],
+        validation: {},
+      }
+    }),
   )
   return {
     sections: sections.map((section) => ({
@@ -726,7 +765,8 @@ export function definitionFromSections(sections: FormSection[]): Record<string, 
       ...(section.isRepeatingGroup ? { isRepeatingGroup: true } : {}),
     })),
     questions,
-    reviewStages: [],
+    // reviewStages is deliberately absent: the database takes a stage COUNT (0-3) or nothing, and the builder does not
+    // edit it, so writing an empty list here made every save fail with review_stages_invalid.
   }
 }
 
