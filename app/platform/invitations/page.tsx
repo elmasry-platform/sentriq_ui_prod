@@ -20,6 +20,7 @@ import { useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 import { useJourneyErrorText } from "@/lib/sentriq/journey/errors"
 import { buildAcceptLink } from "@/lib/portal/invite-token"
+import { newIdempotencyKey } from "@/lib/sentriq/journey/api"
 
 /**
  * S29 — Platform invitations.
@@ -54,6 +55,8 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
   const [email, setEmail] = useState("")
   const [roleScope, setRoleScope] = useState("company_superadmin")
   const [saving, setSaving] = useState(false)
+  // One key per issue attempt: a retry after a failure reuses it, so a network retry cannot issue the invitation twice.
+  const [issueKey, setIssueKey] = useState(() => newIdempotencyKey())
   // The acceptance link is shown once, right after issue: the backend keeps only the hash of
   // the token, so it cannot be read back from the list afterwards. `links` keeps it for this
   // session so an operator can copy it again without re-issuing.
@@ -124,7 +127,14 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
           {invitations.filter((invitation) => invitation.status === "pending").length} {t("Pending Invitations")}
         </span>
         {canManage ? (
-          <button type="button" className="sq-btn-primary" onClick={() => setDialogOpen(true)}>
+          <button
+            type="button"
+            className="sq-btn-primary"
+            onClick={() => {
+              setIssueKey(newIdempotencyKey())
+              setDialogOpen(true)
+            }}
+          >
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t("Invite Superadmin")}
           </button>
@@ -274,7 +284,7 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                   setError(null)
                   try {
                     const invitation = await issuePlatformInvitation(
-                      { accessToken: ctx.accessToken },
+                      { accessToken: ctx.accessToken, idempotencyKey: issueKey },
                       { recipientName: recipientName.trim(), email: email.trim(), companyId, roleScope },
                     )
                     const token = invitation.acceptanceToken ?? ""
@@ -285,6 +295,7 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                     setIssued({ id: invitation.id, email: invitation.email, link })
                     setCopiedId(null)
                     setCopyFailedId(null)
+                    setIssueKey(newIdempotencyKey())
                     ctx.reload()
                     setDialogOpen(false)
                   } catch (cause) {
