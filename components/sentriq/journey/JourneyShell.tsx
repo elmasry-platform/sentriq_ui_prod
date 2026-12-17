@@ -7,6 +7,7 @@ import { Building2, ChevronDown, Globe2, Languages, LogOut, Menu, ShieldCheck, X
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
+import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
   getCompanyHomeDashboard,
@@ -150,6 +151,15 @@ function JourneyShellInner({
 
   const reload = useCallback(() => setTick((n) => n + 1), [])
 
+  /**
+   * A platform operator administers the portfolio and belongs to no company by design, so the
+   * envelope cannot describe them: it is read per company and there is none. Their persona is what
+   * opens the control plane, and it is the one thing the control plane needs.
+   */
+  const operator = isPlatformOperator(me)
+  const tenantlessHome = workspaceWithoutCompany(me)
+
+
   useEffect(() => {
     if (sessionLoading) return
     if (!session) {
@@ -235,16 +245,24 @@ function JourneyShellInner({
     setTenantMenuOpen(false)
   }, [pathname])
 
+  // An operator with no company is not stuck: the control plane is their workspace. Send them there
+  // once, after the identity has loaded, instead of leaving them on a company screen with no company.
+  useEffect(() => {
+    if (busy || !tenantlessHome || tenantId) return
+    if (workspace === "platform") return
+    window.location.assign(tenantlessHome)
+  }, [busy, tenantlessHome, tenantId, workspace])
+
   useEffect(() => {
     document.title = `${t(title)} · SENTRIQ`
   }, [t, title])
 
   const entry = useMemo(
     () => ({
-      platform: can(envelope, CAPABILITY.accessPlatformWorkspace).allowed,
+      platform: operator || can(envelope, CAPABILITY.accessPlatformWorkspace).allowed,
       company: can(envelope, CAPABILITY.accessCompanyWorkspace).allowed,
     }),
-    [envelope],
+    [envelope, operator],
   )
 
   const allowedHere = mayEnterWorkspace(workspace, entry)
@@ -300,7 +318,15 @@ function JourneyShellInner({
     )
   }
 
-  if (!tenantId) {
+  if (!tenantId && !(tenantlessHome && workspace === "platform")) {
+    if (tenantlessHome) {
+      // The effect above is already sending this operator to the control plane.
+      return (
+        <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+          <LoadingState label={t("Loading")} />
+        </div>
+      )
+    }
     // A signed-in account with no company is a workspace question, not a session failure.
     return (
       <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
