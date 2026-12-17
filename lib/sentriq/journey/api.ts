@@ -189,7 +189,13 @@ export const getMyCapabilities = (accessToken: string, tenantId?: string | null)
   // The route reads the tenant from a query parameter named tenantId (ParseUUIDPipe, 400 invalid_tenant_id without
   // it). Sending companyId answered 400 for every signed-in user, which the journey shell reports as a session it
   // could not load, on every screen.
-  journeyCall<CapabilityEnvelopeResponse>("/v1/me/capabilities", { accessToken, tenantId, query: { tenantId: tenantId ?? undefined } })
+  //
+  // A platform operator has no company to scope the question to and cannot hold a membership, so the platform
+  // workspace asks the tenantless route instead: /v1/me/capabilities could only ever refuse it, and every gated
+  // control in the platform workspace read as denied, including the invitation button.
+  tenantId
+    ? journeyCall<CapabilityEnvelopeResponse>("/v1/me/capabilities", { accessToken, tenantId, query: { tenantId } })
+    : journeyCall<CapabilityEnvelopeResponse>("/v1/me/platform-capabilities", { accessToken })
 
 /* ------------------------------------------------------- company workspace */
 
