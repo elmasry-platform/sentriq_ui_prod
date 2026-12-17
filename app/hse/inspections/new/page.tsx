@@ -59,13 +59,14 @@ function NewInspectionScreen({ ctx }: { ctx: JourneyContext }) {
     let active = true
     setLoading(true)
     Promise.all([
-      listForms({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { status: "published", limit: 100 } }),
+      // The route has no status filter (an unknown query parameter is a 400), so the published filter is applied here.
+      listForms({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
       listSites({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
       listPeople({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
     ])
       .then(([formPage, sitePage, peoplePage]) => {
         if (!active) return
-        setForms(formPage.items ?? [])
+        setForms((formPage.items ?? []).filter((form) => form.status === "published"))
         setSites(sitePage.items ?? [])
         setPeople(peoplePage.items ?? [])
         setInspectorId(ctx.me.personId)
