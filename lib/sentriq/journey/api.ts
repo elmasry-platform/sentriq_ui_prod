@@ -615,8 +615,16 @@ export const getLibraryTemplate = (id: string, options: JourneyCallOptions) => j
 /** Copy a starter template into the company library as an independent draft. */
 export const copyTemplateToCompany = (options: JourneyCallOptions, body: { templateId: string; titleEn?: string; titleAr?: string }) =>
   journeyCall<CompanyFormSummary>("/v1/forms/from-template", { ...options, method: "POST", body })
+/**
+ * GET /v1/forms reads the tenant from a query parameter (ParseUUIDPipe, 400 invalid_tenant_id without it), unlike the
+ * other lists, which read the X-Tenant-Id header. Sending only the header made this call answer 400, which is why the
+ * start-inspection screen could not load its published forms.
+ */
 export const listForms = (options: JourneyCallOptions) =>
-  journeyCall<Page<CompanyFormSummary> | CompanyFormSummary[]>("/v1/forms", options).then(asPage)
+  journeyCall<Page<CompanyFormSummary> | CompanyFormSummary[]>("/v1/forms", {
+    ...options,
+    query: { ...(options.query ?? {}), tenantId: options.tenantId ?? undefined },
+  }).then(asPage)
 export interface FormQuestion {
   id: string
   code: string
