@@ -145,7 +145,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
         <section className="sq-panel p-4">
           <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Recorded Inspection Responses")}</h3>
           <p className="mt-0.5 text-[11px] text-[var(--sq-ink-600)]">
-            {record.responses.length} {t("recorded items")}
+            {(record.responses ?? []).length} {t("recorded items")}
           </p>
           {sections.length === 0 ? (
             <p className="mt-2 text-xs text-[var(--sq-ink-600)]">{t("All checklist items passed standard verification for this historical cohort record.")}</p>
@@ -173,7 +173,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
                             {t("Flagged Observation:")} {response.flagNote}
                           </p>
                         ) : null}
-                        {response.evidence.length > 0 ? (
+                        {(response.evidence ?? []).length > 0 ? (
                           <ul className="mt-1 flex flex-wrap gap-1.5">
                             {response.evidence.map((item) => (
                               <li key={item.id} className="rounded-[3px] border border-[var(--sq-border)] px-1.5 py-0.5 text-[10px]">
@@ -192,7 +192,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
         </section>
       )}
 
-      {record.derivedFindingIds.length > 0 ? (
+      {(record.derivedFindingIds ?? []).length > 0 ? (
         <section className="sq-panel p-4">
           <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Findings derived")}</h3>
           <ul className="mt-1.5 flex flex-wrap gap-2">

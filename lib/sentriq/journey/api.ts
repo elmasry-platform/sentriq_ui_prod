@@ -854,7 +854,16 @@ export const listSupervisorNotes = (id: string, options: JourneyCallOptions) =>
   journeyCall<Page<{ id: string; authorName: string; createdAt: string; text: string }>>(`/v1/engagements/${encodeURIComponent(id)}/notes`, options)
 export const listInspections = (options: JourneyCallOptions) =>
   journeyCall<Page<InspectionSummary> | InspectionSummary[]>("/v1/inspections", options).then(asPage)
-export const getInspection = (id: string, options: JourneyCallOptions) => journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds: string[]; reviewNote: string | null }>(`/v1/inspections/${encodeURIComponent(id)}`, options)
+/**
+ * GET /v1/inspections/{id} answers the inspection row and its responses. It does not carry derivedFindingIds or
+ * reviewNote - the findings live on /v1/inspections/{id}/findings - so they are optional here and every screen must
+ * treat them as such. They were declared required, and the detail page crashed on the missing array.
+ */
+export const getInspection = (id: string, options: JourneyCallOptions) =>
+  journeyCall<InspectionSummary & { responses: unknown[]; derivedFindingIds?: string[]; reviewNote?: string | null }>(
+    `/v1/inspections/${encodeURIComponent(id)}`,
+    options,
+  )
 
 export interface InspectionResponse {
   questionId: string
