@@ -291,4 +291,11 @@ export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
   "Your access envelope is read-only for invitations.": "نطاق صلاحياتك للقراءة فقط في الدعوات.",
   "Your access envelope is read-only for structure.": "نطاق صلاحياتك للقراءة فقط في الهيكل التنظيمي.",
   "Your access envelope is read-only for tenants.": "نطاق صلاحياتك للقراءة فقط في الشركات.",
+  "Chronograph SLA Timer": "مؤقت اتفاقية مستوى الخدمة",
+  "Completed": "مكتمل",
+  "Facility telemetry": "قياس المنشأة",
+  "Overdue": "متأخر",
+  "SENTRIQ": "SENTRIQ",
+  "Site topology schematic": "مخطط طوبولوجيا المواقع",
+  "name@enterprise.com": "name@enterprise.com",
 }

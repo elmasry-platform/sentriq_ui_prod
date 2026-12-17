@@ -320,7 +320,7 @@ function EngagementDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="engagement-title"
-        className="w-full max-w-2xl rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-2xl rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="engagement-title" className="text-base font-semibold text-[var(--sq-ink-950)]">
@@ -451,7 +451,7 @@ function NotesDrawer({ ctx, engagement, onClose }: { ctx: JourneyContext; engage
         role="dialog"
         aria-modal="true"
         aria-label={t("Supervisor notes")}
-        className="ms-auto flex h-full w-full max-w-sm flex-col bg-white p-4 shadow-xl"
+        className="ms-auto flex h-full w-full max-w-sm flex-col bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">

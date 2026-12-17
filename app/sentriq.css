@@ -8,21 +8,106 @@
 @font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 
+/* ==========================================================================
+   SENTRIQ Elite Design Tokens — Obsidian Instrument × Warm Architectural Stone
+   Drop-in override for frontend/app/sentriq.css
+   ========================================================================== */
+
 :root {
-  --navy: #19262D; --navy-soft: #24363D; --blue: #D46A43; --blue-hover: #B85835;
-  --teal: #426D65; --page: #F3F1EA; --surface: #FBFAF6; --surface-muted: #EEECE5;
-  --border: #DCD9D0; --text: #19262D; --muted: #5F6A66; --success: #426D65;
-  --muted-strong: #5A6561; --accent-fill: #B4502B; --accent-fill-hover: #9E4524; --accent-text: #A84A27;
-  --warning: #C39A4B; --danger: #B84E48; --info: #426D65;
+  /* Obsidian Instrument Chrome */
+  --obsidian-rail: #0E1013;
+  --obsidian-deck-top: #171B22;
+  --obsidian-deck-bottom: #0E1014;
+  --obsidian-surface: #1B2028;
+  --obsidian-border: #2A303B;
+  --obsidian-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  /* Warm Architectural Stone Workspace */
+  --page: #F2EFE8;
+  --surface: #FAF8F4;
+  --surface-muted: #ECE8DF;
+  --border: #DDD7CA;
+
+  /* Typography Ink */
+  --text: #121417;
+  --muted: #4A4E57;
+  --muted-strong: #7A7E87;
+  --ink-on-dark: #FAF8F4;
+  --ink-on-dark-muted: #9AA0AC;
+
+  /* Surgical Signal Accents */
+  --navy: #0E1013;
+  --navy-soft: #1B2028;
+  --blue: #D9461F;
+  --blue-hover: #BD3B18;
+  --accent-fill: #D9461F;
+  --accent-fill-hover: #BD3B18;
+  --accent-text: #C43D19;
+  --vermilion-soft: #FCEAE4;
+
+  --success: #147A5E;
+  --teal: #147A5E;
+  --emerald-soft: #E4F4EE;
+  --warning: #C47D15;
+  --amber-soft: #FBF1DF;
+  --danger: #D9461F;
+  --info: #147A5E;
+
+  /* Fonts (uses self-hosted IBM Plex Sans + Arabic already in public/fonts) */
   --font-ui: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
-  font-family: var(--font-ui); color: var(--text); background: var(--page);
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Elevation */
+  --shadow-paper: 0 4px 14px rgba(18, 20, 23, 0.055);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--page);
 }
-html, body { background: var(--page); }
+
+/* Global Hygiene: remove all unstyled browser bullets & raw OS controls */
+nav ul, aside ul, .sidebar ul, .nav-list, .tree-list, ol.sentriq-ledger, ul.sentriq-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tabular-nums, [data-metric], .kpi-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Obsidian Command Deck Utility */
+.sentriq-command-deck {
+  background: linear-gradient(180deg, var(--obsidian-deck-top) 0%, var(--obsidian-deck-bottom) 100%);
+  color: var(--ink-on-dark);
+  border-bottom: 1px solid var(--obsidian-border);
+  box-shadow: var(--obsidian-bevel);
+}
+
+/* Warm Architectural Paper Card */
+.sentriq-paper-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-paper);
+}
+
+/* Architectural Dotted Studio Canvas */
+.sentriq-dot-canvas {
+  background-color: var(--page);
+  background-image: radial-gradient(rgba(18, 20, 23, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+html, body { background: var(--page); color: var(--text); }
 @media (max-width: 720px) { html { overflow-x: clip; } }
 body { font-family: var(--font-ui); }
-.is-rtl { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; }
-button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline-color: #D46A43; }
-::selection { background: #F0D8CC; color: #19262D; }
+.is-rtl, [dir="rtl"] { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline-color: #D9461F; }
+::selection { background: #FCEAE4; color: #121417; }
 .app-shell { background: var(--page); }
 .sidebar { background: #19262D; color: #C5CDC9; }
 .brand-mark { border-color: rgba(229,235,231,.22); border-radius: 7px; background: transparent; color: #FBFAF6; }

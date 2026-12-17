@@ -189,7 +189,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                                   : value === "allowed"
                                     ? "bg-[var(--sq-success-bg)] text-[var(--sq-success-ink)]"
                                     : "bg-[var(--sq-surface-subtle)] text-[var(--sq-ink-700)]"
-                                : "bg-white text-[var(--sq-ink-500)]"
+                                : "bg-[var(--sq-surface)] text-[var(--sq-ink-500)]"
                             }`}
                             onClick={() => {
                               if (value === "denied") setDenyFor(rule)
@@ -326,7 +326,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="deny-title"
-            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="deny-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

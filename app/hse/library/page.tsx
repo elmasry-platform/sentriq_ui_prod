@@ -76,7 +76,7 @@ function LibraryScreen({ ctx }: { ctx: JourneyContext }) {
 
       <input
         type="search"
-        className="w-72 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+        className="w-72 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
         placeholder={t("Search starter templates...")}
         aria-label={t("Search starter templates...")}
         value={query}
