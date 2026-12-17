@@ -11,9 +11,4 @@ counted here, because they are data rather than a string in this repository. The
 render instead: components/sentriq/journey/TechnicalLabel.tsx shows the technical key as the label
 and marks the element with data-name-source="key" when the Arabic name is missing.
 
-**2 distinct strings, across 1 files.**
-
-## app/hse/forms/page.tsx (2)
-
-- An English title is required.
-- The form code is assigned when the form is created.
+**0 distinct strings, across 0 files.**
