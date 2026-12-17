@@ -170,7 +170,13 @@ function JourneyShellInner({
     let active = true
     setBusy(true)
     setError(null)
-    Promise.all([getMe(session.accessToken), getMyTenants(session.accessToken)])
+    Promise.all([
+      getMe(session.accessToken),
+      // An account that belongs to no company is not a failure: the tenant list may come back empty or refused, and
+      // the platform workspace opens on the persona alone. Coupling the two here left `me` unset whenever the list was
+      // refused, so a platform operator had no identity for the shell to recognise and never reached the control plane.
+      getMyTenants(session.accessToken).catch(() => ({ items: [] as TenantChoice[] })),
+    ])
       .then(async ([meResult, tenantPage]) => {
         if (!active) return
         setMe(meResult)
