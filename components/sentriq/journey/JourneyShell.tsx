@@ -7,6 +7,7 @@ import { Building2, ChevronDown, Globe2, Languages, LogOut, Menu, ShieldCheck, X
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
+import { loadSessionFacts, readSessionFacts, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
 import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
 import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
@@ -172,8 +173,24 @@ function JourneyShellInner({
       return
     }
     let active = true
-    setBusy(true)
     setError(null)
+    // The identity and the company list are facts about this session, not about this screen: on a route change they are
+    // handed back from the session cache so the frame paints at once, and refreshed underneath. The first load of a
+    // session has nothing cached and waits, exactly as before.
+    const rememberedTenant = typeof window !== "undefined" ? window.sessionStorage.getItem(TENANT_STORAGE_KEY) : null
+    const cachedFacts = readSessionFacts(session.accessToken)
+    const pickTenant = (meResult: Me, list: TenantChoice[]) =>
+      (rememberedTenant && list.some((tenant) => tenant.id === rememberedTenant) ? rememberedTenant : null) ??
+      (meResult.companyId && list.some((tenant) => tenant.id === meResult.companyId) ? meResult.companyId : null) ??
+      list[0]?.id ??
+      null
+    if (cachedFacts) {
+      setMe(cachedFacts.me)
+      setTenants(cachedFacts.tenants)
+      setTenantId(pickTenant(cachedFacts.me, cachedFacts.tenants))
+    } else {
+      setBusy(true)
+    }
     Promise.all([
       getMe(session.accessToken),
       // An account that belongs to no company is not a failure: the tenant list may come back empty or refused, and
@@ -186,12 +203,8 @@ function JourneyShellInner({
         setMe(meResult)
         const list = tenantPage.items ?? []
         setTenants(list)
-        const remembered = typeof window !== "undefined" ? window.sessionStorage.getItem(TENANT_STORAGE_KEY) : null
-        const initial =
-          (remembered && list.some((tenant) => tenant.id === remembered) ? remembered : null) ??
-          (meResult.companyId && list.some((tenant) => tenant.id === meResult.companyId) ? meResult.companyId : null) ??
-          list[0]?.id ??
-          null
+        writeSessionFacts(session.accessToken, { me: meResult, tenants: list })
+        const initial = pickTenant(meResult, list)
         setTenantId(initial)
         const envelopeNow = await readCapabilities(session.accessToken, initial)
         if (!active) return
