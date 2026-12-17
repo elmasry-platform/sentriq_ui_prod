@@ -431,9 +431,9 @@ function FindingScreen({ ctx }: { ctx: JourneyContext }) {
 
                 <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 bg-[#0E1014]/88 px-4 py-2.5">
                   <div>
-                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#FAF8F4]">
+                    <p className="font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[#FAF8F4]!">
                       <span className="text-[#F0643F]">{finding.siteName ?? "FIELD ZONE"}</span>
-                      <span className="mx-1.5 text-white/40">·</span>
+                      <span className="mx-1.5 text-white!/40">·</span>
                       <Bdi>{activeEvidence?.fileName ?? `${finding.code}_OPTICAL_FRAME`}</Bdi>
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#B6BAC2]">
@@ -456,7 +456,7 @@ function FindingScreen({ ctx }: { ctx: JourneyContext }) {
                       onClick={() => setSelectedEvIdx(idx)}
                       className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         idx === selectedEvIdx
-                          ? "border-[#121519] bg-[#121519] text-[#FAF8F4]"
+                          ? "border-[#121519] bg-[#121519] text-[#FAF8F4]!"
                           : "border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] text-[var(--sq-ink-800)] hover:border-[#121519]"
                       }`}
                     >
@@ -609,7 +609,7 @@ function FindingScreen({ ctx }: { ctx: JourneyContext }) {
               </h3>
               <div className="mt-3 flex items-center justify-between gap-2.5">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-[#14171D] font-mono text-[11px] font-medium text-[#FAF8F4]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[5px] bg-[#14171D] font-mono text-[11px] font-medium text-[#FAF8F4]!">
                     {initialsOf(finding.ownerName)}
                   </span>
                   <div className="min-w-0">

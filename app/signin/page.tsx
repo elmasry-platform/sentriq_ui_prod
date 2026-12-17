@@ -197,7 +197,7 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
             <button
               type="submit"
               disabled={busy}
-              className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#14171D] px-4 text-[13.5px] font-medium text-[#FAF8F4] transition-colors hover:bg-[#1F242D] disabled:opacity-60"
+              className="flex h-[46px] w-full items-center justify-center gap-2 rounded-[4px] bg-[#14171D] px-4 text-[13.5px] font-medium text-[#FAF8F4]! transition-colors hover:bg-[#1F242D] disabled:opacity-60"
             >
               {busy ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : null}
               <span>{busy ? tt("login.working") : rtl ? "المتابعة" : "Continue"}</span>
@@ -264,7 +264,7 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
         />
 
         {/* Grounded Site Status Card */}
-        <div className="absolute bottom-7 start-7 z-10 w-[308px] overflow-hidden rounded-[4px] bg-[#1C1C1B]/92 text-[#FAF8F4] shadow-[0_14px_34px_rgba(0,0,0,0.28)] ring-1 ring-white/10">
+        <div className="absolute bottom-7 start-7 z-10 w-[308px] overflow-hidden rounded-[4px] bg-[#1C1C1B]/92 text-[#FAF8F4]! shadow-[0_14px_34px_rgba(0,0,0,0.28)] ring-1 ring-white/10">
           <div className="h-[3px] w-full bg-[#D9461F]" aria-hidden="true" />
           <div className="px-4 py-3.5">
             <p
@@ -278,7 +278,7 @@ function LoginCard({ lang, onToggle }: { lang: "en" | "ar"; onToggle: () => void
                 ? "المصنع الرئيسي للموقع الشمالي · NSM-01"
                 : "NORTH SITE MAIN PLANT · NSM-01"}
             </p>
-            <div className="mt-1.5 flex items-center gap-2 text-[13.5px] font-medium text-[#FAF8F4] sq-tabular">
+            <div className="mt-1.5 flex items-center gap-2 text-[13.5px] font-medium text-[#FAF8F4]! sq-tabular">
               <span className="h-2 w-2 shrink-0 rounded-full bg-[#22C58B]" aria-hidden="true" />
               <span>
                 {rtl
