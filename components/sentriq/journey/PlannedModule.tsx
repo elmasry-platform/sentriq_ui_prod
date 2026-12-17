@@ -28,19 +28,19 @@ export function PlannedModule({
 }) {
   const t = useJourneyT()
   return (
-    <section className="sq-panel border-s-[3px] border-s-[var(--sq-border-strong)] p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--sq-coral-700)]">{t(priorityLine)}</p>
-      <h2 className="mt-1 flex items-center gap-2 text-lg font-semibold text-[var(--sq-ink-950)]">
-        <ShieldAlert className="h-5 w-5 text-[var(--sq-ink-600)]" aria-hidden="true" />
+    <section className="sq-panel border-s-[3px] border-s-[#C9C1B2] p-6">
+      <p className="sq-kicker text-[#B53717]">{t(priorityLine)}</p>
+      <h2 className="mt-1.5 flex items-center gap-2 text-[17px] font-semibold text-[#14171D]">
+        <ShieldAlert className="h-4.5 w-4.5 text-[#5B564D]" aria-hidden="true" />
         {t(title)}
       </h2>
-      <p className="mt-1 text-sm text-[var(--sq-ink-700)]">{t(summary)}</p>
+      <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-[#5B564D]">{t(summary)}</p>
 
-      <div className="mt-4 rounded-[6px] border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-surface-subtle)] p-4">
-        <p className="text-sm font-semibold text-[var(--sq-ink-900)]">{t(panelTitle)}</p>
-        <p className="mt-1 text-xs text-[var(--sq-ink-600)]">{t(panelBody)}</p>
-        <p className="mt-2 text-xs font-semibold text-[var(--sq-ink-700)]">{t(phaseLine)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-5 rounded-[6px] border border-dashed border-[#C9C1B2] bg-[#F5F2EB] p-4">
+        <p className="text-[14px] font-semibold text-[#14171D]">{t(panelTitle)}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#5B564D]">{t(panelBody)}</p>
+        <p className="mt-2.5 text-[12px] font-medium text-[#3D424D]">{t(phaseLine)}</p>
+        <div className="mt-3.5 flex flex-wrap gap-2">
           {disabledActions.map((action) => (
             <button key={action} type="button" className="sq-btn-secondary" disabled aria-disabled="true">
               {t(action)}
@@ -49,7 +49,10 @@ export function PlannedModule({
         </div>
       </div>
 
-      <Link href="/hse/overview" className="mt-4 inline-block text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
+      <Link
+        href="/hse/overview"
+        className="mt-5 inline-block text-[13px] font-medium text-[#14171D] underline decoration-[#C9C1B2] underline-offset-4 transition-colors hover:text-[#B53717] hover:decoration-[#B53717]"
+      >
         {t("Back to HSE Overview")}
       </Link>
     </section>

@@ -72,7 +72,7 @@ function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <input
           type="search"
-          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search people...")}
           aria-label={t("Search people...")}
           value={query}
@@ -163,7 +163,7 @@ function ProfileDrawer({ ctx, person, onClose }: { ctx: JourneyContext; person: 
         role="dialog"
         aria-modal="true"
         aria-label={person.name}
-        className="ms-auto h-full w-full max-w-sm overflow-y-auto bg-white p-4 shadow-xl"
+        className="ms-auto h-full w-full max-w-sm overflow-y-auto bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
@@ -234,7 +234,7 @@ function AddPersonDialog({ ctx, sites, onClose }: { ctx: JourneyContext; sites: 
         role="dialog"
         aria-modal="true"
         aria-labelledby="person-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="person-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

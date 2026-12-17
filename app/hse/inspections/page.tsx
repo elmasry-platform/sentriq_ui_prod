@@ -130,7 +130,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label={t("Inspections Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-white p-1">
+          <div role="tablist" aria-label={t("Inspections Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-1">
             {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
               <button
                 key={key}
@@ -150,7 +150,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
           </div>
           <input
             type="search"
-            className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             placeholder={t("Search ID, title, inspector...")}
             aria-label={t("Search ID, title, inspector...")}
             value={query}
@@ -160,7 +160,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
             }}
           />
           <select
-            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             aria-label={t("All sites")}
             value={siteId}
             onChange={(event) => {

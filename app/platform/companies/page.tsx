@@ -70,7 +70,7 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <input
           type="search"
-          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search companies...")}
           aria-label={t("Search companies...")}
           value={query}
@@ -227,7 +227,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-labelledby="provision-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="provision-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

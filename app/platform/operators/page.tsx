@@ -150,7 +150,7 @@ function OperatorsScreen({ ctx }: { ctx: JourneyContext }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="subowner-title"
-            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="subowner-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

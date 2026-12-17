@@ -235,7 +235,7 @@ function UnitDialog({ ctx, form, sites, onClose }: { ctx: JourneyContext; form: 
         role="dialog"
         aria-modal="true"
         aria-labelledby="unit-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="unit-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

@@ -3,7 +3,16 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
-import { Building2, ChevronDown, Globe2, Languages, LogOut, Menu, ShieldCheck, X } from "lucide-react"
+import {
+  Building2,
+  ChevronDown,
+  Globe2,
+  LogOut,
+  Menu,
+  Shield,
+  ShieldCheck,
+  X,
+} from "lucide-react"
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
@@ -76,12 +85,26 @@ function initialsOf(name: string, email: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
 }
 
-/**
- * Read the capability envelope for a tenant, tolerating the one case that is not a
- * failure: a signed-in account that belongs to no company yet. The route needs a
- * tenant, so asking it without one answers 400, and the shell used to turn that into
- * "We could not load your session" for a session that is perfectly good.
- */
+function SentriqHexMark({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true" className="shrink-0">
+      <path
+        d="M16 2.2L28.2 9.2V22.8L16 29.8L3.8 22.8V9.2L16 2.2Z"
+        fill="#D9461F"
+        stroke="#EE5F39"
+        strokeWidth="0.8"
+      />
+      <path
+        d="M21.2 11.2H13.4C11.9 11.2 10.8 12.2 10.8 13.5C10.8 14.9 11.9 15.8 13.4 15.8H18.6C20.1 15.8 21.2 16.8 21.2 18.2C21.2 19.6 20.1 20.8 18.6 20.8H10.8"
+        stroke="#FAF8F4"
+        strokeWidth="2.4"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+    </svg>
+  )
+}
+
 async function readCapabilities(accessToken: string, tenantId: string | null): Promise<CapabilityEnvelope> {
   try {
     const caps = await cachedCapabilities(accessToken, tenantId)
@@ -95,26 +118,37 @@ async function readCapabilities(accessToken: string, tenantId: string | null): P
 }
 
 /**
- * The journey's shell: one product frame for all three workspaces.
- *
- * It differs from the portal shell on purpose. Navigation is derived from the
- * URL prefix, the platform and company workspaces are guarded by capability
- * while HSE is open to every persona, and there is no persona switcher, review
- * banner or watermark anywhere in this chrome (acceptance criterion 13).
+ * The journey's shell: Unified Industrial Editorial Architecture
+ * (Slim Obsidian Utility Rail + Calm Warm Ivory Sidebar + Architectural Paper Top Bar)
+ * across all three workspaces, preserving 100% of capability guards, tenant isolation, and EN/AR RTL behavior.
  */
 export function JourneyShell({
   title,
   subtitle,
+  hidePageHeading = false,
+  fullBleed = false,
+  calmChrome: _calmChrome = true,
   children,
 }: {
   title: string
   subtitle?: string
+  hidePageHeading?: boolean
+  fullBleed?: boolean
+  calmChrome?: boolean
   children: (ctx: JourneyContext) => ReactNode
 }) {
+  void _calmChrome
   const [lang, changeLang] = useJourneyLanguage()
   return (
     <JourneyLangProvider lang={lang}>
-      <JourneyShellInner title={title} subtitle={subtitle} lang={lang} onLangChange={changeLang}>
+      <JourneyShellInner
+        title={title}
+        subtitle={subtitle}
+        hidePageHeading={hidePageHeading}
+        fullBleed={fullBleed}
+        lang={lang}
+        onLangChange={changeLang}
+      >
         {children}
       </JourneyShellInner>
     </JourneyLangProvider>
@@ -124,12 +158,16 @@ export function JourneyShell({
 function JourneyShellInner({
   title,
   subtitle,
+  hidePageHeading,
+  fullBleed,
   lang,
   onLangChange,
   children,
 }: {
   title: string
   subtitle?: string
+  hidePageHeading: boolean
+  fullBleed: boolean
   lang: "en" | "ar"
   onLangChange: (next: "en" | "ar") => void
   children: (ctx: JourneyContext) => ReactNode
@@ -150,20 +188,13 @@ function JourneyShellInner({
   const [navOpen, setNavOpen] = useState(false)
   const [tenantMenuOpen, setTenantMenuOpen] = useState(false)
 
-  // An explicit retry is the one case that must go back to the server: the shared read is dropped first.
   const reload = useCallback(() => {
     forgetCapabilities()
     setTick((n) => n + 1)
   }, [])
 
-  /**
-   * A platform operator administers the portfolio and belongs to no company by design, so the
-   * envelope cannot describe them: it is read per company and there is none. Their persona is what
-   * opens the control plane, and it is the one thing the control plane needs.
-   */
   const operator = isPlatformOperator(me)
   const tenantlessHome = workspaceWithoutCompany(me)
-
 
   useEffect(() => {
     if (sessionLoading) return
@@ -209,9 +240,6 @@ function JourneyShellInner({
     }
     Promise.all([
       getMe(session.accessToken),
-      // An account that belongs to no company is not a failure: the tenant list may come back empty or refused, and
-      // the platform workspace opens on the persona alone. Coupling the two here left `me` unset whenever the list was
-      // refused, so a platform operator had no identity for the shell to recognise and never reached the control plane.
       getMyTenants(session.accessToken).catch(() => ({ items: [] as TenantChoice[] })),
     ])
       .then(async ([meResult, tenantPage]) => {
@@ -232,8 +260,6 @@ function JourneyShellInner({
           window.location.assign("/signin")
           return
         }
-        // Keep the code, not the prose: a blocked or unreachable request must not be reported
-        // as a session failure, and the render below is where that distinction is made.
         setError(cause instanceof JourneyApiError ? cause.code : "identity_unavailable")
       })
       .finally(() => {
@@ -244,8 +270,6 @@ function JourneyShellInner({
     }
   }, [session, sessionLoading, tick])
 
-  // One company date for the whole journey. The dashboard is the payload that carries it,
-  // computed in the company's timezone; a failure leaves it null rather than guessing.
   useEffect(() => {
     if (!session || !tenantId) {
       setAsOfDate(null)
@@ -271,7 +295,6 @@ function JourneyShellInner({
       })
       .catch(() => {
         if (!active) return
-        // A capability read that fails is a closed door, never an open one.
         setEnvelope({ items: [] })
       })
     return () => {
@@ -284,8 +307,6 @@ function JourneyShellInner({
     setTenantMenuOpen(false)
   }, [pathname])
 
-  // An operator with no company is not stuck: the control plane is their workspace. Send them there
-  // once, after the identity has loaded, instead of leaving them on a company screen with no company.
   useEffect(() => {
     if (busy || !tenantlessHome || tenantId) return
     if (workspace === "platform") return
@@ -310,27 +331,23 @@ function JourneyShellInner({
 
   if (sessionLoading || busy) {
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <LoadingState label={t("Loading")} />
       </div>
     )
   }
 
   if (!session) {
-    // The effect above is already sending this browser to /signin. Say nothing about the
-    // session: "We could not load your session" is for a real failure, not for a visitor.
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <LoadingState label={t("Loading")} />
       </div>
     )
   }
 
   if (error === "capability_denied") {
-    // The envelope refused this company outright: the account is not a member. That is not a
-    // session problem and must not be reported as one.
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <PermissionDenied
           title={t("This company is not open to your account")}
           reason={t("Your account is not a member of this company. Open a company you belong to, or ask an administrator for an invitation.")}
@@ -342,12 +359,9 @@ function JourneyShellInner({
   }
 
   if (error || !me) {
-    // A request the browser could not deliver (a blocked origin, no connection, a timeout) is not
-    // a session problem, and telling someone their session failed sends them to sign in again for
-    // nothing. Each failure gets its own words.
     const unreachable = error === "request_offline" || error === "request_timeout"
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <ErrorState
           title={t(unreachable ? "We could not reach the server" : "We could not load your session")}
           onRetry={reload}
@@ -359,16 +373,14 @@ function JourneyShellInner({
 
   if (!tenantId && !(tenantlessHome && workspace === "platform")) {
     if (tenantlessHome) {
-      // The effect above is already sending this operator to the control plane.
       return (
-        <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+        <div className="min-h-screen bg-[#F2EFE8] p-6">
           <LoadingState label={t("Loading")} />
         </div>
       )
     }
-    // A signed-in account with no company is a workspace question, not a session failure.
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <PermissionDenied
           title={t("No workspace to open yet")}
           reason={t("Your account is not a member of a company yet. Open the platform workspace if you administer it, or ask an administrator for an invitation.")}
@@ -381,7 +393,7 @@ function JourneyShellInner({
 
   if (!allowedHere) {
     return (
-      <div className="min-h-screen bg-[var(--sq-canvas)] p-6">
+      <div className="min-h-screen bg-[#F2EFE8] p-6">
         <PermissionDenied
           title={t("This workspace is not open to your role")}
           reason={t("Your access envelope does not include this workspace.")}
@@ -405,181 +417,341 @@ function JourneyShellInner({
     reload,
   }
 
-  return (
-    <div className="min-h-screen bg-[var(--sq-canvas)] text-[var(--sq-ink-900)]" dir={lang === "ar" ? "rtl" : "ltr"}>
-      <header className="sticky top-0 z-30 bg-[var(--sq-navy-900)] text-white">
-        <div className="flex h-14 items-center gap-3 px-3 sm:px-4">
-          <button
-            type="button"
-            className="rounded p-1.5 hover:bg-white/10 lg:hidden"
-            style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }}
-            aria-label={t("Toggle navigation menu")}
-            aria-expanded={navOpen}
-            onClick={() => setNavOpen((open) => !open)}
-          >
-            {navOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+  const workspaceSubtitle =
+    workspace === "platform"
+      ? lang === "ar"
+        ? "مستوى المنصة العالمية"
+        : "GLOBAL SAAS PLANE"
+      : workspace === "company"
+        ? lang === "ar"
+          ? "حوكمة المنشأة"
+          : "COMPANY GOVERNANCE"
+        : lang === "ar"
+          ? "السلامة الصناعية"
+          : "INDUSTRIAL QHSE"
 
-          <Link href={WORKSPACE_HOME[workspace]} className="flex items-center gap-2">
-            <span className="grid h-6 w-6 place-items-center rounded-[3px] bg-[var(--sq-coral-600)] text-[11px] font-bold">S</span>
-            <span className="text-sm font-semibold tracking-wide">SENTRIQ</span>
-          </Link>
+  const WORKSPACE_ICONS: Record<Workspace, typeof Globe2> = {
+    platform: Globe2,
+    company: Building2,
+    hse: Shield,
+  }
 
-          <nav aria-label={t("Workspace switcher")} className="ms-2 hidden items-center gap-1 rounded-[6px] bg-white/10 p-1 sm:flex">
-            {(["platform", "company", "hse"] as Workspace[]).map((target) => {
-              const enterable = mayEnterWorkspace(target, entry)
-              const active = workspace === target
-              if (!enterable) return null
-              return (
-                <Link
-                  key={target}
-                  href={WORKSPACE_HOME[target]}
-                  aria-current={active ? "page" : undefined}
-                  className="rounded-[4px] px-2.5 py-1 text-xs font-semibold"
-                  style={active ? { backgroundColor: "#ffffff", color: "#142234" } : { color: "rgba(255,255,255,0.85)" }}
-                >
-                  {t(WORKSPACE_LABELS[target])}
-                </Link>
-              )
-            })}
-          </nav>
+  const utilityRail = (
+    <div className="flex h-full w-[56px] shrink-0 flex-col items-center justify-between border-e border-[#1E232B] bg-[#0E1013] py-3.5 text-[#94A3B8]">
+      <div className="flex w-full flex-col items-center gap-4">
+        <Link
+          href={WORKSPACE_HOME[workspace]}
+          title="SENTRIQ"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] transition-opacity hover:opacity-90"
+        >
+          <SentriqHexMark size={26} />
+        </Link>
 
-          <div className="ms-auto flex shrink-0 items-center gap-2">
-            <div className="relative">
-              <button
-                type="button"
-                className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs hover:bg-white/10"
-              style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.92)" }}
-                aria-haspopup="listbox"
-                aria-expanded={tenantMenuOpen}
-                aria-label={t("Active tenant company")}
-                onClick={() => setTenantMenuOpen((open) => !open)}
-                disabled={tenants.length === 0}
+        <div className="h-px w-6 bg-[#1F242D]" aria-hidden="true" />
+
+        <nav aria-label={t("Workspace switcher")} className="flex w-full flex-col items-center gap-1.5">
+          {(["platform", "company", "hse"] as Workspace[]).map((target) => {
+            const enterable = mayEnterWorkspace(target, entry)
+            if (!enterable) return null
+            const active = workspace === target
+            const Icon = WORKSPACE_ICONS[target]
+            return (
+              <Link
+                key={target}
+                href={WORKSPACE_HOME[target]}
+                aria-current={active ? "page" : undefined}
+                title={t(WORKSPACE_LABELS[target])}
+                aria-label={t(WORKSPACE_LABELS[target])}
+                className={`relative flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors ${
+                  active
+                    ? "bg-[#1B2028] text-[#FAF8F4]"
+                    : "text-[#8C95A6] hover:bg-[#161A20] hover:text-[#E5E7EB]"
+                }`}
               >
-                <Building2 className="h-4 w-4" aria-hidden="true" />
-                <span className="max-w-[9rem] truncate">{tenant ? (lang === "ar" && tenant.nameAr ? tenant.nameAr : tenant.name) : t("No company")}</span>
-                {tenant ? (
-                  <bdi dir="ltr" className="font-mono text-[11px] text-white/70">
-                    {tenant.code}
-                  </bdi>
+                {active ? (
+                  <span
+                    className="absolute start-0 top-1.5 bottom-1.5 w-[2px] rounded-e-sm bg-[#D9461F]"
+                    aria-hidden="true"
+                  />
                 ) : null}
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-              {tenantMenuOpen && tenants.length > 0 ? (
-                <ul role="listbox" className="absolute end-0 z-40 mt-1 w-64 overflow-hidden rounded-[6px] border border-[var(--sq-border)] bg-white py-1 text-[var(--sq-ink-900)] shadow-lg">
-                  {tenants.map((row) => (
-                    <li key={row.id} role="option" aria-selected={row.id === tenantId}>
-                      <button
-                        type="button"
-                        className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm hover:bg-[var(--sq-surface-subtle)] ${row.id === tenantId ? "font-semibold" : ""}`}
-                        onClick={() => {
-                          setTenantId(row.id)
-                          setTenantMenuOpen(false)
-                        }}
-                      >
-                        <span className="truncate">{row.name}</span>
-                        <bdi dir="ltr" className="font-mono text-[11px] text-[var(--sq-ink-600)]">
-                          {row.code}
-                        </bdi>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+                <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
+              </Link>
+            )
+          })}
+        </nav>
+      </div>
 
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-[6px] px-2 py-1 text-xs hover:bg-white/10"
-              style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.92)" }}
-              onClick={() => onLangChange(lang === "en" ? "ar" : "en")}
-              aria-label={lang === "en" ? "العربية" : "English"}
-            >
-              <Languages className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden md:inline">{lang === "en" ? "العربية" : "English"}</span>
-            </button>
+      <div className="flex flex-col items-center gap-2">
+        <Link
+          href="/signin"
+          aria-label={t("Sign out")}
+          title={t("Sign out")}
+          className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[#8C95A6] transition-colors hover:bg-[#161A20] hover:text-[#FAF8F4]"
+        >
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+        </Link>
 
-            <div className="flex items-center gap-1.5 rounded-full bg-white/10 px-1.5 py-1">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-[10px] font-bold text-[var(--sq-navy-900)]">
-                {initialsOf(me.name, me.email)}
-              </span>
-              <span className="hidden max-w-[8rem] truncate text-xs sm:inline">{lang === "ar" && me.nameAr ? me.nameAr : me.name}</span>
-            </div>
-
-            <Link href="/signin" className="rounded p-1.5 hover:bg-white/10" style={{ backgroundColor: "transparent", color: "rgba(255,255,255,0.8)" }} aria-label={t("Sign out")}>
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+        <div
+          title={lang === "ar" && me.nameAr ? me.nameAr : me.name}
+          className="grid h-8 w-8 place-items-center rounded-full border border-[#2A303B] bg-[#161A20] font-mono text-[11px] font-medium text-[#FAF8F4]"
+        >
+          {initialsOf(me.name, me.email)}
         </div>
+      </div>
+    </div>
+  )
 
-        {workspace !== "platform" && tenant ? (
-          <div className="flex items-center gap-2 border-t border-white/10 px-4 py-1.5 text-[11px] text-white/75 sm:hidden">
-            <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t("Active isolated tenant context")}</span>
-            <bdi dir="ltr" className="font-mono">
-              {tenant.code}
-            </bdi>
+  const contextualSidebar = (
+    <div className="flex h-full w-[216px] shrink-0 flex-col border-e border-[#DDD7CA] bg-[#F5F2EB] text-[#14171D]">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#DDD7CA] px-4">
+        <div className="min-w-0">
+          <bdi dir="ltr" className="block text-[13.5px] font-semibold tracking-[0.14em] text-[#14171D]">
+            SENTRIQ
+          </bdi>
+          <p
+            className={`mt-0.5 truncate text-[#7A756A] ${
+              lang === "ar"
+                ? "text-[11px] font-normal"
+                : "font-mono text-[10px] font-normal uppercase tracking-[0.09em]"
+            }`}
+          >
+            {workspaceSubtitle}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setNavOpen(false)}
+          aria-label={t("Toggle navigation menu")}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-[#5B564D] hover:bg-[#ECE8DF] lg:hidden"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <nav aria-label={t("Primary")} className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+        {groups.map((group) => (
+          <div key={group.title} className="space-y-1">
+            <p
+              className={`px-2.5 pb-1 text-[#7A756A] ${
+                lang === "ar"
+                  ? "text-[11.5px] font-medium"
+                  : "text-[11px] font-medium uppercase tracking-[0.07em]"
+              }`}
+            >
+              {t(group.title)}
+            </p>
+            <ul className="m-0 list-none space-y-0.5 p-0">
+              {group.items.map((item) => {
+                const active = pathname === item.route || pathname.startsWith(`${item.route}/`)
+                return (
+                  <li key={item.route} className="m-0 list-none p-0">
+                    <Link
+                      href={item.route}
+                      aria-current={active ? "page" : undefined}
+                      className={`relative flex min-h-[34px] items-center justify-between gap-2 rounded-[5px] px-2.5 py-1.5 text-[13.5px] transition-colors ${
+                        active
+                          ? "bg-[#ECE8DF] font-semibold text-[#14171D]"
+                          : item.chip
+                            ? "font-normal text-[#7A756A] hover:bg-[#ECE8DF]/65 hover:text-[#14171D]"
+                            : "font-normal text-[#3D424D] hover:bg-[#ECE8DF]/65 hover:text-[#14171D]"
+                      }`}
+                    >
+                      {active ? (
+                        <span
+                          className="absolute start-0 top-1.5 bottom-1.5 w-[2px] rounded-e-sm bg-[#D9461F]"
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                      <span className="truncate">{t(item.label)}</span>
+                      {item.chip ? (
+                        <span className="shrink-0 text-[11px] font-normal text-[#7A756A]">
+                          {t(item.chip)}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        ))}
+
+        {workspace === "platform" ? (
+          <div className="rounded-[6px] border border-[#DDD7CA] bg-[#FAF8F4] p-3">
+            <p className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#14171D]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#147A5E]" aria-hidden="true" />
+              <span>{t(TENANT_BOUNDARY_NOTE)}</span>
+            </p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-[#5B564D]">
+              {t("Platform Administration governs tenant provisioning and entitlements separately from daily company HSE operations.")}
+            </p>
           </div>
         ) : null}
-      </header>
+      </nav>
 
-      <div className="mx-auto flex w-full max-w-[1500px] items-start gap-0">
-        <aside
-          className={`${navOpen ? "block" : "hidden"} w-full shrink-0 border-e border-[var(--sq-border)] bg-white lg:block lg:w-[248px]`}
-        >
-          <nav aria-label={t("Primary")} className="px-2 py-3">
-            {groups.map((group) => (
-              <div key={group.title} className="mb-4">
-                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--sq-ink-600)]">
-                  {t(group.title)}
-                </p>
-                <ul className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const active = pathname === item.route || pathname.startsWith(`${item.route}/`)
-                    return (
-                      <li key={item.route}>
-                        <Link
-                          href={item.route}
-                          aria-current={active ? "page" : undefined}
-                          className={`flex items-center justify-between gap-2 rounded-[5px] px-2 py-1.5 text-sm ${
-                            active
-                              ? "bg-[var(--sq-blue-50)] font-semibold text-[var(--sq-blue-700)]"
-                              : "text-[var(--sq-ink-900)] hover:bg-[var(--sq-surface-subtle)]"
-                          }`}
-                        >
-                          <span className="truncate">{t(item.label)}</span>
-                          {item.chip ? (
-                            <span className="rounded-[3px] border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-1 text-[10px] font-semibold text-[var(--sq-ink-600)]">
-                              {t(item.chip)}
-                            </span>
-                          ) : null}
-                        </Link>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            ))}
+      <div className="border-t border-[#DDD7CA] px-4 py-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#147A5E]" aria-hidden="true" />
+          <span
+            className={`truncate text-[#5B564D] ${
+              lang === "ar"
+                ? "text-[11.5px] font-medium"
+                : "font-mono text-[10.5px] font-medium uppercase tracking-[0.04em]"
+            }`}
+          >
+            {workspace === "platform"
+              ? lang === "ar"
+                ? "عزل RLS نشط"
+                : "RLS ISOLATION: ACTIVE"
+              : tenant
+                ? `${tenant.code} · RLS`
+                : "SYSTEM NOMINAL"}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
 
-            {workspace === "platform" ? (
-              <div className="mx-2 mt-4 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] p-2">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--sq-ink-700)]">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t(TENANT_BOUNDARY_NOTE)}
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-[var(--sq-ink-600)]">
-                  {t("Platform Administration governs tenant provisioning and entitlements separately from daily company HSE operations.")}
-                </p>
-              </div>
-            ) : null}
-          </nav>
-        </aside>
+  return (
+    <div
+      className={`flex min-h-screen bg-[#F2EFE8] text-[#14171D] ${lang === "ar" ? "is-rtl" : ""}`}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+    >
+      {/* Desktop Dual-Rail Sidebar */}
+      <aside className="hidden shrink-0 lg:block">
+        <div className="sticky top-0 flex h-screen">
+          {utilityRail}
+          {contextualSidebar}
+        </div>
+      </aside>
 
-        <main className="min-w-0 flex-1 px-3 py-4 sm:px-5 sm:py-6">
-          <div className="mb-4">
-            <h1 className="text-xl font-semibold text-[var(--sq-ink-950)]">{t(title)}</h1>
-            {subtitle ? <p className="mt-1 text-sm text-[var(--sq-ink-600)]">{t(subtitle)}</p> : null}
+      {/* Mobile Drawer */}
+      {navOpen ? (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label={t("Primary")}>
+          <div className="flex shrink-0 shadow-xl">
+            {utilityRail}
+            {contextualSidebar}
           </div>
+          <button
+            type="button"
+            className="flex-1 bg-[#0E1013]/55"
+            aria-label={t("Toggle navigation menu")}
+            onClick={() => setNavOpen(false)}
+          />
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Unified Architectural Paper Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[#DDD7CA] bg-[#EFECE5] text-[#14171D]">
+          <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-[#D4CEBF] bg-[#FAF8F4] text-[#14171D] hover:bg-[#E7E2D7] lg:hidden"
+              aria-label={t("Toggle navigation menu")}
+              aria-expanded={navOpen}
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              {navOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
+              <span className="truncate font-normal text-[#7A756A]">
+                {t(WORKSPACE_LABELS[workspace])}
+              </span>
+              <span className="text-[#B8B0A0]">/</span>
+              <span className="truncate font-medium text-[#14171D]">
+                {t(title)}
+              </span>
+            </div>
+
+            <div className="ms-auto flex shrink-0 items-center gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-[#DDD7CA] bg-[#FAF8F4] px-2.5 text-[12.5px] font-medium text-[#14171D] transition-colors hover:border-[#B9B1A1] disabled:opacity-60"
+                  aria-haspopup="listbox"
+                  aria-expanded={tenantMenuOpen}
+                  aria-label={t("Active tenant company")}
+                  onClick={() => setTenantMenuOpen((open) => !open)}
+                  disabled={tenants.length === 0}
+                >
+                  <Building2 className="h-3.5 w-3.5 text-[#7A756A]" aria-hidden="true" />
+                  <span className="max-w-[9rem] truncate">
+                    {tenant ? (lang === "ar" && tenant.nameAr ? tenant.nameAr : tenant.name) : t("No company")}
+                  </span>
+                  {tenant ? (
+                    <bdi dir="ltr" className="font-mono text-[11px] text-[#7A756A]">
+                      {tenant.code}
+                    </bdi>
+                  ) : null}
+                  <ChevronDown className="h-3.5 w-3.5 text-[#7A756A]" aria-hidden="true" />
+                </button>
+                {tenantMenuOpen && tenants.length > 0 ? (
+                  <ul
+                    role="listbox"
+                    className="absolute end-0 z-40 m-0 mt-1.5 w-64 list-none overflow-hidden rounded-[6px] border border-[#C9C1B2] bg-[#FAF8F4] p-1 text-[#14171D] shadow-md"
+                  >
+                    {tenants.map((row) => (
+                      <li key={row.id} role="option" aria-selected={row.id === tenantId} className="m-0 list-none p-0">
+                        <button
+                          type="button"
+                          className={`flex w-full items-center justify-between gap-2 rounded-[5px] px-2.5 py-2 text-start text-[13px] transition-colors hover:bg-[#ECE8DF] ${
+                            row.id === tenantId ? "bg-[#ECE8DF] font-semibold text-[#14171D]" : "text-[#3D424D]"
+                          }`}
+                          onClick={() => {
+                            setTenantId(row.id)
+                            setTenantMenuOpen(false)
+                          }}
+                        >
+                          <span className="truncate">{lang === "ar" && row.nameAr ? row.nameAr : row.name}</span>
+                          <bdi dir="ltr" className="font-mono text-[11px] text-[#7A756A]">
+                            {row.code}
+                          </bdi>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                className="inline-flex h-8 items-center rounded-[5px] px-2.5 text-[13px] font-medium text-[#14171D] transition-colors hover:bg-[#E5E0D5]"
+                onClick={() => onLangChange(lang === "en" ? "ar" : "en")}
+                aria-label={lang === "en" ? "العربية" : "English"}
+              >
+                <span>{lang === "en" ? "العربية" : "English"}</span>
+              </button>
+            </div>
+          </div>
+
+          {workspace !== "platform" && tenant ? (
+            <div className="flex items-center gap-2 border-t border-[#DDD7CA] px-4 py-1.5 text-[11.5px] text-[#7A756A] sm:hidden">
+              <Globe2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t("Active isolated tenant context")}</span>
+              <bdi dir="ltr" className="font-mono">
+                {tenant.code}
+              </bdi>
+            </div>
+          ) : null}
+        </header>
+
+        <main
+          className={
+            fullBleed
+              ? "w-full min-w-0 flex-1"
+              : "mx-auto w-full min-w-0 max-w-[1380px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7"
+          }
+        >
+          {!hidePageHeading ? (
+            <div className="mb-6 border-b border-[#DDD7CA] pb-4">
+              <h1 className="text-[24px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#14171D]">
+                {t(title)}
+              </h1>
+              {subtitle ? <p className="mt-1 text-[13.5px] leading-[1.55] text-[#5B564D]">{t(subtitle)}</p> : null}
+            </div>
+          ) : null}
           {children(context)}
         </main>
       </div>
