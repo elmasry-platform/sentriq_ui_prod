@@ -289,7 +289,7 @@ function CompanyHomeScreen({ ctx }: { ctx: JourneyContext }) {
                         isGap ? (
                           <Link
                             href={step.route}
-                            className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[#14171D] px-3 text-[12px] font-medium text-[#FAF8F4] transition-colors hover:bg-[#232731]"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[#14171D] px-3 text-[12px] font-medium text-[#FAF8F4]! transition-colors hover:bg-[#232731]"
                           >
                             <span>{lang === "ar" ? (step.ctaAr ?? step.ctaEn ?? t("Open")) : (step.ctaEn ?? t("Open"))}</span>
                             <DirArrow className="h-3.5 w-3.5" aria-hidden="true" />

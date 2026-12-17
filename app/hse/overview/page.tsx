@@ -193,7 +193,7 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
 
           <Link
             href="/hse/inspections/new"
-            className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[#14171D] px-3.5 text-[12.5px] font-medium text-[#FAF8F4] transition-colors hover:bg-[#232833]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-[#14171D] px-3.5 text-[12.5px] font-medium text-[#FAF8F4]! transition-colors hover:bg-[#232833]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("Start inspection")}</span>

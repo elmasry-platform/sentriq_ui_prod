@@ -137,7 +137,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
                 type="button"
                 role="tab"
                 aria-selected={tab === key}
-                className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
+                className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white!" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
                 onClick={() => {
                   setCursors([])
                   setTab(key)

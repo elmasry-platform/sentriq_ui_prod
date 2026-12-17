@@ -378,7 +378,7 @@ function OverviewScreen({ ctx }: { ctx: JourneyContext }) {
                     onClick={() => setFilter(tab.id)}
                     className={`inline-flex h-7 items-center gap-1.5 rounded-[4px] px-2.5 text-[12px] font-medium transition-colors ${
                       active
-                        ? "bg-[#14171D] text-[#FAF8F4]"
+                        ? "bg-[#14171D] text-[#FAF8F4]!"
                         : "text-[#5B564D] hover:text-[#14171D]"
                     }`}
                   >
@@ -489,7 +489,7 @@ function OverviewScreen({ ctx }: { ctx: JourneyContext }) {
                         <button
                           type="button"
                           onClick={() => openCompanyWorkspace(company.id)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-[#C9C1B2] bg-[#FAF8F4] px-3 text-[12px] font-medium text-[#14171D] transition-colors hover:border-[#14171D] hover:bg-[#14171D] hover:text-[#FAF8F4]"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-[#C9C1B2] bg-[#FAF8F4] px-3 text-[12px] font-medium text-[#14171D] transition-colors hover:border-[#14171D] hover:bg-[#14171D] hover:text-[#FAF8F4]!"
                         >
                           <span>{lang === "ar" ? "دخول سياق مُدقَّق" : "Enter Audited Context"}</span>
                           <ArrowGlyph className="h-3.5 w-3.5" aria-hidden="true" />

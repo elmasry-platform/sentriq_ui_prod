@@ -267,7 +267,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                 role="tab"
                 aria-selected={mode === value}
                 className={`inline-flex h-7 items-center gap-1.5 rounded-[4px] px-3 text-[12px] font-medium transition-colors ${
-                  mode === value ? "bg-[#14171D] text-[#FAF8F4]" : "text-[#5B564D] hover:text-[#14171D]"
+                  mode === value ? "bg-[#14171D] text-[#FAF8F4]!" : "text-[#5B564D] hover:text-[#14171D]"
                 }`}
                 onClick={() => setMode(value)}
               >
@@ -307,7 +307,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                 disabled={!canPublish || saving || !canEdit}
                 onClick={() => save(true)}
                 title={!canPublish ? t("Publish permission denied in delegated envelope") : undefined}
-                className="inline-flex h-8 items-center rounded-[5px] bg-[#D9461F] px-3 text-[12px] font-medium text-white hover:bg-[#B83817] disabled:opacity-45"
+                className="inline-flex h-8 items-center rounded-[5px] bg-[#D9461F] px-3 text-[12px] font-medium text-white! hover:bg-[#B83817] disabled:opacity-45"
               >
                 {canPublish ? t("Publish revision") : t("Publish restricted")}
               </button>
@@ -694,10 +694,10 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                     <p className="text-[12.5px] font-semibold text-[#14171D]">{selectedQuestion.promptEn}</p>
                     <p dir="rtl" className="text-[11.5px] text-[#5B564D]">{selectedQuestion.promptAr}</p>
                     <div className="space-y-1.5">
-                      <div className="flex h-9 items-center justify-center rounded-[5px] bg-[#3D424D] text-[11.5px] font-medium text-white">
+                      <div className="flex h-9 items-center justify-center rounded-[5px] bg-[#3D424D] text-[11.5px] font-medium text-white!">
                         SAFE / آمن
                       </div>
-                      <div className="flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#D9461F] text-[11.5px] font-semibold text-white">
+                      <div className="flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#D9461F] text-[11.5px] font-semibold text-white!">
                         <AlertTriangle className="h-3.5 w-3.5" />
                         <span>UNSAFE / غير آمن</span>
                       </div>
