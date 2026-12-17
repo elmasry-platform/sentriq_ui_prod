@@ -666,22 +666,84 @@ export interface CompanyForm {
   status: string
   ownerName: string | null
   updatedAt: string
+  category?: string | null
   sections: FormSection[]
 }
 
 export const getForm = (id: string, options: JourneyCallOptions) => journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, options)
 
+/** PUT /v1/forms/{id}: the contract body, with the revision the caller read. */
 export const saveForm = (
   id: string,
   options: JourneyCallOptions,
-  body: { titleEn: string; titleAr: string; summaryEn: string | null; summaryAr: string | null; sections: FormSection[] },
-) => journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, { ...options, method: "PUT", body })
+  body: { titleEn: string; titleAr?: string; category?: string | null; expectedRevision: number; sections: FormSection[] },
+) =>
+  journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, {
+    ...options,
+    method: "PUT",
+    body: {
+      expectedRevision: body.expectedRevision,
+      title: { en: body.titleEn, ar: body.titleAr ?? body.titleEn },
+      category: body.category ?? "inspection",
+      definition: definitionFromSections(body.sections),
+      languages: ["en", "ar"],
+    },
+  })
 
-export const validateForm = (options: JourneyCallOptions, sections: FormSection[]) =>
+/**
+ * The definition the database stores, rebuilt from the sections the builder edits.
+ *
+ * The two shapes are not the same and were never meant to be: the builder works on {titleEn, titleAr, questions[]}
+ * because that is what it renders, and the definition keeps one flat questions list beside the sections that name
+ * their question ids. Both the save and the validate routes take the definition, so this is the one place that turns
+ * one into the other.
+ */
+export function definitionFromSections(sections: FormSection[]): Record<string, unknown> {
+  const questions = sections.flatMap((section) =>
+    (section.questions ?? []).map((question) => ({
+      id: question.id,
+      title: { en: question.promptEn, ar: question.promptAr ?? question.promptEn },
+      help: { en: question.helpEn ?? "", ar: question.helpAr ?? "" },
+      type: question.fieldType === "yes_no" ? "boolean" : question.fieldType,
+      required: question.required === true,
+      config: {
+        findingOn: question.autoFlagOnUnsafe === true,
+        ...(question.defaultFindingSeverity ? { findingSeverity: question.defaultFindingSeverity } : {}),
+        ...(question.options && question.options.length ? { options: question.options } : {}),
+      },
+      scoring: { weight: question.scoringWeight ?? 1, included: true, naAllowed: false, denominator: "answered", unknownAllowed: false },
+      sectionId: section.id,
+      conditions: question.conditionalRule ? [question.conditionalRule] : [],
+      validation: {},
+    })),
+  )
+  return {
+    sections: sections.map((section) => ({
+      id: section.id,
+      title: { en: section.titleEn, ar: section.titleAr ?? section.titleEn },
+      description: { en: section.descriptionEn ?? "", ar: section.descriptionAr ?? "" },
+      questionIds: (section.questions ?? []).map((question) => question.id),
+      ...(section.isRepeatingGroup ? { isRepeatingGroup: true } : {}),
+    })),
+    questions,
+    reviewStages: [],
+  }
+}
+
+/** POST /v1/forms/validate takes the same definition the save does, not the builder's sections. */
+export const validateForm = (
+  options: JourneyCallOptions,
+  body: { titleEn: string; titleAr?: string; sections: FormSection[] },
+) =>
   journeyCall<{ valid: boolean; errors: Array<{ path: string; code: string; messageEn: string; messageAr: string | null }> }>("/v1/forms/validate", {
     ...options,
     method: "POST",
-    body: { sections },
+    body: {
+      tenantId: options.tenantId,
+      title: { en: body.titleEn, ar: body.titleAr ?? body.titleEn },
+      definition: definitionFromSections(body.sections),
+      languages: ["en", "ar"],
+    },
   })
 
 /**
