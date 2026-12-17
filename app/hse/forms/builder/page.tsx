@@ -153,7 +153,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     setNotice(null)
     try {
-      const check = await validateForm({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, sections)
+      const check = await validateForm({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { titleEn: titleEn.trim(), titleAr: titleAr.trim() || titleEn.trim(), sections })
       if (!check.valid) {
         setError(check.errors[0]?.messageEn ?? t("The form has validation errors."))
         return
@@ -161,8 +161,8 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
       await saveForm(form.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, {
         titleEn: titleEn.trim(),
         titleAr: titleAr.trim() || titleEn.trim(),
-        summaryEn: summaryEn.trim() || null,
-        summaryAr: summaryAr.trim() || null,
+        category: form.category ?? "inspection",
+        expectedRevision: form.revision,
         sections,
       })
       if (publish) {
