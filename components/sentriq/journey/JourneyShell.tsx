@@ -7,7 +7,7 @@ import { Building2, ChevronDown, Globe2, Languages, LogOut, Menu, ShieldCheck, X
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
-import { loadSessionFacts, readSessionFacts, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
+import { readSessionFacts, sessionFactsAreFresh, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
 import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
 import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
@@ -184,12 +184,28 @@ function JourneyShellInner({
       (meResult.companyId && list.some((tenant) => tenant.id === meResult.companyId) ? meResult.companyId : null) ??
       list[0]?.id ??
       null
+    const fresh = sessionFactsAreFresh(cachedFacts)
     if (cachedFacts) {
       setMe(cachedFacts.me)
       setTenants(cachedFacts.tenants)
       setTenantId(pickTenant(cachedFacts.me, cachedFacts.tenants))
-    } else {
-      setBusy(true)
+    }
+    if (!fresh) setBusy(true)
+    if (fresh && cachedFacts) {
+      // Recent enough: the frame has everything it needs, so the screen does not pay for the two identity reads again.
+      const initial = pickTenant(cachedFacts.me, cachedFacts.tenants)
+      readCapabilities(session.accessToken, initial)
+        .then((envelopeNow) => active && setEnvelope(envelopeNow))
+        .catch((cause: unknown) => {
+          if (!active) return
+          setError(cause instanceof JourneyApiError ? cause.code : "identity_unavailable")
+        })
+        .finally(() => {
+          if (active) setBusy(false)
+        })
+      return () => {
+        active = false
+      }
     }
     Promise.all([
       getMe(session.accessToken),

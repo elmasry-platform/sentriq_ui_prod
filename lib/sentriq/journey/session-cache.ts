@@ -15,6 +15,16 @@ import { getMe, getMyTenants, type Me, type TenantChoice } from "./api"
 export interface SessionFacts {
   me: Me
   tenants: TenantChoice[]
+  /** When this answer was read, so a screen knows whether it is worth asking again. */
+  at?: number
+}
+
+/** Facts this stable are refreshed this often, not on every route change. */
+const FRESH_MS = 5 * 60 * 1000
+
+/** True when the cached answer is recent enough to trust without a network read. */
+export function sessionFactsAreFresh(facts: SessionFacts | null): boolean {
+  return Boolean(facts && typeof facts.at === "number" && Date.now() - facts.at < FRESH_MS)
 }
 
 const KEY = "sentriq.session.facts"
