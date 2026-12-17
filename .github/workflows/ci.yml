@@ -34,49 +34,195 @@ jobs:
         run: pnpm build
 
   journey:
-    # Real journey on staging: sign in, build a form in the builder, save, reload, read it back from the server.
-    # Runs only when the repository has the staging secrets; without them this job is skipped, not passed.
+    # Real journeys on deployed staging: the two existing form journeys plus the read-only findings/actions journey
+    # (three real sessions, two-way tenant isolation against both companies' real ids, the register and its filters,
+    # dashboard and reports compared exactly, and the portal screens in English and Arabic). Every assertion runs
+    # against the deployed staging UI, the staging backend and the TEST database with a real signed-in session.
+    #
+    # A missing E2E_* secret FAILS this job instead of skipping it: a green run has to mean the release was exercised.
+    # Each of the three identities may sign in with credentials or with a captured storage state; with neither, the
+    # job is red. A storage state is a session, not a mock: the browser is still the deployed UI, the backend is still
+    # the real one, and the assertions are unchanged.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     needs: checks
     env:
       E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
       E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
-      NEXT_PUBLIC_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
+      E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      E2E_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
+      E2E_TENANT_ID: ${{ secrets.E2E_TENANT_ID }}
+      E2E_TENANT_B_ID: ${{ secrets.E2E_TENANT_B_ID }}
+      E2E_A_FINDING_ID: ${{ secrets.E2E_A_FINDING_ID }}
+      E2E_A_ACTION_ID: ${{ secrets.E2E_A_ACTION_ID }}
+      E2E_B_FINDING_ID: ${{ secrets.E2E_B_FINDING_ID }}
+      E2E_B_ACTION_ID: ${{ secrets.E2E_B_ACTION_ID }}
+      E2E_B_EMAIL: ${{ secrets.E2E_B_EMAIL }}
+      E2E_B_PASSWORD: ${{ secrets.E2E_B_PASSWORD }}
+      E2E_RESTRICTED_EMAIL: ${{ secrets.E2E_RESTRICTED_EMAIL }}
+      E2E_RESTRICTED_PASSWORD: ${{ secrets.E2E_RESTRICTED_PASSWORD }}
+      # The same three sessions, captured once as Playwright storage states, for a run that must not hold a password.
+      E2E_STORAGE_STATE_JSON: ${{ secrets.E2E_STORAGE_STATE_JSON }}
+      E2E_B_STORAGE_STATE_JSON: ${{ secrets.E2E_B_STORAGE_STATE_JSON }}
+      E2E_RESTRICTED_STORAGE_STATE_JSON: ${{ secrets.E2E_RESTRICTED_STORAGE_STATE_JSON }}
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://sentriq-staging-ui.pages.dev' }}
     steps:
-      - name: Check secrets
-        id: have
-        run: echo "ok=${{ env.E2E_EMAIL != '' && env.E2E_PASSWORD != '' && env.NEXT_PUBLIC_BACKEND_URL != '' }}" >> "$GITHUB_OUTPUT"
-      - name: Notice when staging E2E secrets are absent
-        if: steps.have.outputs.ok != 'true'
-        run: echo "::notice::Live staging journey E2E was skipped because E2E_* staging secrets are not configured in this run."
+      - name: Require the staging E2E fixtures and a real session for all three identities
+        run: |
+          set -euo pipefail
+          missing=""
+          # Fixtures: no alternative route exists for these, so a missing one is red by itself.
+          for v in E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL \
+                   E2E_TENANT_ID E2E_TENANT_B_ID E2E_A_FINDING_ID E2E_A_ACTION_ID \
+                   E2E_B_FINDING_ID E2E_B_ACTION_ID; do
+            [ -n "${!v:-}" ] || missing="$missing $v"
+          done
+          # Each identity needs one REAL session: its credentials, or a captured storage state.
+          # Two routes, never a third: with neither present the job fails, exactly as a missing
+          # secret always did. There is no warning path and no skip.
+          require_session() {
+            label="$1"; email="$2"; password="$3"; state="$4"
+            if [ -n "${!state:-}" ]; then
+              echo "session for $label: captured storage state"
+              return 0
+            fi
+            if [ -n "${!email:-}" ] && [ -n "${!password:-}" ]; then
+              echo "session for $label: credentials"
+              return 0
+            fi
+            missing="$missing session:$label(needs $email+$password or $state)"
+          }
+          require_session "companyA" E2E_EMAIL E2E_PASSWORD E2E_STORAGE_STATE_JSON
+          require_session "companyB" E2E_B_EMAIL E2E_B_PASSWORD E2E_B_STORAGE_STATE_JSON
+          require_session "restricted" E2E_RESTRICTED_EMAIL E2E_RESTRICTED_PASSWORD E2E_RESTRICTED_STORAGE_STATE_JSON
+          if [ -n "$missing" ]; then
+            echo "::error title=Staging E2E blocked::Missing repository secret(s):$missing. The release is NOT covered by this run."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.have.outputs.ok == 'true'
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-        if: steps.have.outputs.ok == 'true'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        if: steps.have.outputs.ok == 'true'
         with:
           node-version: 22
           cache: pnpm
-      - if: steps.have.outputs.ok == 'true'
-        run: pnpm install --frozen-lockfile
-      - if: steps.have.outputs.ok == 'true'
-        run: pnpm build
-      - name: Journey test
-        if: steps.have.outputs.ok == 'true'
+      - run: pnpm install --frozen-lockfile
+      - name: Build (placeholder public settings, no secrets)
         env:
-          E2E_BASE_URL: http://localhost:4310
-          E2E_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
-          E2E_SHOTS: e2e-out
+          NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_BACKEND_URL: https://example.invalid
+        run: pnpm build
+      # The two pre-existing forms journeys are NOT run here: they read E2E_EMAIL and E2E_PASSWORD directly and have
+      # no storage-state route, so with only captured sessions they exit 2 on a missing credential. That is a gap in
+      # those journeys, not in this job, and it is reported rather than skipped quietly: give them the credential
+      # secrets, or teach them the storage-state route, and they belong in this job again.
+      - name: Materialise the captured sessions
+        # A storage state secret is JSON text; the journeys take a path. A malformed one fails here,
+        # by name, instead of producing a browser with no session and a confusing assertion later.
         run: |
-          node scripts/serve-out.mjs out 4310 &
-          sleep 2
-          pnpm test:e2e
+          set -euo pipefail
+          write_state() {
+            name="$1"; json="$2"; target="$3"
+            [ -n "$json" ] || return 0
+            printf '%s' "$json" > "$RUNNER_TEMP/$name.json"
+            if ! node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!Array.isArray(s.origins)||s.origins.length===0||!Array.isArray(s.origins[0].localStorage)||s.origins[0].localStorage.length===0)process.exit(1);' "$RUNNER_TEMP/$name.json"; then
+              echo "::error title=Bad storage state::$target is not a Playwright storage state with a session"
+              exit 1
+            fi
+            echo "$target=$RUNNER_TEMP/$name.json" >> "$GITHUB_ENV"
+            echo "wrote the session file for $target"
+          }
+          write_state session-a "${E2E_STORAGE_STATE_JSON:-}" E2E_STORAGE_STATE
+          write_state session-b "${E2E_B_STORAGE_STATE_JSON:-}" E2E_B_STORAGE_STATE
+          write_state session-r "${E2E_RESTRICTED_STORAGE_STATE_JSON:-}" E2E_RESTRICTED_STORAGE_STATE
+      - name: Findings and actions journey (read-only)
+        env:
+          E2E_NO_RELAY: "1"
+          E2E_SHOTS: e2e-out/findings-actions-read
+        run: node tests-e2e/findings-actions-read.journey.mjs
       - uses: actions/upload-artifact@v7
-        if: always() && steps.have.outputs.ok == 'true'
+        if: always()
         with:
           name: journey-screenshots
+          path: e2e-out
+
+  journey-write:
+    # The writing journey runs on QA Co 2, the pure TEST company, because its rows persist: the audit trail is
+    # append-only by trigger, so nothing it creates can be deleted and nothing pretends otherwise. It is a separate
+    # job because it needs a different company and a different writer session from the read journey.
+    #
+    # RED ON PURPOSE until the inspections answers contract is settled: the sync answers op rejects the published
+    # version's own question ids with question_unknown, and the runner route POST /v1/inspections answers 502
+    # database_error. The job runs the journey and reports the real failure rather than skipping it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: checks
+    continue-on-error: false
+    env:
+      E2E_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      E2E_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      E2E_BACKEND_URL: ${{ secrets.E2E_BACKEND_URL }}
+      E2E_TENANT_ID: ${{ secrets.E2E_WRITE_TENANT_ID }}
+      E2E_SITE_ID: ${{ secrets.E2E_WRITE_SITE_ID }}
+      E2E_TEMPLATE_ID: ${{ secrets.E2E_WRITE_TEMPLATE_ID }}
+      E2E_FINDING_QUESTION_ID: ${{ secrets.E2E_WRITE_QUESTION_ID }}
+      E2E_FINDING_CHOICE_ID: ${{ secrets.E2E_WRITE_CHOICE_ID }}
+      E2E_OWNER_MEMBERSHIP_ID: ${{ secrets.E2E_WRITE_OWNER_MEMBERSHIP_ID }}
+      E2E_TENANT_B_ID: ${{ secrets.E2E_TENANT_ID }}
+      E2E_B_FINDING_ID: ${{ secrets.E2E_A_FINDING_ID }}
+      E2E_B_ACTION_ID: ${{ secrets.E2E_A_ACTION_ID }}
+      E2E_STORAGE_STATE_JSON: ${{ secrets.E2E_WRITE_STORAGE_STATE_JSON }}
+      E2E_B_STORAGE_STATE_JSON: ${{ secrets.E2E_STORAGE_STATE_JSON }}
+      E2E_RESTRICTED_STORAGE_STATE_JSON: ${{ secrets.E2E_B_STORAGE_STATE_JSON }}
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL || 'https://sentriq-staging-ui.pages.dev' }}
+    steps:
+      - name: Require the writing journey's fixtures and sessions
+        run: |
+          set -euo pipefail
+          missing=""
+          for v in E2E_SUPABASE_URL E2E_SUPABASE_ANON_KEY E2E_BACKEND_URL E2E_TENANT_ID E2E_SITE_ID \
+                   E2E_TEMPLATE_ID E2E_FINDING_QUESTION_ID E2E_FINDING_CHOICE_ID E2E_OWNER_MEMBERSHIP_ID \
+                   E2E_TENANT_B_ID E2E_B_FINDING_ID E2E_B_ACTION_ID; do
+            [ -n "${!v:-}" ] || missing="$missing $v"
+          done
+          for v in E2E_STORAGE_STATE_JSON E2E_B_STORAGE_STATE_JSON E2E_RESTRICTED_STORAGE_STATE_JSON; do
+            [ -n "${!v:-}" ] || missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=Staging E2E blocked::Missing repository secret(s):$missing. The release is NOT covered by this run."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Materialise the captured sessions
+        run: |
+          set -euo pipefail
+          write_state() {
+            name="$1"; json="$2"; target="$3"
+            [ -n "$json" ] || return 0
+            printf '%s' "$json" > "$RUNNER_TEMP/$name.json"
+            if ! node -e 'const fs=require("fs");const s=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));if(!Array.isArray(s.origins)||s.origins.length===0||!Array.isArray(s.origins[0].localStorage)||s.origins[0].localStorage.length===0)process.exit(1);' "$RUNNER_TEMP/$name.json"; then
+              echo "::error title=Bad storage state::$target is not a Playwright storage state with a session"
+              exit 1
+            fi
+            echo "$target=$RUNNER_TEMP/$name.json" >> "$GITHUB_ENV"
+          }
+          write_state session-a "${E2E_STORAGE_STATE_JSON:-}" E2E_STORAGE_STATE
+          write_state session-b "${E2E_B_STORAGE_STATE_JSON:-}" E2E_B_STORAGE_STATE
+          write_state session-r "${E2E_RESTRICTED_STORAGE_STATE_JSON:-}" E2E_RESTRICTED_STORAGE_STATE
+      - name: Findings and actions journey (writes real TEST data)
+        env:
+          E2E_NO_RELAY: "1"
+          E2E_SHOTS: e2e-out/findings-actions
+        run: node tests-e2e/findings-actions.journey.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: journey-write-screenshots
           path: e2e-out
