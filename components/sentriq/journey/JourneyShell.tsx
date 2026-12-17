@@ -12,7 +12,6 @@ import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities
 import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
-  getCompanyHomeDashboard,
   getMe,
   getMyTenants,
   JourneyApiError,
@@ -20,6 +19,7 @@ import {
   type Me,
   type TenantChoice,
 } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { JourneyLangProvider, useJourneyLanguage, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import {
   mayEnterWorkspace,
@@ -252,7 +252,7 @@ function JourneyShellInner({
       return
     }
     let active = true
-    getCompanyHomeDashboard({ accessToken: session.accessToken, tenantId })
+    cachedCompanyHomeDashboard({ accessToken: session.accessToken, tenantId })
       .then((data) => active && setAsOfDate(data.asOfDate ?? null))
       .catch(() => active && setAsOfDate(null))
     return () => {
