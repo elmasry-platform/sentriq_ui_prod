@@ -684,8 +684,35 @@ export const validateForm = (options: JourneyCallOptions, sections: FormSection[
     body: { sections },
   })
 
-export const createForm = (options: JourneyCallOptions, body: { code: string; titleEn: string; titleAr?: string }) =>
-  journeyCall<{ id: string }>("/v1/forms", { ...options, method: "POST", body })
+/**
+ * POST /v1/forms takes the contract body: a bilingual title, a category, a definition and the languages. The code is
+ * not the caller's to send - the database assigns FRM-### and the list shows it. This used to post {code, titleEn,
+ * titleAr}, which the route rejected in validation before it reached the database, so every attempt to create a form
+ * failed with a message that said nothing about why.
+ */
+export const createForm = (
+  options: JourneyCallOptions,
+  body: { titleEn: string; titleAr?: string; category?: string },
+) => {
+  const sectionId = `section_${crypto.randomUUID()}`
+  const definition = {
+    sections: [{ id: sectionId, title: { en: "Section 1", ar: "القسم 1" }, description: { en: "", ar: "" }, questionIds: [] }],
+    questions: [],
+    reviewStages: [],
+  }
+  return journeyCall<{ id: string }>("/v1/forms", {
+    ...options,
+    method: "POST",
+    body: {
+      tenantId: options.tenantId,
+      title: { en: body.titleEn, ar: body.titleAr ?? body.titleEn },
+      category: body.category ?? "inspection",
+      definition,
+      languages: ["en", "ar"],
+    },
+    idempotencyKey: options.idempotencyKey,
+  })
+}
 export const cloneForm = (id: string, options: JourneyCallOptions, fromRevision: number) =>
   journeyCall<{ id: string; revision: number }>(`/v1/forms/${encodeURIComponent(id)}/clone`, { ...options, method: "POST", body: { fromRevision } })
 export const publishForm = (id: string, options: JourneyCallOptions, revision: number) =>
