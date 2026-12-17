@@ -1,0 +1,65 @@
+import { getMe, getMyTenants, type Me, type TenantChoice } from "./api"
+
+/**
+ * The identity and the company list, remembered for the tab's lifetime.
+ *
+ * The shell reads /v1/me and /v1/me/tenants before it can draw anything, and both cost a round trip to the database
+ * through the API function: measured on staging, 589-673 ms and 550-637 ms warm. Every route inside a workspace mounts
+ * the shell again, so a person changing screens paid that twice, every time, for facts that do not change while they
+ * are signed in.
+ *
+ * The answer is kept per session (sessionStorage, keyed by the token tail, so a new session cannot read the previous
+ * one's) and handed back synchronously for the first paint. The shell still refreshes it in the background, so a role
+ * change lands on the next load rather than never.
+ */
+export interface SessionFacts {
+  me: Me
+  tenants: TenantChoice[]
+}
+
+const KEY = "sentriq.session.facts"
+
+const keyFor = (accessToken: string) => `${KEY}:${accessToken.slice(-16)}`
+
+export function readSessionFacts(accessToken: string): SessionFacts | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = window.sessionStorage.getItem(keyFor(accessToken))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as SessionFacts
+    return parsed && parsed.me ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+export function writeSessionFacts(accessToken: string, facts: SessionFacts): void {
+  if (typeof window === "undefined") return
+  try {
+    window.sessionStorage.setItem(keyFor(accessToken), JSON.stringify(facts))
+  } catch {
+    // A full or blocked storage is not a reason to fail a sign-in; the next screen simply reads the API again.
+  }
+}
+
+export function forgetSessionFacts(): void {
+  if (typeof window === "undefined") return
+  try {
+    for (const key of Object.keys(window.sessionStorage)) {
+      if (key.startsWith(KEY)) window.sessionStorage.removeItem(key)
+    }
+  } catch {
+    // nothing to clear
+  }
+}
+
+/** The two reads the shell needs, together. */
+export async function loadSessionFacts(accessToken: string): Promise<SessionFacts> {
+  const [me, tenants] = await Promise.all([
+    getMe(accessToken),
+    // An account that belongs to no company is not a failure: the list may be refused, and the platform workspace opens
+    // on the persona alone.
+    getMyTenants(accessToken).then((page) => page.items ?? []).catch(() => [] as TenantChoice[]),
+  ])
+  return { me, tenants }
+}
