@@ -399,7 +399,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
               type="button"
               onClick={async () => {
                 try {
-                  const created = await cloneForm(form.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, form.revision)
+                  const created = await cloneForm(form.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id })
                   window.location.assign(`/hse/forms/builder?formId=${created.id}`)
                 } catch (cause) {
                   setError(cause instanceof JourneyApiError ? cause.message : "clone_failed")
