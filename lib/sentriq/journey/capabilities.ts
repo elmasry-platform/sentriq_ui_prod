@@ -71,6 +71,33 @@ export function can(envelope: CapabilityEnvelope | null | undefined, key: string
   return { allowed: true, reasonKey: row.reasonKey ?? null, explicitDenyReason: null, explicitDenyReasonAr: null }
 }
 
+/**
+ * Reasons that mean "you may look, not touch".
+ *
+ * `platform_owner_read` is the database's answer for an entered platform owner: the key is allowed so the company
+ * shell paints, and the reason says that entry is read-only. `can()` answers whether the person may see the surface
+ * at all, which is what the workspace gate asks, and the owner must pass it. Anything that would change data asks
+ * `mayWrite()` instead, which reads that same row as a no - so the screen never offers an action the server refuses.
+ */
+export const READ_ONLY_REASON = "platform_owner_read"
+
+export function isReadOnlyReason(reasonKey: string | null | undefined): boolean {
+  return reasonKey === READ_ONLY_REASON
+}
+
+/** May the person act with this capability? Being allowed to see a surface is not being allowed to change it. */
+export function mayWrite(envelope: CapabilityEnvelope | null | undefined, key: string | null | undefined): CapabilityDecision {
+  const decision = can(envelope, key)
+  if (!decision.allowed) return decision
+  if (!isReadOnlyReason(decision.reasonKey)) return decision
+  return {
+    allowed: false,
+    reasonKey: decision.reasonKey,
+    explicitDenyReason: null,
+    explicitDenyReasonAr: null,
+  }
+}
+
 /** Convenience for `disabled` attributes and conditional rendering. */
 export function allows(envelope: CapabilityEnvelope | null | undefined, key: string | null | undefined): boolean {
   return can(envelope, key).allowed
