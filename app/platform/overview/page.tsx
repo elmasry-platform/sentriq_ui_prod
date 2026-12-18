@@ -412,12 +412,16 @@ function OverviewScreen({ ctx }: { ctx: JourneyContext }) {
             ) : (
               filteredCompanies.map((company) => {
                 const isProvisioning = company.status !== "active"
-                const modCount = company.activeModuleCount ?? (isProvisioning ? 0 : 4)
+                // The register answers how many modules a company holds, not which ones. Four fixed chips
+                // (HSE, INSP, RPT, RISK) were drawn for every company regardless, so a company with no
+                // module showed four and a company with one showed four. Until the register carries the
+                // module keys, say the number it does carry and nothing more.
+                const modCount = company.activeModuleCount ?? 0
                 const modules = [
-                  { key: "HSE", active: !isProvisioning && modCount >= 1 },
-                  { key: "INSP", active: !isProvisioning && modCount >= 1 },
-                  { key: "RPT", active: !isProvisioning && modCount >= 2 },
-                  { key: "RISK", active: !isProvisioning && modCount >= 3 },
+                  {
+                    key: lang === "ar" ? `الوحدات: ${modCount}` : `Modules: ${modCount}`,
+                    active: modCount > 0,
+                  },
                 ]
                 const remaining = isProvisioning ? null : estimateRemainingDays(company.activeSince, ctx.asOfDate)
 
