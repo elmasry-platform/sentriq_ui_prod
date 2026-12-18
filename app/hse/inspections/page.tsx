@@ -48,9 +48,12 @@ const TAB_LABEL: Record<Tab, string> = {
 
 const TAB_STATUS: Record<Tab, string | undefined> = {
   all: undefined,
-  completed: "completed",
-  in_progress: "in_progress",
-  queued: "queued",
+  // The list filters on the statuses the database stores, not on the tab's own label: submitted and approved are
+  // completed on the wire, in_review and returned are back in the field, and a draft never started. Sending the labels
+  // (completed / in_progress / queued) answered 400 validation_failed, so every tab except All could not load.
+  completed: "submitted,approved",
+  in_progress: "in_review,returned",
+  queued: "draft",
 }
 
 function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {

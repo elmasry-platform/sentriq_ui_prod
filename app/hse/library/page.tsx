@@ -44,7 +44,9 @@ function LibraryScreen({ ctx }: { ctx: JourneyContext }) {
   useEffect(() => {
     let active = true
     setLoading(true)
-    listLibraryTemplates({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id, query: { limit: 100 } })
+    // GET /v1/library/templates declares only `category`: the API answers 400 validation_failed for an unknown query
+    // parameter (whitelist + forbidNonWhitelisted), and sending limit=100 made this screen fail on every load.
+    listLibraryTemplates({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id })
       .then((page) => active && setTemplates(page.items ?? []))
       .catch((cause) => {
         if (!active) return

@@ -22,6 +22,7 @@ import { companyEntitlementPath, companyExceptionsPath, companyStatusPath, invit
 import { asPage } from "./list-shape"
 import { canonicalFieldType, isChoiceType, optionsFromChoices } from "./field-types"
 import { definitionFromSections } from "./form-definition"
+import { RETRY_DELAY_MS, shouldRetry } from "./retry"
 
 export { definitionFromSections } from "./form-definition"
 import { tenantQuery } from "./tenant-query"
@@ -84,8 +85,7 @@ function randomKey(): string {
 /** One journey call. Throws JourneyApiError on any non-2xx, so callers branch on `code`. */
 export async function journeyCall<T>(path: string, options: JourneyCallOptions): Promise<T> {
   const base = BACKEND_URL.replace(/\/+$/, "")
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+  const method = options.method ?? "GET"
   const headers: Record<string, string> = {
     accept: "application/json",
     authorization: `Bearer ${options.accessToken}`,
@@ -95,24 +95,32 @@ export async function journeyCall<T>(path: string, options: JourneyCallOptions):
   if (options.body !== undefined) headers["content-type"] = "application/json"
   if (options.idempotencyKey) headers["idempotency-key"] = options.idempotencyKey
   if (options.revision !== undefined) headers["if-match"] = String(options.revision)
+  const url = `${base}${path}${queryString(tenantQuery(path, options.tenantId, options.query))}`
 
   let response: Response
-  try {
-    response = await fetch(`${base}${path}${queryString(tenantQuery(path, options.tenantId, options.query))}`, {
-      method: options.method ?? "GET",
-      headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      cache: "no-store",
-      signal: options.signal ?? controller.signal,
-    })
-  } catch (error) {
+  let text = ""
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+    try {
+      response = await fetch(url, {
+        method,
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        cache: "no-store",
+        signal: options.signal ?? controller.signal,
+      })
+      text = await response.text().catch(() => "")
+    } catch (error) {
+      clearTimeout(timer)
+      const aborted = controller.signal.aborted
+      throw new JourneyApiError(0, aborted ? "request_timeout" : "request_offline", aborted ? "The request timed out." : "The request did not reach the server.")
+    }
     clearTimeout(timer)
-    const aborted = controller.signal.aborted
-    throw new JourneyApiError(0, aborted ? "request_timeout" : "request_offline", aborted ? "The request timed out." : "The request did not reach the server.")
+    if (!shouldRetry(method, response.status, attempt)) break
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
   }
-  clearTimeout(timer)
 
-  const text = await response.text().catch(() => "")
   const payload = text ? (JSON.parse(text) as unknown) : null
 
   if (!response.ok) {
