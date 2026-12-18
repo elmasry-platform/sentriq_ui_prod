@@ -16,6 +16,7 @@ import {
   Trash2,
 } from "lucide-react"
 
+import { FieldDevicePreview } from "@/components/sentriq/journey/FieldDevicePreview"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
@@ -23,12 +24,14 @@ import {
   getForm,
   JourneyApiError,
   publishForm,
+  questionChoices,
   saveForm,
   validateForm,
   type CompanyForm,
   type FormQuestion,
   type FormSection,
 } from "@/lib/sentriq/journey/api"
+import { canonicalFieldType, choicesFor, defaultChoices, isChoiceType, JOURNEY_FIELD_TYPES, MIN_CHOICES } from "@/lib/sentriq/journey/field-types"
 import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { asSeverity, SEVERITY, SEVERITY_ORDER } from "@/lib/sentriq/journey/severity"
 import { formatEnumLabel } from "@/lib/sentriq/journey/elite-format"
@@ -51,7 +54,8 @@ export default function FormBuilderPage() {
 
 type Mode = "builder" | "settings" | "preview"
 
-const FIELD_TYPES = ["yes_no", "single_choice", "multi_choice", "text", "number", "date", "photo", "repeating_group"] as const
+/** The types the builder offers: exactly the ones the database will accept for a question. */
+const FIELD_TYPES = JOURNEY_FIELD_TYPES
 
 function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
@@ -80,7 +84,17 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
       .then((result) => {
         if (!active) return
         setForm(result)
-        const loadedSections = result.sections ?? []
+        // A saved select comes back with the type the definition stores and, when the mapper did not
+        // carry them, its choices read out of the stored definition; canonicalising both here means
+        // the editor always shows what the author actually wrote.
+        const loadedSections = (result.sections ?? []).map((section) => ({
+          ...section,
+          questions: (section.questions ?? []).map((question) => {
+            const fieldType = canonicalFieldType(question.fieldType)
+            const choices = isChoiceType(fieldType) ? questionChoices(question, result.definition) : null
+            return choices ? { ...question, fieldType, options: choices.options, optionsAr: choices.optionsAr } : { ...question, fieldType }
+          }),
+        }))
         setSections(loadedSections)
         setTitleEn(result.titleEn)
         setTitleAr(result.titleAr ?? "")
@@ -141,6 +155,92 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
     setNotice(null)
   }, [])
 
+  /**
+   * One option row of a select question. The two labels are edited independently and the arrays stay
+   * aligned by position, so an Arabic label can never drift onto a different option than its English.
+   */
+  const setChoiceLabel = useCallback((sectionId: string, questionId: string, index: number, patch: { en?: string; ar?: string }) => {
+    setSections((current) =>
+      current.map((section) => {
+        if (section.id !== sectionId) return section
+        return {
+          ...section,
+          questions: section.questions.map((question) => {
+            if (question.id !== questionId) return question
+            const options = [...(question.options ?? [])]
+            const optionsAr = [...(question.optionsAr ?? [])]
+            while (options.length <= index) options.push("")
+            while (optionsAr.length <= index) optionsAr.push("")
+            if (patch.en !== undefined) options[index] = patch.en
+            if (patch.ar !== undefined) optionsAr[index] = patch.ar
+            return { ...question, options, optionsAr }
+          }),
+        }
+      }),
+    )
+    setNotice(null)
+  }, [])
+
+  const addChoice = useCallback((sectionId: string, questionId: string) => {
+    setSections((current) =>
+      current.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? { ...question, options: [...(question.options ?? []), ""], optionsAr: [...(question.optionsAr ?? []), ""] }
+                  : question,
+              ),
+            }
+          : section,
+      ),
+    )
+    setNotice(null)
+  }, [])
+
+  const removeChoice = useCallback((sectionId: string, questionId: string, index: number) => {
+    setSections((current) =>
+      current.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) =>
+                question.id === questionId
+                  ? {
+                      ...question,
+                      options: (question.options ?? []).filter((_, position) => position !== index),
+                      optionsAr: (question.optionsAr ?? []).filter((_, position) => position !== index),
+                    }
+                  : question,
+              ),
+            }
+          : section,
+      ),
+    )
+    setNotice(null)
+  }, [])
+
+  /** Switching a question to a choice type seeds two options, the fewest the database will accept. */
+  const changeFieldType = useCallback((sectionId: string, questionId: string, nextType: string) => {
+    setSections((current) =>
+      current.map((section) =>
+        section.id === sectionId
+          ? {
+              ...section,
+              questions: section.questions.map((question) => {
+                if (question.id !== questionId) return question
+                if (!isChoiceType(nextType) || (question.options ?? []).length > 0) return { ...question, fieldType: nextType }
+                const seeded = defaultChoices()
+                return { ...question, fieldType: nextType, options: seeded.map((choice) => choice.en), optionsAr: seeded.map((choice) => choice.ar) }
+              }),
+            }
+          : section,
+      ),
+    )
+    setNotice(null)
+  }, [])
+
   const moveQuestion = useCallback((sectionId: string, questionId: string, delta: number) => {
     setSections((current) =>
       current.map((section) => {
@@ -163,6 +263,15 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
     setError(null)
     setNotice(null)
     try {
+      // A select with fewer than two labelled options is refused by the database; say so here, on the
+      // question the author can see, instead of surfacing a validation code from the server.
+      const choiceProblem = sections
+        .flatMap((section) => section.questions)
+        .find((question) => isChoiceType(question.fieldType) && choicesFor(question.options, question.optionsAr).length < MIN_CHOICES)
+      if (choiceProblem) {
+        setError(t("A choice question needs at least two options."))
+        return
+      }
       const check = await validateForm({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, { titleEn: titleEn.trim(), titleAr: titleAr.trim() || titleEn.trim(), sections })
       if (!check.valid) {
         setError(check.errors[0]?.messageEn ?? t("The form has validation errors."))
@@ -355,7 +464,16 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                       {question.promptEn} {question.required ? <span className="text-[#D9461F]">*</span> : null}
                     </p>
                     <div className="mt-2">
-                      {question.fieldType === "yes_no" ? (
+                      {isChoiceType(question.fieldType) ? (
+                        <ul className="space-y-1.5">
+                          {choicesFor(question.options, question.optionsAr).map((choice, position) => (
+                            <li key={position} className="flex items-center gap-2 rounded-[6px] border border-[#DDD7CA] bg-[#FAF8F4] px-3 py-2 text-[12px] text-[#13161B]">
+                              <span className={`h-3 w-3 shrink-0 border border-[#8A8375] ${canonicalFieldType(question.fieldType) === "single_select" ? "rounded-full" : "rounded-[2px]"}`} aria-hidden="true" />
+                              <bdi>{choice.en || choice.ar}</bdi>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : question.fieldType === "yes_no" ? (
                         <div className="flex gap-2">
                           <span className="flex-1 rounded-[6px] border border-[#C9C1B0] bg-[#FAF8F4] px-3 py-2 text-center text-[12px] font-semibold text-[#13161B]">{t("Yes — Compliant")}</span>
                           <span className="flex-1 rounded-[6px] border border-[#D9461F] bg-[#FCEAE4] px-3 py-2 text-center text-[12px] font-semibold text-[#B53717]">{t("No — Non-Compliant")}</span>
@@ -635,6 +753,20 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                                 {question.promptAr}
                               </p>
                             </div>
+
+                            {isChoiceType(question.fieldType) ? (
+                              choicesFor(question.options, question.optionsAr).length > 0 ? (
+                                <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                                  {choicesFor(question.options, question.optionsAr).map((choice, position) => (
+                                    <li key={position} className="rounded-[4px] border border-[#DDD7CA] bg-[#F5F2EB] px-1.5 py-0.5 text-[11px] text-[#3D424D]">
+                                      <bdi>{choice.en || choice.ar}</bdi>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p className="mt-2.5 text-[11px] font-semibold text-[#B53717]">{t("No options yet")}</p>
+                              )
+                            ) : null}
                           </div>
 
                           {isSelected && question.autoFlagOnUnsafe ? (
@@ -685,33 +817,7 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
 
             <div className="flex-1 overflow-y-auto p-4">
               {rightPane === "device" && selectedQuestion ? (
-                <div className="mx-auto w-[248px] rounded-[24px] border-[4px] border-[#14171D] bg-[#FAF8F4] p-3">
-                  <div className="mx-auto mb-2.5 h-3 w-16 rounded-full bg-[#14171D]" aria-hidden="true" />
-                  <p className="border-b border-[#E7E2D7] pb-2 font-mono text-[10.5px] font-medium uppercase text-[#5B564D]">
-                    SENTRIQ FIELD · {selectedQuestion.code}
-                  </p>
-                  <div className="mt-3 space-y-2.5">
-                    <p className="text-[12.5px] font-semibold text-[#14171D]">{selectedQuestion.promptEn}</p>
-                    <p dir="rtl" className="text-[11.5px] text-[#5B564D]">{selectedQuestion.promptAr}</p>
-                    <div className="space-y-1.5">
-                      <div className="flex h-9 items-center justify-center rounded-[5px] bg-[#3D424D] text-[11.5px] font-medium text-white!">
-                        SAFE / آمن
-                      </div>
-                      <div className="flex h-9 items-center justify-center gap-1.5 rounded-[5px] bg-[#D9461F] text-[11.5px] font-semibold text-white!">
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                        <span>UNSAFE / غير آمن</span>
-                      </div>
-                    </div>
-                    {selectedQuestion.autoFlagOnUnsafe ? (
-                      <div className="rounded-[5px] border border-[#F2C3B5] bg-[#FCEAE4]/70 p-2 text-center">
-                        <Camera className="mx-auto h-3.5 w-3.5 text-[#B53717]" />
-                        <p className="mt-1 font-mono text-[10px] font-semibold uppercase text-[#B53717]">
-                          FINDING TRIGGERED · PHOTO EVIDENCE
-                        </p>
-                      </div>
-                    ) : null}
-                  </div>
-                </div>
+                <FieldDevicePreview question={selectedQuestion} lang={lang} t={t} />
               ) : !selected ? (
                 <p className="text-[12.5px] text-[#6B7280]">{t("Select a section or a question to edit it.")}</p>
               ) : selected.kind === "section" && selectedSection ? (
@@ -745,27 +851,71 @@ function BuilderScreen({ ctx }: { ctx: JourneyContext }) {
                   </label>
                   <label className="block text-[11.5px] font-semibold text-[#374151]">
                     {t("Field type")}
-                    <select className="sq-select mt-1 w-full" value={selectedQuestion.fieldType} onChange={(e) => updateQuestion(selected.sectionId, selectedQuestion.id, { fieldType: e.target.value })} disabled={published}>
+                    <select className="sq-select mt-1 w-full" value={selectedQuestion.fieldType} onChange={(e) => changeFieldType(selected.sectionId, selectedQuestion.id, e.target.value)} disabled={published}>
                       {FIELD_TYPES.map((type) => (
                         <option key={type} value={type}>{formatEnumLabel(type, lang)}</option>
                       ))}
+                      {FIELD_TYPES.includes(selectedQuestion.fieldType as (typeof FIELD_TYPES)[number]) ? null : (
+                        <option value={selectedQuestion.fieldType}>{formatEnumLabel(selectedQuestion.fieldType, lang)}</option>
+                      )}
                     </select>
                   </label>
                   <label className="flex items-center gap-2 text-[12px] font-semibold text-[#374151]">
                     <input type="checkbox" className="h-4 w-4 accent-[#D9461F]" checked={selectedQuestion.required} onChange={(e) => updateQuestion(selected.sectionId, selectedQuestion.id, { required: e.target.checked })} disabled={published} />
                     {t("Required")}
                   </label>
-                  {selectedQuestion.fieldType === "single_choice" || selectedQuestion.fieldType === "multi_choice" ? (
-                    <label className="block text-[11.5px] font-semibold text-[#374151]">
-                      {t("Options (one per line, EN)")}
-                      <textarea
-                        className="sq-input mt-1"
-                        rows={3}
-                        value={(selectedQuestion.options ?? []).join("\n")}
-                        onChange={(e) => updateQuestion(selected.sectionId, selectedQuestion.id, { options: e.target.value.split("\n").filter((line) => line.trim() !== "") })}
+                  {isChoiceType(selectedQuestion.fieldType) ? (
+                    <fieldset className="rounded-[7px] border border-[#DDD7CA] bg-[#FAF8F4] p-3">
+                      <legend className="px-1 font-mono text-[10px] font-bold uppercase text-[#6B7280]">{t("Answer options")}</legend>
+                      <div className="space-y-2">
+                        {choicesFor(selectedQuestion.options, selectedQuestion.optionsAr).map((choice, index) => (
+                          <div key={index} className="rounded-[6px] border border-[#E7E2D7] bg-[#FAF8F4] p-2">
+                            <div className="flex items-center justify-between gap-2 pb-1.5">
+                              <span className="font-mono text-[10px] font-bold uppercase text-[#6B7280]">{t("Option")} {index + 1}</span>
+                              <button
+                                type="button"
+                                aria-label={`${t("Remove option")} ${index + 1}`}
+                                onClick={() => removeChoice(selected.sectionId, selectedQuestion.id, index)}
+                                disabled={published}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] text-[#B53717] hover:bg-[#FCEAE4] disabled:opacity-40"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+                            </div>
+                            <input
+                              className="sq-input"
+                              dir="ltr"
+                              value={choice.en}
+                              aria-label={`${t("Option")} ${index + 1} — ${t("Option (English)")}`}
+                              placeholder={t("Option (English)")}
+                              onChange={(e) => setChoiceLabel(selected.sectionId, selectedQuestion.id, index, { en: e.target.value })}
+                              disabled={published}
+                            />
+                            <input
+                              className="sq-input mt-1.5"
+                              dir="rtl"
+                              value={choice.ar}
+                              aria-label={`${t("Option")} ${index + 1} — ${t("Option (Arabic)")}`}
+                              placeholder={t("Option (Arabic)")}
+                              onChange={(e) => setChoiceLabel(selected.sectionId, selectedQuestion.id, index, { ar: e.target.value })}
+                              disabled={published}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => addChoice(selected.sectionId, selectedQuestion.id)}
                         disabled={published}
-                      />
-                    </label>
+                        className="mt-2 inline-flex h-8 w-full items-center justify-center gap-1 rounded-[5px] border border-[#C9C1B0] bg-[#FAF8F4] text-[11.5px] font-semibold text-[#13161B] hover:bg-[#E4DFD4] disabled:opacity-40"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        {t("Add option")}
+                      </button>
+                      {choicesFor(selectedQuestion.options, selectedQuestion.optionsAr).length < MIN_CHOICES ? (
+                        <p className="mt-1.5 text-[10.5px] text-[#B53717]">{t("A choice question needs at least two options.")}</p>
+                      ) : null}
+                    </fieldset>
                   ) : null}
 
                   <fieldset className="rounded-[7px] border border-[#DDD7CA] bg-[#FAF8F4] p-3 space-y-2">
