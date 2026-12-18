@@ -46,6 +46,15 @@ const TAB_LABEL: Record<Tab, string> = {
   queued: "Queued",
 }
 
+/** The tab's own status for its Arabic label. The filter above sends several stored statuses per tab, which is not a
+ * label; these are the single statuses the badge table already translates. */
+const TAB_LABEL_STATUS: Record<Tab, string | null> = {
+  all: null,
+  completed: "completed",
+  in_progress: "in_progress",
+  queued: "queued",
+}
+
 const TAB_STATUS: Record<Tab, string | undefined> = {
   all: undefined,
   // The list filters on the statuses the database stores, not on the tab's own label: submitted and approved are
@@ -146,7 +155,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
                   setTab(key)
                 }}
               >
-                {lang === "ar" && TAB_STATUS[key] ? (statusLabel(TAB_STATUS[key])?.ar ?? TAB_LABEL[key]) : t(TAB_LABEL[key])}
+                {lang === "ar" && TAB_LABEL_STATUS[key] ? (statusLabel(TAB_LABEL_STATUS[key])?.ar ?? t(TAB_LABEL[key])) : t(TAB_LABEL[key])}
                 {counts ? <span className="ms-2 sq-tabular opacity-80">{counts[key]}</span> : null}
               </button>
             ))}
