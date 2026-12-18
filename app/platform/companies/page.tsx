@@ -6,7 +6,7 @@ import { Plus } from "lucide-react"
 
 import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
-import { JourneyShell, openCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
+import { JourneyShell, enterCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   JourneyApiError,
@@ -48,7 +48,24 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [entering, setEntering] = useState<string | null>(null)
   const canManage = ctx.allows("managePlatformTenants")
+
+  /**
+   * Opening a company workspace is a recorded entry, not a silent switch: the entry call is made first so the
+   * database writes the audit event and answers the company it entered, and the frame then lands inside with that
+   * name and code. If the entry is refused the operator stays on this screen and reads why.
+   */
+  const openWorkspace = async (companyId: string) => {
+    setEntering(companyId)
+    setError(null)
+    try {
+      await enterCompanyWorkspace(companyId, { accessToken: ctx.accessToken })
+    } catch (cause) {
+      setError(describeError(cause, t("The company could not load")))
+      setEntering(null)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -135,7 +152,12 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
                         <Link href={`/platform/companies/detail?companyId=${company.id}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
                           {t("Manage Modules")}
                         </Link>
-                        <button type="button" className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline" onClick={() => openCompanyWorkspace(company.id)}>
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline"
+                          disabled={entering === company.id}
+                          onClick={() => void openWorkspace(company.id)}
+                        >
                           {t("Open Workspace")}
                         </button>
                         {canManage ? (
