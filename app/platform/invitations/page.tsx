@@ -216,10 +216,12 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                             try {
                               const minted = await linkPlatformInvitation(invitation.id, { accessToken: ctx.accessToken })
                               if (!minted.token) {
-                                setError(t("The link could not be created for this invitation."))
+                                setError(t("The invitation could not be issued."))
                                 return
                               }
-                              setLinks((current) => ({ ...current, [invitation.id]: buildAcceptLink(window.location.origin, minted.token) }))
+                              const link = buildAcceptLink(window.location.origin, minted.token)
+                              setLinks((current) => ({ ...current, [invitation.id]: link }))
+                              await copyLink(link, invitation.id)
                             } catch (cause) {
                               setError(describeError(cause, "link_failed"))
                             } finally {
@@ -227,7 +229,7 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                             }
                           }}
                         >
-                          {linkingId === invitation.id ? t("Creating") : t("Get link")}
+                          {t("Copy link")}
                         </button>
                       ) : null}
                       {links[invitation.id] ? (
