@@ -852,8 +852,13 @@ export const createForm = (
     idempotencyKey: options.idempotencyKey,
   })
 }
-export const cloneForm = (id: string, options: JourneyCallOptions, fromRevision: number) =>
-  journeyCall<{ id: string; revision: number }>(`/v1/forms/${encodeURIComponent(id)}/clone`, { ...options, method: "POST", body: { fromRevision } })
+/**
+ * POST /v1/forms/{id}/clone. The route takes an optional bilingual title and nothing else, and the global validation
+ * pipe rejects any property the DTO does not declare, so this sends no body at all: it used to send {fromRevision},
+ * which made every clone of a published revision fail with 400 "property fromRevision should not exist".
+ */
+export const cloneForm = (id: string, options: JourneyCallOptions) =>
+  journeyCall<{ id: string; revision: number }>(`/v1/forms/${encodeURIComponent(id)}/clone`, { ...options, method: "POST" })
 export const publishForm = (id: string, options: JourneyCallOptions, revision: number) =>
   journeyCall<{ version: number; publishedAt: string }>(`/v1/forms/${encodeURIComponent(id)}/publish`, { ...options, method: "POST", body: { revision } })
 
