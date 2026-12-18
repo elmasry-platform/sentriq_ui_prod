@@ -239,7 +239,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
           {t("Provision New Tenant Company")}
         </h2>
         <p className="mt-1 text-xs text-[var(--sq-ink-600)]">
-          {t("Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and logs a simulated Superadmin invitation.")}
+          {t("Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and issues the Superadmin invitation that appears in Platform Invitations.")}
         </p>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -273,7 +273,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
             <input className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm" value={superadminName} onChange={(event) => setSuperadminName(event.target.value)} />
           </label>
           <label className="block text-xs font-semibold text-[var(--sq-ink-700)] sm:col-span-2">
-            {t("Superadmin Email (Simulated Invite)")} *
+            {t("Superadmin Email")} *
             <input
               type="email"
               dir="ltr"
