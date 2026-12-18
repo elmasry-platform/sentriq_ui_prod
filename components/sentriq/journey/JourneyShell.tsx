@@ -17,14 +17,16 @@ import {
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
 import { readSessionFacts, sessionFactsAreFresh, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
-import { can, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
+import { can, mayWrite, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
 import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
+  enterPlatformCompany,
   getMe,
   getMyTenants,
   JourneyApiError,
   type CapabilityEnvelopeResponse,
+  type JourneyCallOptions,
   type Me,
   type TenantChoice,
 } from "@/lib/sentriq/journey/api"
@@ -79,6 +81,16 @@ export function openCompanyWorkspace(companyId: string, label?: { name: string; 
     /* storage unavailable: the shell falls back to the first tenant */
   }
   window.location.assign("/company/home")
+}
+
+/**
+ * Enter a company the way the product means it to happen: the entry call is made first, so the database records the
+ * entry and the audit trail carries it, and the frame then lands inside with the name and code the entry answered.
+ * Without the label the shell has no company to show, and the read-only marker has nothing to describe.
+ */
+export async function enterCompanyWorkspace(companyId: string, options: JourneyCallOptions) {
+  const entered = await enterPlatformCompany(companyId, options)
+  openCompanyWorkspace(companyId, { name: entered.name, code: entered.code })
 }
 
 /** The company the platform owner entered, as the entry call described it. Null when this is an ordinary session. */
@@ -439,7 +451,8 @@ function JourneyShellInner({
     tenant,
     tenants,
     capabilities: envelope,
-    allows: (name) => can(envelope, CAPABILITY[name]).allowed,
+    // A write control asks mayWrite: the owner's read-only entry allows the surface but never the change.
+    allows: (name) => mayWrite(envelope, CAPABILITY[name]).allowed,
     asOfDate,
     publishAsOfDate: setAsOfDate,
     reload,
