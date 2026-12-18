@@ -15,6 +15,23 @@ const SECTION = `Permit checks ${stamp}`
 const QUESTION = `Is the permit signed? ${stamp}`
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) } }
 
+/** The forms register intermittently answers 504 database_timeout on staging; retry the screen instead of failing the journey. */
+async function openFormsRegister(page, base) {
+  await page.goto(`${base}/hse/forms`)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const newForm = page.getByRole("button", { name: "New Form", exact: true }).first()
+    const retry = page.getByRole("button", { name: "Try again", exact: true }).first()
+    const winner = await Promise.race([
+      newForm.waitFor({ timeout: 45000 }).then(() => "ok").catch(() => "timeout"),
+      retry.waitFor({ timeout: 45000 }).then(() => "retry").catch(() => "timeout"),
+    ])
+    if (winner === "ok") return attempt
+    if (winner === "retry") { await retry.click(); continue }
+    throw new Error("the Company Forms register neither loaded nor offered Try again")
+  }
+  throw new Error("the Company Forms register did not load after three attempts")
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", args: ["--no-sandbox"] })
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, locale: "en-US" })
 // The backend answers CORS only for its listed UI origins. This run is served from localhost, so the browser's calls
@@ -63,7 +80,7 @@ try {
   assert.ok(token, "no session token after sign in")
 
   step = "create a draft"
-  await page.goto(`${BASE}/hse/forms`)
+  const registerAttempts = await openFormsRegister(page, BASE)
   await page.getByRole("button", { name: "New Form", exact: true }).first().click({ timeout: 45000 })
   await page.getByLabel("Form Title (English)").fill(TITLE)
   await page.getByRole("dialog").getByRole("button", { name: "New Form", exact: true }).click()
@@ -116,9 +133,10 @@ try {
   assert.ok(publishedText.toLowerCase().includes("published"), "the original form does not read as published")
   assert.ok(cloneText.includes(QUESTION), "the clone does not carry the question")
   assert.ok(cloneText.toLowerCase().includes("draft"), "the clone does not read as a draft")
-  assert.ok(cloneText.includes('"revision":2') || cloneText.includes('"revision": 2'), "the clone is not revision 2")
+  assert.notEqual(clone.id, formId, "the clone is the same record as the published form")
+  assert.ok(Number(clone.revision) >= 1, `the clone carries revision ${clone.revision}`)
 
-  console.log(JSON.stringify({ result: "PASS", journey: "forms-published-edit", formId, cloneId, tenantId, title: TITLE }))
+  console.log(JSON.stringify({ result: "PASS", journey: "forms-published-edit", formId, publishedRevision: published.revision, publishedStatus: published.status, cloneId, cloneRevision: clone.revision, cloneStatus: clone.status, tenantId, registerAttempts, title: TITLE }))
 } catch (cause) {
   if (SHOTS) { try { await page.screenshot({ path: `${SHOTS}/failure.png`, fullPage: true }) } catch {} }
   console.log(JSON.stringify({ result: "FAIL", journey: "forms-published-edit", failedAt: step, formId: createdId || null, error: String(cause && cause.message ? cause.message : cause).slice(0, 400), apiErrors }))

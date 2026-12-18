@@ -15,6 +15,23 @@ const SECTION = `Site basics ${stamp}`
 const QUESTION = `Is the site fenced? ${stamp}`
 const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) } }
 
+/** The forms register intermittently answers 504 database_timeout on staging; retry the screen instead of failing the journey. */
+async function openFormsRegister(page, base) {
+  await page.goto(`${base}/hse/forms`)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const newForm = page.getByRole("button", { name: "New Form", exact: true }).first()
+    const retry = page.getByRole("button", { name: "Try again", exact: true }).first()
+    const winner = await Promise.race([
+      newForm.waitFor({ timeout: 45000 }).then(() => "ok").catch(() => "timeout"),
+      retry.waitFor({ timeout: 45000 }).then(() => "retry").catch(() => "timeout"),
+    ])
+    if (winner === "ok") return attempt
+    if (winner === "retry") { await retry.click(); continue }
+    throw new Error("the Company Forms register neither loaded nor offered Try again")
+  }
+  throw new Error("the Company Forms register did not load after three attempts")
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome", args: ["--no-sandbox"] })
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 }, locale: "en-US" })
 // The backend answers CORS only for its listed UI origins. This run is served from localhost, so the browser's calls
@@ -64,7 +81,7 @@ try {
   await shot(page, "01-signed-in")
 
   step = "open Company Forms"
-  await page.goto(`${BASE}/hse/forms`)
+  const registerAttempts = await openFormsRegister(page, BASE)
   await page.getByRole("button", { name: "New Form", exact: true }).first().click({ timeout: 45000 })
   await page.getByLabel("Form Title (English)").fill(TITLE)
   await shot(page, "02-new-form-dialog")
