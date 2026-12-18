@@ -188,3 +188,26 @@ test("definition: the builder's names are stored as the database's, and the Arab
   // The validator requires a title in every declared language; an empty Arabic prompt falls back to English.
   assert.deepEqual(stored.title, { en: "Question", ar: "Question" })
 })
+
+test("choices: the stored definition is read first, in both languages", async () => {
+  const { questionChoices, choicesFromDefinition } = await import("./field-types.ts")
+  const definition = {
+    questions: [
+      {
+        id: "q1",
+        config: { choices: [{ label: { en: "1111", ar: "ألف" } }, { label: { en: "5555", ar: "خمسة" } }] },
+      },
+    ],
+  }
+  // The mapped options alone lose the Arabic label; the definition carries both.
+  assert.deepEqual(questionChoices({ id: "q1", options: ["1111", "5555"], optionsAr: null }, definition), {
+    options: ["1111", "5555"],
+    optionsAr: ["ألف", "خمسة"],
+  })
+  // A copy of a library template keeps its questions inside the section, not in a flat list.
+  const inline = { sections: [{ questions: [{ id: "q9", config: { choices: [{ label: { en: "A", ar: "أ" } }] } }] }] }
+  assert.deepEqual(choicesFromDefinition(inline, "q9"), { options: ["A"], optionsAr: ["أ"] })
+  // No definition at all: fall back to what the route mapped.
+  assert.deepEqual(questionChoices({ id: "q2", options: ["X"], optionsAr: ["س"] }, null), { options: ["X"], optionsAr: ["س"] })
+  assert.deepEqual(questionChoices({ id: "q3", options: null, optionsAr: null }, { questions: [] }), { options: [], optionsAr: [] })
+})
