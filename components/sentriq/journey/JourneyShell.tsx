@@ -62,19 +62,36 @@ export interface JourneyContext {
 }
 
 export const TENANT_STORAGE_KEY = "sentriq-journey-tenant"
+/** The name and code of a company the platform owner entered, which is not in the caller's own tenant list. */
+export const TENANT_LABEL_STORAGE_KEY = "sentriq-journey-tenant-label"
 
 /**
  * Enter a tenant context: remember the company and land in its workspace. The
  * platform personas use this to cross the boundary deliberately, which is the
  * only way platform administration touches a company workspace.
  */
-export function openCompanyWorkspace(companyId: string) {
+export function openCompanyWorkspace(companyId: string, label?: { name: string; code: string }) {
   try {
     window.sessionStorage.setItem(TENANT_STORAGE_KEY, companyId)
+    if (label) window.sessionStorage.setItem(TENANT_LABEL_STORAGE_KEY, JSON.stringify(label))
+    else window.sessionStorage.removeItem(TENANT_LABEL_STORAGE_KEY)
   } catch {
     /* storage unavailable: the shell falls back to the first tenant */
   }
   window.location.assign("/company/home")
+}
+
+/** The company the platform owner entered, as the entry call described it. Null when this is an ordinary session. */
+function readEnteredLabel(tenantId: string): TenantChoice | null {
+  try {
+    const raw = window.sessionStorage.getItem(TENANT_LABEL_STORAGE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { name?: unknown; code?: unknown }
+    if (typeof parsed.name !== "string" || typeof parsed.code !== "string") return null
+    return { id: tenantId, name: parsed.name, nameAr: null, code: parsed.code } as TenantChoice
+  } catch {
+    return null
+  }
 }
 
 function initialsOf(name: string, email: string): string {
@@ -211,7 +228,12 @@ function JourneyShellInner({
     const rememberedTenant = typeof window !== "undefined" ? window.sessionStorage.getItem(TENANT_STORAGE_KEY) : null
     const cachedFacts = readSessionFacts(session.accessToken)
     const pickTenant = (meResult: Me, list: TenantChoice[]) =>
-      (rememberedTenant && list.some((tenant) => tenant.id === rememberedTenant) ? rememberedTenant : null) ??
+      // A platform operator keeps the company it entered even though it holds no membership there: the entry call
+      // recorded it, and api.my_capabilities answers that caller read-only for it. Everyone else keeps the rule that
+      // a remembered tenant must still be one of their own.
+      (rememberedTenant && (list.some((tenant) => tenant.id === rememberedTenant) || isPlatformOperator(meResult))
+        ? rememberedTenant
+        : null) ??
       (meResult.companyId && list.some((tenant) => tenant.id === meResult.companyId) ? meResult.companyId : null) ??
       list[0]?.id ??
       null
@@ -326,7 +348,13 @@ function JourneyShellInner({
   )
 
   const allowedHere = mayEnterWorkspace(workspace, entry)
-  const tenant = tenants.find((row) => row.id === tenantId) ?? null
+  // A platform owner enters a company it does not belong to: the company is deliberately not in `tenants`, so the
+  // label it entered with is what the frame shows, and the marker says whose access this is.
+  const ownerEntry =
+    operator && tenantId && !tenants.some((row) => row.id === tenantId)
+      ? readEnteredLabel(tenantId)
+      : null
+  const tenant = tenants.find((row) => row.id === tenantId) ?? ownerEntry
   const groups = WORKSPACE_GROUPS[workspace]
 
   if (sessionLoading || busy) {
@@ -684,6 +712,11 @@ function JourneyShellInner({
                     <bdi dir="ltr" className="font-mono text-[11px] text-[#7A756A]">
                       {tenant.code}
                     </bdi>
+                  ) : null}
+                  {ownerEntry ? (
+                    <span className="rounded-[4px] border border-[#DDD7CA] bg-[#ECE8DF] px-1.5 py-0.5 text-[10.5px] font-semibold text-[#5B564D]">
+                      {lang === "ar" ? "دخول مالك المنصة · قراءة فقط" : "Platform-owner access · read-only"}
+                    </span>
                   ) : null}
                   <ChevronDown className="h-3.5 w-3.5 text-[#7A756A]" aria-hidden="true" />
                 </button>
