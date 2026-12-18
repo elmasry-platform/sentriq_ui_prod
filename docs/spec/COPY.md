@@ -805,14 +805,14 @@ Total strings: see per-file counts.
 | PlatformPages.tsx#30 | Activate | تفعيل |
 | PlatformPages.tsx#31 | Open Workspace | فتح المساحة |
 | PlatformPages.tsx#32 | Provision New Tenant Company | تهيئة شركة مشتركة جديدة |
-| PlatformPages.tsx#33 | Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and logs a simulated Superadmin invitation. | ينشئ بيئة شركة معزولة مع إتاحة افتراضية لمدة عام واحد ودعوة محاكاة للمدير الأعلى. |
+| PlatformPages.tsx#33 | Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and issues the Superadmin invitation that appears in Platform Invitations. | ينشئ بيئة شركة معزولة مع إتاحة افتراضية لمدة عام واحد ويصدر دعوة المدير الأعلى التي تظهر في شاشة دعوات المنصة. |
 | PlatformPages.tsx#34 | Company Name (English) | اسم الشركة (بالإنجليزية) |
 | PlatformPages.tsx#35 | Tenant Code | رمز الشركة |
 | PlatformPages.tsx#36 | Company Name (Arabic) | اسم الشركة (بالعربية) |
 | PlatformPages.tsx#37 | Industry | القطاع الصناعي |
 | PlatformPages.tsx#38 | Region | المنطقة |
 | PlatformPages.tsx#39 | Initial Superadmin Name | اسم المدير الأعلى للشركة |
-| PlatformPages.tsx#40 | Superadmin Email (Simulated Invite) | بريد المدير الأعلى (محاكاة) |
+| PlatformPages.tsx#40 | Superadmin Email | بريد المدير الأعلى |
 | PlatformPages.tsx#41 | Cancel | إلغاء |
 | PlatformPages.tsx#42 | Provision Tenant & Issue Invite | تهيئة الشركة وإصدار الدعوة |
 | PlatformPages.tsx#43 | Companies | سجل الشركات |
