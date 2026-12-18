@@ -459,12 +459,18 @@ export interface CompanyProvision {
   superadminEmail: string
 }
 
-/** Provision a tenant: creates the company, its default entitlement and a pending superadmin invitation in one transaction. */
+/**
+ * Provision a tenant: creates the company, its default entitlement and a pending superadmin invitation in one transaction.
+ * Provisioning is a creating call, so the backend requires an Idempotency-Key and answers 400 validation_failed without
+ * one - which the dialog showed as "some fields are missing" while marking no field. The caller supplies the key so a
+ * retry of the same attempt reuses it and cannot provision twice.
+ */
 export const provisionCompany = (options: JourneyCallOptions, body: CompanyProvision) =>
   journeyCall<{ id: string; code: string; entitlementId: string; invitationId: string; grantId: string }>("/v1/platform/companies", {
     ...options,
     method: "POST",
     body,
+    idempotencyKey: options.idempotencyKey ?? newIdempotencyKey(),
   })
 
 export const setCompanyStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "suspended"; reason: string }) =>
