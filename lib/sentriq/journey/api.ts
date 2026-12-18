@@ -445,6 +445,23 @@ export interface PlatformInvitation {
   acceptanceToken?: string | null
 }
 
+/** The acceptance link an operator hands the invitee. Minting one rotates the token: the previous link stops working,
+ *  and the invitation keeps the expiry it was issued with. */
+export interface PlatformInvitationLink {
+  id: string
+  token: string
+  email: string
+  companyId: string | null
+  companyName: string | null
+  expiresAt: string | null
+}
+
+export const linkPlatformInvitation = (id: string, options: JourneyCallOptions) =>
+  journeyCall<PlatformInvitationLink>(`/v1/platform/invitations/${encodeURIComponent(id)}/link`, {
+    ...options,
+    method: "POST",
+  })
+
 export const listPlatformCompanies = (options: JourneyCallOptions) => journeyCall<Page<PlatformCompany>>("/v1/platform/companies", options)
 export const listPlatformOperators = (options: JourneyCallOptions) => journeyCall<Page<PlatformOperator>>("/v1/platform/operators", options)
 export const listPlatformInvitations = (options: JourneyCallOptions) => journeyCall<Page<PlatformInvitation>>("/v1/platform/invitations", options)

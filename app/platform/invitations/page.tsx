@@ -9,6 +9,7 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   issuePlatformInvitation,
+  linkPlatformInvitation,
   JourneyApiError,
   listPlatformCompanies,
   listPlatformInvitations,
@@ -68,6 +69,8 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
 
   /** Clipboard first, then the older selection-based copy, because a staging page is often
    *  served over a host the clipboard API refuses. */
+  const [linkingId, setLinkingId] = useState<string | null>(null)
+
   async function copyLink(text: string, id: string) {
     let ok = false
     try {
@@ -200,6 +203,33 @@ function InvitationsScreen({ ctx }: { ctx: JourneyContext }) {
                           }}
                         >
                           {invitation.status === "revoked" ? t("Resend") : t("Revoke")}
+                        </button>
+                      ) : null}
+                      {invitation.status === "pending" && !links[invitation.id] ? (
+                        <button
+                          type="button"
+                          className="ms-2 text-xs font-semibold text-[var(--sq-blue-700)] hover:underline"
+                          disabled={linkingId === invitation.id}
+                          onClick={async () => {
+                            setLinkingId(invitation.id)
+                            setError(null)
+                            try {
+                              const minted = await linkPlatformInvitation(invitation.id, { accessToken: ctx.accessToken })
+                              if (!minted.token) {
+                                setError(t("The invitation could not be issued."))
+                                return
+                              }
+                              const link = buildAcceptLink(window.location.origin, minted.token)
+                              setLinks((current) => ({ ...current, [invitation.id]: link }))
+                              await copyLink(link, invitation.id)
+                            } catch (cause) {
+                              setError(describeError(cause, "link_failed"))
+                            } finally {
+                              setLinkingId(null)
+                            }
+                          }}
+                        >
+                          {t("Copy link")}
                         </button>
                       ) : null}
                       {links[invitation.id] ? (
