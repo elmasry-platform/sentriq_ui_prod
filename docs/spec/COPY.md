@@ -446,7 +446,7 @@ Total strings: see per-file counts.
 | CompanyFormsPage.tsx#24 | Cancel | إلغاء |
 | CompanyFormsPage.tsx#25 | Open in Form Builder | فتح في محرر النماذج |
 
-## src/pages/hse/FindingDetailPage.tsx  (42 strings)
+## src/pages/hse/FindingDetailPage.tsx  (43 strings)
 | key | EN | AR |
 |---|---|---|
 | FindingDetailPage.tsx#1 | Finding not found in active tenant. | الملاحظة غير موجودة في الشركة الحالية. |
@@ -491,6 +491,7 @@ Total strings: see per-file counts.
 | FindingDetailPage.tsx#40 | Target Closure Due Date | تاريخ استحقاق الإغلاق |
 | FindingDetailPage.tsx#41 | Cancel | إلغاء |
 | FindingDetailPage.tsx#42 | Create & Assign Action | إنشاء وإسناد الإجراء |
+| FindingDetailPage.tsx#43 | Print / Save as PDF | طباعة / حفظ بصيغة PDF |
 
 ## src/pages/hse/FindingsListPage.tsx  (19 strings)
 | key | EN | AR |
