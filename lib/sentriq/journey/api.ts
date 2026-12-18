@@ -20,7 +20,7 @@ import { BACKEND_URL } from "@/lib/portal/supabase"
 
 import { companyEntitlementPath, companyExceptionsPath, companyStatusPath, invitationStatusPath, operatorStatusPath } from "./paths"
 import { asPage } from "./list-shape"
-import { canonicalFieldType, isChoiceType, optionsFromChoices } from "./field-types"
+import { canonicalFieldType, isChoiceType, questionChoices as fieldQuestionChoices } from "./field-types"
 import { definitionFromSections } from "./form-definition"
 import { RETRY_DELAY_MS, shouldRetry } from "./retry"
 
@@ -726,23 +726,16 @@ export interface FormDefinitionLike {
     id?: string | null
     config?: { choices?: Array<{ label?: { en?: string | null; ar?: string | null } | null }> | null } | null
   }> | null
+  sections?: Array<{
+    questions?: Array<{
+      id?: string | null
+      config?: { choices?: Array<{ label?: { en?: string | null; ar?: string | null } | null }> | null } | null
+    }> | null
+  } | null> | null
 }
 
-/**
- * The choices a select question carries.
- *
- * The backend's journey mapper reads config.options while the builder writes config.choices, so a
- * select saved by the builder has come back with no options at all - which made the answers the
- * author wrote disappear on reload and be replaced by "Option 1 / Option 2" on the next save. The
- * stored definition travels in the same response, so its choices are the reliable source; the mapped
- * options are used when they are there.
- */
-export function questionChoices(question: FormQuestion, definition?: FormDefinitionLike | null): { options: string[]; optionsAr: string[] } {
-  if (question.options && question.options.length > 0) return { options: question.options, optionsAr: question.optionsAr ?? [] }
-  const stored = optionsFromChoices(definition?.questions?.find((entry) => entry?.id === question.id)?.config?.choices)
-  if (stored.options.length > 0) return stored
-  return { options: question.options ?? [], optionsAr: question.optionsAr ?? [] }
-}
+/** The choices a select question carries, read from the stored definition (see field-types.ts). */
+export const questionChoices = fieldQuestionChoices
 
 export const getForm = (id: string, options: JourneyCallOptions) => journeyCall<CompanyForm>(`/v1/forms/${encodeURIComponent(id)}`, options)
 

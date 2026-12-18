@@ -121,3 +121,42 @@ export function defaultChoices(): ChoiceText[] {
     { en: "Option 2", ar: "الخيار 2" },
   ]
 }
+
+/** The part of a stored form definition that carries a select question's choices. */
+export interface DefinitionChoiceQuestion {
+  id?: string | null
+  config?: { choices?: Array<{ label?: { en?: string | null; ar?: string | null } | null }> | null } | null
+}
+
+export interface DefinitionChoices {
+  questions?: DefinitionChoiceQuestion[] | null
+  sections?: Array<{ questions?: DefinitionChoiceQuestion[] | null } | null> | null
+}
+
+/** The stored choices for one question, from the flat list or from a section's inline questions. */
+export function choicesFromDefinition(definition: DefinitionChoices | null | undefined, questionId: string): { options: string[]; optionsAr: string[] } {
+  const flat = definition?.questions?.find((entry) => entry?.id === questionId)
+  if (flat) return optionsFromChoices(flat.config?.choices)
+  for (const section of definition?.sections ?? []) {
+    const inline = section?.questions?.find((entry) => entry?.id === questionId)
+    if (inline) return optionsFromChoices(inline.config?.choices)
+  }
+  return { options: [], optionsAr: [] }
+}
+
+/**
+ * The choices a select question carries.
+ *
+ * The stored definition is the source of truth: it is the only place both labels live. The mapped
+ * options/optionsAr pair is the fallback for a response that carries no definition at all. (The
+ * backend's journey mapper read config.options only, so a select saved by the builder came back
+ * with no options and the author's answers vanished on reload.)
+ */
+export function questionChoices(
+  question: { id: string; options?: string[] | null; optionsAr?: string[] | null },
+  definition?: DefinitionChoices | null,
+): { options: string[]; optionsAr: string[] } {
+  const stored = choicesFromDefinition(definition, question.id)
+  if (stored.options.length > 0) return stored
+  return { options: question.options ?? [], optionsAr: question.optionsAr ?? [] }
+}
