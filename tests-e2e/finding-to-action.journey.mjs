@@ -123,20 +123,29 @@ try {
   const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10)
   const dueBox = dialog.getByLabel(/Target Closure Due Date/i).first()
   await dueBox.fill(due)
-  await dialog.getByRole("button", { name: "Create Corrective Action", exact: true }).click({ timeout: 45000 })
-  // Either the dialog closes and the action is real, or the product refuses and the refusal is the finding.
-  const settled = await Promise.race([
-    dialog.waitFor({ state: "detached", timeout: 30000 }).then(() => "created").catch(() => "timeout"),
-    page.waitForTimeout(30000).then(() => "timeout"),
-  ])
-  if (settled !== "created") {
-    const dialogText = await dialog.innerText().catch(() => "")
-    throw new Error(`the dialog did not accept the corrective action; it still shows: ${dialogText.replace(/\s+/g, " ").slice(0, 300)}`)
+  // The product refuses a second open action for the same finding and assignee (duplicate_action), so a re-run
+  // reuses the action the first run created, exactly as the header says, instead of failing on its own record.
+  if (reusable) {
+    actionId = reusable.id
+    actionCode = reusable.code
+    await page.keyboard.press("Escape").catch(() => {})
+    await dialog.waitFor({ state: "detached", timeout: 15000 }).catch(() => {})
+  } else {
+    await dialog.getByRole("button", { name: "Create Corrective Action", exact: true }).click({ timeout: 45000 })
+    // Either the dialog closes and the action is real, or the product refuses and the refusal is the finding.
+    const settled = await Promise.race([
+      dialog.waitFor({ state: "detached", timeout: 30000 }).then(() => "created").catch(() => "timeout"),
+      page.waitForTimeout(30000).then(() => "timeout"),
+    ])
+    if (settled !== "created") {
+      const dialogText = await dialog.innerText().catch(() => "")
+      throw new Error(`the dialog did not accept the corrective action; it still shows: ${dialogText.replace(/\s+/g, " ").slice(0, 300)}`)
+    }
   }
 
   step = "the server holds the action and links it to the finding"
   const actionsAfter = asList((await api(`/v1/actions?limit=50`)).body)
-  const created = actionsAfter.find((a) => a.findingId === findingId)
+  const created = actionsAfter.find((a) => a.findingId === findingId && (!actionId || a.id === actionId)) ?? actionsAfter.find((a) => a.findingId === findingId)
   assert.ok(created, `no corrective action is linked to ${findingCode} after the dialog reported success`)
   actionId = created.id
   actionCode = created.code
