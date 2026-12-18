@@ -490,6 +490,17 @@ export const provisionCompany = (options: JourneyCallOptions, body: CompanyProvi
     idempotencyKey: options.idempotencyKey ?? newIdempotencyKey(),
   })
 
+/**
+ * The owner's read-only entry into a company it does not belong to. The database refuses anyone who is not the
+ * platform owner, records the entry in the audit trail (platform.company.enter) and answers the company it entered,
+ * so the screen has a name and a code to show even though the caller holds no membership there.
+ */
+export const enterPlatformCompany = (companyId: string, options: JourneyCallOptions) =>
+  journeyCall<{ tenantId: string; name: string; code: string; access: string; enteredAt: string }>(
+    `/v1/platform/companies/${encodeURIComponent(companyId)}/enter`,
+    { ...options, method: "POST" },
+  )
+
 export const setCompanyStatus = (id: string, options: JourneyCallOptions, body: { status: "active" | "suspended"; reason: string }) =>
   journeyCall<PlatformCompany>(companyStatusPath(id), { ...options, method: "PATCH", body })
 
