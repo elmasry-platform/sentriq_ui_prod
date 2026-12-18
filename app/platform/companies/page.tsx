@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/state
 import {
   JourneyApiError,
   listPlatformCompanies,
+  newIdempotencyKey,
   provisionCompany,
   setCompanyStatus,
   type PlatformCompany,
@@ -182,6 +183,9 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
   const [superadminEmail, setSuperadminEmail] = useState("")
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // One key per provisioning attempt: a retry after a failure reuses it, so a network retry cannot
+  // provision the same company twice. A successful provision closes the dialog, so the next one is fresh.
+  const [provisionKey, setProvisionKey] = useState(() => newIdempotencyKey())
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -200,7 +204,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
     setError(null)
     try {
       await provisionCompany(
-        { accessToken: ctx.accessToken },
+        { accessToken: ctx.accessToken, idempotencyKey: provisionKey },
         {
           name: name.trim(),
           nameAr: nameAr.trim() || undefined,
@@ -211,6 +215,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
           superadminEmail: superadminEmail.trim(),
         },
       )
+      setProvisionKey(newIdempotencyKey())
       ctx.reload()
       onClose()
     } catch (cause) {
