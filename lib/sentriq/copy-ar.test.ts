@@ -20,9 +20,9 @@ function rows() {
     .map((m) => ({ key: m[1], en: m[2], ar: m[3] }))
 }
 
-test("the string table carries all 792 prototype strings", () => {
-  assert.equal(rows().length, 792)
-  assert.equal(COPY_SOURCE_ROWS, 792)
+test("the string table carries all 793 prototype strings", () => {
+  assert.equal(rows().length, 793)
+  assert.equal(COPY_SOURCE_ROWS, 793)
 })
 
 test("every catalogue entry has Arabic and English text", () => {

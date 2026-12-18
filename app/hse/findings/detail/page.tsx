@@ -336,7 +336,7 @@ function FindingScreen({ ctx }: { ctx: JourneyContext }) {
             className="sq-btn-secondary"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{lang === "ar" ? "تصدير PDF" : "Export Dossier (PDF)"}</span>
+            <span>{t("Print / Save as PDF")}</span>
           </button>
           <button type="button" onClick={handleShare} className="sq-btn-secondary">
             {copied ? <Check className="h-3.5 w-3.5 text-[#147A5E]" aria-hidden="true" /> : <Share2 className="h-3.5 w-3.5" aria-hidden="true" />}
