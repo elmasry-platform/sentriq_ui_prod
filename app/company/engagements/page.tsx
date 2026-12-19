@@ -169,7 +169,7 @@ function EngagementsScreen({ ctx }: { ctx: JourneyContext }) {
                       </p>
                     </td>
                     <td className="px-4 py-2">
-                      <p className="text-xs">{engagement.type.replaceAll("_", " ")}</p>
+                      <p className="text-xs">{engagement.type ? engagement.type.replaceAll("_", " ") : "—"}</p>
                       {engagement.type === "contractor_worker" ? (
                         <p className="text-[11px] text-[var(--sq-ink-600)]">{engagement.contractorCompany ?? t("Missing Contractor Company")}</p>
                       ) : null}
