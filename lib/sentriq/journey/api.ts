@@ -241,7 +241,8 @@ export interface Person {
   email: string
   jobTitle: string | null
   jobTitleAr: string | null
-  membershipRole: string
+  /** Null when the person exists with no company membership role - the API returns that, so the screen must render it. */
+  membershipRole: string | null
   primarySiteId: string | null
   primarySiteName?: string | null
   status: string
