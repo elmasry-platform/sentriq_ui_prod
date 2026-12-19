@@ -115,7 +115,7 @@ function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
                         <Bdi>{person.email}</Bdi>
                       </p>
                     </td>
-                    <td className="px-4 py-2 text-xs">{person.membershipRole.replaceAll("_", " ")}</td>
+                    <td className="px-4 py-2 text-xs">{person.membershipRole ? person.membershipRole.replaceAll("_", " ") : "—"}</td>
                     <td className="px-4 py-2 sq-tabular">{person.engagementCount ?? "—"}</td>
                     <td className="px-4 py-2">{person.primarySiteName ?? "—"}</td>
                     <td className="px-4 py-2">
@@ -180,7 +180,7 @@ function ProfileDrawer({ ctx, person, onClose }: { ctx: JourneyContext; person: 
         <dl className="mt-3 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <dt className="text-[var(--sq-ink-600)]">{t("Company Role")}</dt>
-            <dd>{person.membershipRole.replaceAll("_", " ")}</dd>
+            <dd>{person.membershipRole ? person.membershipRole.replaceAll("_", " ") : "—"}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="text-[var(--sq-ink-600)]">{t("Job Title")}</dt>
