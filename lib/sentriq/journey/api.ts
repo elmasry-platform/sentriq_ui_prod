@@ -384,7 +384,25 @@ export const getPermissionCatalogue = (options: JourneyCallOptions) =>
   journeyCall<{ items: CatalogueEntry[] }>("/v1/access-rules/catalogue", options)
 /** Change one rule. A deny without a reason is refused by the server (deny_reason_required). */
 export const updateAccessRule = (id: string, options: JourneyCallOptions, body: { rule: "inherited" | "allowed" | "denied"; explicitDenyReason?: string }) =>
-  journeyCall<AccessRule>(`/v1/access-rules/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+  journeyCall(`/v1/access-rules/${encodeURIComponent(id)}`, { ...options, method: "PATCH", body })
+
+/**
+ * Create one rule. The server decides authority (iam.access_rules.manage), refuses a deny without a reason, a
+ * capability key the catalogue does not carry, and a person who is not a member of this company. `inherited` is not
+ * offered: an inherited rule is the absence of a row, which is what the PATCH route deletes.
+ */
+export interface AccessRuleCreate {
+  personId: string
+  capabilityKey: string
+  scopeType?: "company" | "site" | "task"
+  scopeId?: string
+  rule: "allowed" | "denied"
+  explicitDenyReason?: string
+  /** YYYY-MM-DD. An expired row refuses rather than grants. */
+  expiresAt?: string
+}
+export const createAccessRule = (options: JourneyCallOptions, body: AccessRuleCreate) =>
+  journeyCall<AccessRule>("/v1/access-rules", { ...options, method: "POST", body })
 export const resendCompanyInvitation = (id: string, options: JourneyCallOptions) =>
   journeyCall<CompanyInvitation>(`/v1/company-invitations/${encodeURIComponent(id)}/resend`, { ...options, method: "POST" })
 export const listCompanyInvitations = (options: JourneyCallOptions) => journeyCall<Page<CompanyInvitation>>("/v1/company-invitations", options)
@@ -962,7 +980,9 @@ export const transitionAction = (id: string, options: JourneyCallOptions, body: 
   journeyCall<ActionSummary>(`/v1/actions/${encodeURIComponent(id)}/transitions`, {
     ...options,
     method: "POST",
-    body,
+    // The backend's ActionTransitionDto requires the revision in the body (@AsciiInt @IsInt @Min(1)). The if-match
+    // header alone answers 400 validation_failed, which the case file showed as "The action could not be updated."
+    body: { ...body, revision: options.revision },
     revision: options.revision,
   })
 
