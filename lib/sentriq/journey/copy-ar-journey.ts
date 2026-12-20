@@ -342,4 +342,6 @@ export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
     "لا يوجد حدث تدقيق مسجّل بعد. الدخول إلى شركة هو ما يكتب حدثًا.",
   "What the platform recorded, who did it, and in which role. Read-only: nothing here can be edited.":
     "ما سجّلته المنصة، ومن قام به، وبأي دور. للقراءة فقط: لا شيء هنا قابل للتعديل.",
+  "No company entry events match this filter.": "لا توجد أحداث دخول إلى الشركات مطابقة لهذا المرشّح.",
+  "No platform events are recorded yet.": "لا توجد أحداث منصة مسجّلة بعد.",
 }
