@@ -22,9 +22,18 @@ export interface SessionFacts {
 /** Facts this stable are refreshed this often, not on every route change. */
 const FRESH_MS = 5 * 60 * 1000
 
-/** True when the cached answer is recent enough to trust without a network read. */
+/**
+ * True when the cached answer is recent enough to trust without a network read.
+ *
+ * An empty company list is never fresh. It is the one answer that changes underneath a person without them doing
+ * anything: an invitation accepted, a suspended company re-enabled. Caching it is what kept a re-enabled workspace
+ * shut - the shell painted "no workspace" from the cache on every route change until the five minutes ran out or the
+ * person signed in again. A person with no companies simply asks again, which costs one read.
+ */
 export function sessionFactsAreFresh(facts: SessionFacts | null): boolean {
-  return Boolean(facts && typeof facts.at === "number" && Date.now() - facts.at < FRESH_MS)
+  if (!facts) return false
+  if (facts.tenants.length === 0) return false
+  return typeof facts.at === "number" && Date.now() - facts.at < FRESH_MS
 }
 
 const KEY = "sentriq.session.facts"
