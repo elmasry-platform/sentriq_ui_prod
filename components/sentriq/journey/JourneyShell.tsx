@@ -18,7 +18,7 @@ import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
 import { readSessionFacts, sessionFactsAreFresh, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
 import { can, mayWrite, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
-import { isPlatformOperator, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
+import { isPlatformOperator, capabilityTenantFor, workspaceWithoutCompany } from "@/lib/sentriq/journey/entry"
 import { CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 import {
   enterPlatformCompany,
@@ -259,7 +259,7 @@ function JourneyShellInner({
     if (fresh && cachedFacts) {
       // Recent enough: the frame has everything it needs, so the screen does not pay for the two identity reads again.
       const initial = pickTenant(cachedFacts.me, cachedFacts.tenants)
-      readCapabilities(session.accessToken, initial)
+      readCapabilities(session.accessToken, capabilityTenantFor(workspace, cachedFacts.me, initial))
         .then((envelopeNow) => active && setEnvelope(envelopeNow))
         .catch((cause: unknown) => {
           if (!active) return
@@ -284,7 +284,7 @@ function JourneyShellInner({
         writeSessionFacts(session.accessToken, { me: meResult, tenants: list })
         const initial = pickTenant(meResult, list)
         setTenantId(initial)
-        const envelopeNow = await readCapabilities(session.accessToken, initial)
+        const envelopeNow = await readCapabilities(session.accessToken, capabilityTenantFor(workspace, meResult, initial))
         if (!active) return
         setEnvelope(envelopeNow)
       })
@@ -302,7 +302,7 @@ function JourneyShellInner({
     return () => {
       active = false
     }
-  }, [session, sessionLoading, tick])
+  }, [session, sessionLoading, tick, workspace])
 
   useEffect(() => {
     if (!session || !tenantId) {
@@ -321,7 +321,9 @@ function JourneyShellInner({
   useEffect(() => {
     if (!session || !tenantId) return
     let active = true
-    cachedCapabilities(session.accessToken, tenantId)
+    // Same rule as the session read: the platform workspace asks for platform capabilities, not the remembered
+    // company's, so this effect cannot overwrite the console's envelope with an empty company answer.
+    cachedCapabilities(session.accessToken, capabilityTenantFor(workspace, me, tenantId))
       .then((caps: CapabilityEnvelopeResponse) => {
         if (!active) return
         setEnvelope({ items: caps.items ?? [], delegatedSiteIds: caps.delegatedSiteIds ?? [] })
@@ -334,7 +336,7 @@ function JourneyShellInner({
     return () => {
       active = false
     }
-  }, [session, tenantId])
+  }, [session, tenantId, workspace, me])
 
   useEffect(() => {
     setNavOpen(false)
