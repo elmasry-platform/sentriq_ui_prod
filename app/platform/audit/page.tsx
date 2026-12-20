@@ -16,6 +16,7 @@ import { useJourneyT } from "@/lib/sentriq/journey/i18n"
  * write counterpart. The actor shown is the authenticated identity the database recorded, never one supplied by a
  * browser - which is the whole point of being able to open this screen at all.
  */
+// Read-only by construction: this screen has no write call and the route behind it has no write counterpart.
 export default function PlatformAuditPage() {
   return (
     <JourneyShell
@@ -76,7 +77,9 @@ function AuditScreen({ ctx }: { ctx: JourneyContext }) {
         <LoadingState label={t("Loading")} />
       ) : rows.length === 0 ? (
         <div className="sq-panel p-6 text-sm text-[var(--sq-ink-700)]">
-          {t("No audit event is recorded yet. An entry into a company is what writes one.")}
+          {entriesOnly
+            ? t("No company entry events match this filter.")
+            : t("No platform events are recorded yet.")}
         </div>
       ) : (
         <div className="sq-panel overflow-x-auto">
