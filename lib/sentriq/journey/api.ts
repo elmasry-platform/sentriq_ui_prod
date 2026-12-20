@@ -485,6 +485,26 @@ export const listPlatformCompanies = (options: JourneyCallOptions) => journeyCal
 export const listPlatformOperators = (options: JourneyCallOptions) => journeyCall<Page<PlatformOperator>>("/v1/platform/operators", options)
 export const listPlatformInvitations = (options: JourneyCallOptions) => journeyCall<Page<PlatformInvitation>>("/v1/platform/invitations", options)
 
+/** The read-only audit trail the console shows. There is no write counterpart: nothing can change a row. */
+export interface PlatformAuditEvent {
+  id: string | null
+  at: string | null
+  action: string | null
+  outcome: string | null
+  company: { id: string | null; name: string | null; code: string | null } | null
+  actor: { id: string | null; name: string | null; email: string | null; platformRole: string | null; kind: string }
+  recordType: string | null
+  recordId: string | null
+  summary: Record<string, unknown>
+  correlationId: string | null
+}
+
+export const listPlatformAudit = (options: JourneyCallOptions & { action?: string; limit?: number }) =>
+  journeyCall<Page<PlatformAuditEvent>>("/v1/platform/audit", {
+    accessToken: options.accessToken,
+    query: { ...(options.action ? { action: options.action } : {}), ...(options.limit ? { limit: String(options.limit) } : {}) },
+  })
+
 export interface CompanyProvision {
   name: string
   nameAr?: string

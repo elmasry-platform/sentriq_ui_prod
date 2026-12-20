@@ -35,6 +35,7 @@ export const WORKSPACE_GROUPS: Readonly<Record<Workspace, readonly NavGroup[]>> 
         { label: "Platform Operators", route: "/platform/operators", badge: "operators" },
         { label: "Platform Invitations", route: "/platform/invitations", badge: "pendingInvitations" },
         { label: "Platform Access", route: "/platform/access" },
+        { label: "Audit Trail", route: "/platform/audit" },
       ],
     },
   ],
