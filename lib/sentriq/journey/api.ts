@@ -497,6 +497,8 @@ export interface PlatformAuditEvent {
   recordId: string | null
   summary: Record<string, unknown>
   correlationId: string | null
+  /** The operator's own words for the change when the database recorded one (e.g. a suspension reason). */
+  note: string | null
 }
 
 export const listPlatformAudit = (options: JourneyCallOptions & { action?: string; limit?: number }) =>
