@@ -7,12 +7,20 @@
  * a badge key with no count renders nothing.
  */
 
+import type { CAPABILITY } from "./capabilities"
+
 export type Workspace = "platform" | "company" | "hse"
 
 export interface NavItem {
   /** English label; Arabic comes from the copy catalogue. */
   label: string
   route: string
+  /**
+   * The capability a person must hold for this item to be offered. A screen the server will refuse is not put in
+   * front of them: Module Availability is read behind core.entitlements.read, and a company_admin without it used to
+   * get a nav entry whose only outcome was "Module availability could not load".
+   */
+  requires?: keyof typeof CAPABILITY
   /** Which live count the item badges, when it has one. */
   badge?: "companies" | "operators" | "pendingInvitations" | "sites" | "orgUnits"
   /** Planned modules carry a static chip instead of a count. */
@@ -57,7 +65,7 @@ export const WORKSPACE_GROUPS: Readonly<Record<Workspace, readonly NavGroup[]>> 
       title: "Company Governance",
       items: [
         { label: "Company Access", route: "/company/access" },
-        { label: "Module Availability", route: "/company/entitlements" },
+        { label: "Module Availability", route: "/company/entitlements", requires: "viewCompanyEntitlements" },
       ],
     },
   ],
@@ -82,6 +90,21 @@ export const WORKSPACE_GROUPS: Readonly<Record<Workspace, readonly NavGroup[]>> 
       ],
     },
   ],
+}
+
+/**
+ * The groups a caller can actually act on. An item whose capability they do not hold is not offered: the screen
+ * behind it answers capability_denied, so an entry that can only end in a refusal is worse than no entry.
+ * A caller that holds nothing sees only the items with no requirement, which is the platform and structure lists.
+ */
+export function visibleGroups(
+  workspace: Workspace,
+  allows: (key: keyof typeof CAPABILITY) => boolean,
+): NavGroup[] {
+  return WORKSPACE_GROUPS[workspace].map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.requires || allows(item.requires)),
+  }))
 }
 
 /** The platform sidebar's static boundary note (SPEC §3). */

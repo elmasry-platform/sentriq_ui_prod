@@ -39,6 +39,7 @@ import {
   WORKSPACE_GROUPS,
   WORKSPACE_HOME,
   WORKSPACE_LABELS,
+  visibleGroups,
   workspaceForPath,
   type Workspace,
 } from "@/lib/sentriq/journey/nav"
@@ -369,7 +370,13 @@ function JourneyShellInner({
       ? readEnteredLabel(tenantId)
       : null
   const tenant = tenants.find((row) => row.id === tenantId) ?? ownerEntry
-  const groups = WORKSPACE_GROUPS[workspace]
+  // An item the caller's envelope cannot open is not offered. Module Availability is read behind
+  // core.entitlements.read, and a company_admin without it got a nav entry whose only outcome was
+  // "Module availability could not load" - a screen the server refuses should not be in the sidebar.
+  const groups = useMemo(
+    () => visibleGroups(workspace, (key) => can(envelope, CAPABILITY[key]).allowed),
+    [workspace, envelope],
+  )
 
   if (sessionLoading || busy) {
     return (
