@@ -327,4 +327,19 @@ export const COPY_AR_JOURNEY: Readonly<Record<string, string>> = {
   "SENTRIQ": "SENTRIQ",
   "Site topology schematic": "مخطط طوبولوجيا المواقع",
   "name@enterprise.com": "name@enterprise.com",
+  "Audit Trail": "سجل التدقيق",
+  "Actor": "المنفّذ",
+  "Role": "الدور",
+  "Outcome": "النتيجة",
+  "Correlation": "معرّف الربط",
+  "Recorded summary": "الملخص المسجّل",
+  "When": "الوقت",
+  "Reload": "إعادة التحميل",
+  "Company entry events only": "أحداث الدخول إلى الشركات فقط",
+  "Every row is written by the backend from the authenticated session. Rows are append-only and cannot be edited here.":
+    "كل سطر يكتبه الخادم من الجلسة الموثّقة. السجلات للإضافة فقط ولا يمكن تعديلها من هنا.",
+  "No audit event is recorded yet. An entry into a company is what writes one.":
+    "لا يوجد حدث تدقيق مسجّل بعد. الدخول إلى شركة هو ما يكتب حدثًا.",
+  "What the platform recorded, who did it, and in which role. Read-only: nothing here can be edited.":
+    "ما سجّلته المنصة، ومن قام به، وبأي دور. للقراءة فقط: لا شيء هنا قابل للتعديل.",
 }
