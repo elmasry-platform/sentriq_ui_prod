@@ -92,6 +92,7 @@ function AuditScreen({ ctx }: { ctx: JourneyContext }) {
                 <th className="px-3 py-2 text-start">{t("Company")}</th>
                 <th className="px-3 py-2 text-start">{t("Action")}</th>
                 <th className="px-3 py-2 text-start">{t("Outcome")}</th>
+                <th className="px-3 py-2 text-start">{t("Reason")}</th>
                 <th className="px-3 py-2 text-start">{t("Correlation")}</th>
                 <th className="px-3 py-2 text-start">{t("Recorded summary")}</th>
               </tr>
@@ -114,6 +115,7 @@ function AuditScreen({ ctx }: { ctx: JourneyContext }) {
                   </td>
                   <td className="px-3 py-2"><Bdi>{row.action ?? "—"}</Bdi></td>
                   <td className="px-3 py-2">{row.outcome ?? "—"}</td>
+                  <td className="max-w-[220px] break-words px-3 py-2 text-[11px] text-[var(--sq-ink-700)]"><Bdi>{row.note ?? "—"}</Bdi></td>
                   <td className="px-3 py-2"><Bdi>{row.correlationId ?? "—"}</Bdi></td>
                   <td className="max-w-[280px] break-words px-3 py-2 text-[11px] text-[var(--sq-ink-700)]">
                     <Bdi>{JSON.stringify(row.summary ?? {})}</Bdi>
