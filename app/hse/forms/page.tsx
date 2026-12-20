@@ -8,6 +8,7 @@ import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
+import { formatDateTime } from "@/lib/sentriq/format"
 import {
   cloneForm,
   createForm,
@@ -16,7 +17,7 @@ import {
   publishForm,
   type CompanyFormSummary,
 } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
@@ -37,6 +38,8 @@ export default function CompanyFormsPage() {
 
 function FormsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  // The page language from the shell's provider: the table prints a date, and a raw ISO timestamp is not a date.
+  const language = useJourneyLang()
   const head = useJourneyHead()
   const [forms, setForms] = useState<CompanyFormSummary[]>([])
   const [loading, setLoading] = useState(true)
@@ -136,7 +139,7 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
                     <td className="px-4 py-2 text-xs text-[var(--sq-ink-600)]">
                       {form.ownerName ?? "—"}
                       <br />
-                      <Bdi>{form.updatedAt}</Bdi>
+                      <Bdi>{formatDateTime(form.updatedAt, language)}</Bdi>
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap items-center gap-2">
