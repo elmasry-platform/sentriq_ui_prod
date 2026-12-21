@@ -72,7 +72,7 @@ function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <input
           type="search"
-          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search people...")}
           aria-label={t("Search people...")}
           value={query}
@@ -115,7 +115,7 @@ function PeopleScreen({ ctx }: { ctx: JourneyContext }) {
                         <Bdi>{person.email}</Bdi>
                       </p>
                     </td>
-                    <td className="px-4 py-2 text-xs">{person.membershipRole.replaceAll("_", " ")}</td>
+                    <td className="px-4 py-2 text-xs">{person.membershipRole ? person.membershipRole.replaceAll("_", " ") : "—"}</td>
                     <td className="px-4 py-2 sq-tabular">{person.engagementCount ?? "—"}</td>
                     <td className="px-4 py-2">{person.primarySiteName ?? "—"}</td>
                     <td className="px-4 py-2">
@@ -163,7 +163,7 @@ function ProfileDrawer({ ctx, person, onClose }: { ctx: JourneyContext; person: 
         role="dialog"
         aria-modal="true"
         aria-label={person.name}
-        className="ms-auto h-full w-full max-w-sm overflow-y-auto bg-white p-4 shadow-xl"
+        className="ms-auto h-full w-full max-w-sm overflow-y-auto bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-2">
@@ -180,7 +180,7 @@ function ProfileDrawer({ ctx, person, onClose }: { ctx: JourneyContext; person: 
         <dl className="mt-3 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <dt className="text-[var(--sq-ink-600)]">{t("Company Role")}</dt>
-            <dd>{person.membershipRole.replaceAll("_", " ")}</dd>
+            <dd>{person.membershipRole ? person.membershipRole.replaceAll("_", " ") : "—"}</dd>
           </div>
           <div className="flex items-center justify-between gap-2">
             <dt className="text-[var(--sq-ink-600)]">{t("Job Title")}</dt>
@@ -234,7 +234,7 @@ function AddPersonDialog({ ctx, sites, onClose }: { ctx: JourneyContext; sites: 
         role="dialog"
         aria-modal="true"
         aria-labelledby="person-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="person-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

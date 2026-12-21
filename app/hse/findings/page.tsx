@@ -148,14 +148,14 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label={t("Findings Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-white p-1">
+        <div role="tablist" aria-label={t("Findings Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-1">
           {tabs.map((entry) => (
             <button
               key={entry.key}
               type="button"
               role="tab"
               aria-selected={tab === entry.key}
-              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === entry.key ? "bg-[var(--sq-navy-900)] text-white" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
+              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === entry.key ? "bg-[var(--sq-navy-900)] text-white!" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
               onClick={() => {
                 setCursors([])
                 setTab(entry.key)
@@ -169,7 +169,7 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
 
         <input
           type="search"
-          className="w-56 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-56 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search ID, title, owner...")}
           aria-label={t("Search ID, title, owner...")}
           value={query}
@@ -179,7 +179,7 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
           }}
         />
         <select
-          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           aria-label={t("Severity: All")}
           value={severity}
           onChange={(event) => {
@@ -195,7 +195,7 @@ function FindingsScreen({ ctx }: { ctx: JourneyContext }) {
           ))}
         </select>
         <select
-          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           aria-label={t("Site: All")}
           value={siteId}
           onChange={(event) => {

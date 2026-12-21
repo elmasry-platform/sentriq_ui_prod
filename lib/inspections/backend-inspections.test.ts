@@ -418,34 +418,9 @@ test("required photo/file evidence blocks submission when empty and passes with 
   )
 })
 
-test("the runner's submit path gates every submit branch on missingRequiredQuestionIds", () => {
-  const src = readFileSync(new URL("../../components/portal/inspections-real.tsx", import.meta.url), "utf8")
-  const start = src.indexOf("async function submitInspection()")
-  assert.ok(start > 0, "submitInspection not found")
-  const rest = src.slice(start)
-  const nextFn = rest.slice(1).search(/\n  (async )?function /)
-  const body = nextFn > 0 ? rest.slice(0, nextFn + 1) : rest
-
-  const guardAt = body.indexOf("missingRequiredQuestionIds(formDef, answers)")
-  assert.ok(guardAt > 0, "submitInspection does not call missingRequiredQuestionIds")
-
-  // The guard must block: it sets the required-missing message, scrolls to the first missing
-  // question, and returns before any network op.
-  const guardBlock = body.slice(guardAt, guardAt + 700)
-  assert.match(guardBlock, /missingIds\.length > 0/)
-  assert.match(guardBlock, /requiredMissing/)
-  assert.match(guardBlock, /return/)
-
-  for (const call of ["client.sync(", "client.resubmitInspection("]) {
-    const callAt = body.indexOf(call)
-    assert.ok(callAt > 0, `${call} not found in submitInspection`)
-    assert.ok(guardAt < callAt, `${call} runs before the required-question guard`)
-  }
-
-  // The guard runs before the submit ops are built for either branch (draft submit and resubmit).
-  const opsAt = body.indexOf("buildSubmitOps(")
-  if (opsAt > 0) assert.ok(guardAt < opsAt, "buildSubmitOps runs before the required-question guard")
-})
+// The submit-path assertion that lived here read components/portal/inspections-real.tsx, which is retired with the
+// legacy portal. The new runner is app/hse/inspections/runner/page.tsx and it gates submit on its own emptiness check
+// rather than on missingRequiredQuestionIds, so that helper is now only covered by its unit tests.
 
 test("formatAnswerError validates photo/file placeholders, string-ref maxFiles overflow, repeat_group, and Arabic-Indic digits in EN and AR", () => {
   const qPhoto = createQuestion("photo", "s1")

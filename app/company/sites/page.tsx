@@ -7,7 +7,8 @@ import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
-import { createSite, getCompanyHomeDashboard, JourneyApiError, listSites, updateSite, type Site } from "@/lib/sentriq/journey/api"
+import { createSite, JourneyApiError, listSites, updateSite, type Site } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
@@ -85,7 +86,7 @@ function SitesScreen({ ctx }: { ctx: JourneyContext }) {
       })
     // Rollups: the dashboard already computes them per site; a failure here only
     // costs the rollup columns, never the register.
-    getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
+    cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
       .then((dashboard) => {
         if (!active) return
         const next: Record<string, { orgUnitLinkCount: number; peopleCount: number; supervisorCoveragePct: number; openFindingsCount: number }> = {}
@@ -117,7 +118,7 @@ function SitesScreen({ ctx }: { ctx: JourneyContext }) {
         <div className="flex items-center gap-2">
           <input
             type="search"
-            className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             placeholder={t("Filter by site name, code, or area...")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -301,7 +302,7 @@ function SiteDialog({ ctx, form, onClose }: { ctx: JourneyContext; form: SiteFor
         role="dialog"
         aria-modal="true"
         aria-labelledby="site-dialog-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="site-dialog-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

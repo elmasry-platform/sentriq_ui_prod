@@ -9,7 +9,9 @@ import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
+  createAccessRule,
   createInvitation,
+  getPermissionCatalogue,
   JourneyApiError,
   listAccessRules,
   listCompanyInvitations,
@@ -17,6 +19,7 @@ import {
   resendCompanyInvitation,
   updateAccessRule,
   type AccessRule,
+  type CatalogueEntry,
   type CompanyInvitation,
   type Person,
 } from "@/lib/sentriq/journey/api"
@@ -62,6 +65,12 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
   const [email, setEmail] = useState("")
   const [roleLabel, setRoleLabel] = useState("inspector")
   const [siteScope, setSiteScope] = useState("")
+  const [catalogue, setCatalogue] = useState<CatalogueEntry[]>([])
+  const [newCapability, setNewCapability] = useState("")
+  const [newRule, setNewRule] = useState<"allowed" | "denied">("allowed")
+  const [newReason, setNewReason] = useState("")
+  const [createError, setCreateError] = useState("")
+  const [creating, setCreating] = useState(false)
   const canManage = ctx.allows("manageCompanyAccess")
 
   useEffect(() => {
@@ -90,6 +99,19 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
       active = false
     }
   }, [ctx.accessToken, ctx.tenant, ctx.reload])
+
+  // The catalogue is what the create control offers: a key the person does not already hold a rule for. It is read
+  // only when the caller may write, because the database decides who may see it.
+  useEffect(() => {
+    if (!ctx.tenant || !canManage) return
+    let active = true
+    getPermissionCatalogue({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id })
+      .then((page) => active && setCatalogue(page.items ?? []))
+      .catch(() => active && setCatalogue([]))
+    return () => {
+      active = false
+    }
+  }, [ctx.accessToken, ctx.tenant, canManage, ctx.reload])
 
   useEffect(() => {
     if (!ctx.tenant || !personId) return
@@ -120,6 +142,33 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
       } else {
         setError(cause instanceof JourneyApiError ? cause.message : "rule_failed")
       }
+    }
+  }
+
+  async function addRule() {
+    if (!ctx.tenant || !personId || !newCapability) return
+    if (newRule === "denied" && newReason.trim().length < 3) {
+      setCreateError(t("A deny needs a reason of at least 3 characters."))
+      return
+    }
+    setCreating(true)
+    setCreateError("")
+    try {
+      await createAccessRule({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }, {
+        personId,
+        capabilityKey: newCapability,
+        scopeType: "company",
+        rule: newRule,
+        explicitDenyReason: newRule === "denied" ? newReason.trim() : undefined,
+      })
+      setNewCapability("")
+      setNewReason("")
+      setNewRule("allowed")
+      ctx.reload()
+    } catch (cause) {
+      setCreateError(cause instanceof JourneyApiError ? cause.message : "rule_create_failed")
+    } finally {
+      setCreating(false)
     }
   }
 
@@ -189,7 +238,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
                                   : value === "allowed"
                                     ? "bg-[var(--sq-success-bg)] text-[var(--sq-success-ink)]"
                                     : "bg-[var(--sq-surface-subtle)] text-[var(--sq-ink-700)]"
-                                : "bg-white text-[var(--sq-ink-500)]"
+                                : "bg-[var(--sq-surface)] text-[var(--sq-ink-500)]"
                             }`}
                             onClick={() => {
                               if (value === "denied") setDenyFor(rule)
@@ -214,6 +263,50 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
               </tbody>
             </table>
           </div>
+          {canManage ? (
+            <div className="border-t border-[var(--sq-border)] px-4 py-3">
+              <h2 className="text-xs font-semibold text-[var(--sq-ink-700)]">{t("Add a capability rule")}</h2>
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-4">
+                <select
+                  className="rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm"
+                  value={newCapability}
+                  onChange={(event) => setNewCapability(event.target.value)}
+                >
+                  <option value="">{t("Capability")}</option>
+                  {catalogue
+                    .filter((entry) => !rules.some((rule) => rule.capabilityKey === entry.permissionKey))
+                    .map((entry) => (
+                      <option key={entry.permissionKey} value={entry.permissionKey}>
+                        {lang === "ar" && entry.labelAr ? entry.labelAr : (entry.labelEn ?? entry.permissionKey)}
+                      </option>
+                    ))}
+                </select>
+                <select
+                  className="rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm"
+                  value={newRule}
+                  onChange={(event) => setNewRule(event.target.value === "denied" ? "denied" : "allowed")}
+                >
+                  <option value="allowed">{t("Allowed")}</option>
+                  <option value="denied">{t("Denied")}</option>
+                </select>
+                <input
+                  className="rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm"
+                  placeholder={newRule === "denied" ? t("Reason (required for a deny)") : t("Reason (optional)")}
+                  value={newReason}
+                  onChange={(event) => setNewReason(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="sq-btn-primary"
+                  disabled={creating || !newCapability}
+                  onClick={() => void addRule()}
+                >
+                  {t("Add rule")}
+                </button>
+              </div>
+              {createError ? <p className="mt-1 text-xs text-[var(--sq-critical-ink)]">{createError}</p> : null}
+            </div>
+          ) : null}
         </section>
       ) : (
         <section className="space-y-3">
@@ -326,7 +419,7 @@ function AccessScreen({ ctx }: { ctx: JourneyContext }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="deny-title"
-            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="deny-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Suspense, useEffect, useMemo, useState } from "react"
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
 import { ArrowLeft, Flag } from "lucide-react"
 
 import { StatusBadge } from "@/components/sentriq/journey/Badges"
@@ -10,7 +10,7 @@ import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import { getInspection, JourneyApiError, type InspectionResponse, type InspectionSummary } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { inspectionBucket } from "@/lib/sentriq/journey/status"
 
 /**
@@ -39,6 +39,7 @@ interface InspectionDetail extends InspectionSummary {
 
 function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  const lang = useJourneyLang()
   const search = useSearchParams()
   const inspectionId = search?.get("inspectionId") ?? ""
   const [record, setRecord] = useState<InspectionDetail | null>(null)
@@ -67,10 +68,22 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
     }
   }, [ctx.accessToken, ctx.tenant, inspectionId, ctx.reload])
 
+  // The record is stored in both languages, so an Arabic page reads the Arabic question and section rather than the
+  // English ones; a record that carries only one language falls back to it instead of showing a blank line.
+  const pickText = useCallback(
+    (en: string | null | undefined, ar: string | null | undefined) => {
+      const arabic = typeof ar === "string" ? ar.trim() : ""
+      if (lang === "ar" && arabic !== "") return arabic
+      return typeof en === "string" ? en : ""
+    },
+    [lang],
+  )
+
   const sections = useMemo(() => {
     const grouped = new Map<string, InspectionResponse[]>()
     for (const response of record?.responses ?? []) {
-      const key = response.sectionTitleEn || "—"
+      // Grouped on the English title when there is one: it is the stable key, and the label is chosen per locale.
+      const key = response.sectionTitleEn || response.sectionTitleAr || "—"
       const list = grouped.get(key) ?? []
       list.push(response)
       grouped.set(key, list)
@@ -145,7 +158,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
         <section className="sq-panel p-4">
           <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Recorded Inspection Responses")}</h3>
           <p className="mt-0.5 text-[11px] text-[var(--sq-ink-600)]">
-            {record.responses.length} {t("recorded items")}
+            {(record.responses ?? []).length} {t("recorded items")}
           </p>
           {sections.length === 0 ? (
             <p className="mt-2 text-xs text-[var(--sq-ink-600)]">{t("All checklist items passed standard verification for this historical cohort record.")}</p>
@@ -153,13 +166,17 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
             <div className="mt-3 space-y-4">
               {sections.map(([sectionTitle, responses]) => (
                 <div key={sectionTitle}>
-                  <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--sq-ink-600)]">{sectionTitle}</h4>
+                  <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--sq-ink-600)]">
+                    {pickText(sectionTitle, responses[0]?.sectionTitleAr)}
+                  </h4>
                   <ul className="space-y-1.5">
                     {responses.map((response) => (
                       <li key={response.questionId} className="rounded-[5px] border border-[var(--sq-border)] p-2.5">
                         <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--sq-ink-900)]">
                           <Code>{response.questionCode}</Code>
-                          {response.promptEn}
+                          {/* bdi with dir=auto: the question keeps its own direction inside an Arabic page, so an
+                              English question's question mark stays at the end instead of jumping to the far left. */}
+                          <bdi dir="auto" className="inline-block">{pickText(response.promptEn, response.promptAr)}</bdi>
                           {response.flagged ? (
                             <span className="inline-flex items-center gap-1 rounded-[3px] border border-[var(--sq-critical-border)] bg-[var(--sq-critical-bg)] px-1.5 text-[10px] font-semibold text-[var(--sq-critical-ink)]">
                               <Flag className="h-3 w-3" aria-hidden="true" />
@@ -173,7 +190,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
                             {t("Flagged Observation:")} {response.flagNote}
                           </p>
                         ) : null}
-                        {response.evidence.length > 0 ? (
+                        {(response.evidence ?? []).length > 0 ? (
                           <ul className="mt-1 flex flex-wrap gap-1.5">
                             {response.evidence.map((item) => (
                               <li key={item.id} className="rounded-[3px] border border-[var(--sq-border)] px-1.5 py-0.5 text-[10px]">
@@ -192,7 +209,7 @@ function InspectionDetailScreen({ ctx }: { ctx: JourneyContext }) {
         </section>
       )}
 
-      {record.derivedFindingIds.length > 0 ? (
+      {(record.derivedFindingIds ?? []).length > 0 ? (
         <section className="sq-panel p-4">
           <h3 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Findings derived")}</h3>
           <ul className="mt-1.5 flex flex-wrap gap-2">

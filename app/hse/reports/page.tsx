@@ -8,7 +8,6 @@ import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/
 import { ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   downloadReportCsv,
-  getCompanyHomeDashboard,
   getHseOverviewDashboard,
   getReportDefinitions,
   JourneyApiError,
@@ -19,6 +18,7 @@ import {
   type ReportDefinition,
   type Site,
 } from "@/lib/sentriq/journey/api"
+import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
@@ -70,7 +70,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
     Promise.all([
       listSites({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
       getReportDefinitions({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
-      getCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
+      cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
       getHseOverviewDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
     ])
       .then(([sitePage, definitionPage, homeResult, overviewResult]) => {
@@ -101,7 +101,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
         <label className="flex items-center gap-1.5 text-xs text-[var(--sq-ink-600)]">
           {t("Dataset")}
           <select
-            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             value={dataset}
             onChange={(event) => {
               setDataset(event.target.value as ReportDataset)
@@ -118,7 +118,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
         <label className="flex items-center gap-1.5 text-xs text-[var(--sq-ink-600)]">
           {t("Site: All")}
           <select
-            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             value={siteId}
             onChange={(event) => setSiteId(event.target.value)}
           >

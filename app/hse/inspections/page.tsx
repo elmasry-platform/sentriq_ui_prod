@@ -46,11 +46,23 @@ const TAB_LABEL: Record<Tab, string> = {
   queued: "Queued",
 }
 
-const TAB_STATUS: Record<Tab, string | undefined> = {
-  all: undefined,
+/** The tab's own status for its Arabic label. The filter above sends several stored statuses per tab, which is not a
+ * label; these are the single statuses the badge table already translates. */
+const TAB_LABEL_STATUS: Record<Tab, string | null> = {
+  all: null,
   completed: "completed",
   in_progress: "in_progress",
   queued: "queued",
+}
+
+const TAB_STATUS: Record<Tab, string | undefined> = {
+  all: undefined,
+  // The list filters on the statuses the database stores, not on the tab's own label: submitted and approved are
+  // completed on the wire, in_review and returned are back in the field, and a draft never started. Sending the labels
+  // (completed / in_progress / queued) answered 400 validation_failed, so every tab except All could not load.
+  completed: "submitted,approved",
+  in_progress: "in_review,returned",
+  queued: "draft",
 }
 
 function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
@@ -130,27 +142,27 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label={t("Inspections Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-white p-1">
+          <div role="tablist" aria-label={t("Inspections Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-1">
             {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
               <button
                 key={key}
                 type="button"
                 role="tab"
                 aria-selected={tab === key}
-                className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
+                className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white!" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
                 onClick={() => {
                   setCursors([])
                   setTab(key)
                 }}
               >
-                {lang === "ar" && TAB_STATUS[key] ? (statusLabel(TAB_STATUS[key])?.ar ?? TAB_LABEL[key]) : t(TAB_LABEL[key])}
+                {lang === "ar" && TAB_LABEL_STATUS[key] ? (statusLabel(TAB_LABEL_STATUS[key])?.ar ?? t(TAB_LABEL[key])) : t(TAB_LABEL[key])}
                 {counts ? <span className="ms-2 sq-tabular opacity-80">{counts[key]}</span> : null}
               </button>
             ))}
           </div>
           <input
             type="search"
-            className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             placeholder={t("Search ID, title, inspector...")}
             aria-label={t("Search ID, title, inspector...")}
             value={query}
@@ -160,7 +172,7 @@ function InspectionsScreen({ ctx }: { ctx: JourneyContext }) {
             }}
           />
           <select
-            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+            className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             aria-label={t("All sites")}
             value={siteId}
             onChange={(event) => {

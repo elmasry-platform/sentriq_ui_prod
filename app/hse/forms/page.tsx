@@ -8,6 +8,7 @@ import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
+import { formatDateTime } from "@/lib/sentriq/format"
 import {
   cloneForm,
   createForm,
@@ -16,7 +17,7 @@ import {
   publishForm,
   type CompanyFormSummary,
 } from "@/lib/sentriq/journey/api"
-import { useJourneyT } from "@/lib/sentriq/journey/i18n"
+import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
 
 /**
@@ -37,12 +38,13 @@ export default function CompanyFormsPage() {
 
 function FormsScreen({ ctx }: { ctx: JourneyContext }) {
   const t = useJourneyT()
+  // The page language from the shell's provider: the table prints a date, and a raw ISO timestamp is not a date.
+  const language = useJourneyLang()
   const head = useJourneyHead()
   const [forms, setForms] = useState<CompanyFormSummary[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [code, setCode] = useState("")
   const [titleEn, setTitleEn] = useState("")
   const [titleAr, setTitleAr] = useState("")
   const [saving, setSaving] = useState(false)
@@ -137,7 +139,7 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
                     <td className="px-4 py-2 text-xs text-[var(--sq-ink-600)]">
                       {form.ownerName ?? "—"}
                       <br />
-                      <Bdi>{form.updatedAt}</Bdi>
+                      <Bdi>{formatDateTime(form.updatedAt, language)}</Bdi>
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -150,7 +152,7 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
                             className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline"
                             onClick={async () => {
                               try {
-                                const created = await cloneForm(form.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, form.revision)
+                                const created = await cloneForm(form.id, { accessToken: ctx.accessToken, tenantId: ctx.tenant?.id })
                                 window.location.assign(`/hse/forms/builder?formId=${created.id}`)
                               } catch (cause) {
                                 setError(cause instanceof JourneyApiError ? cause.message : "clone_failed")
@@ -192,23 +194,16 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-form-title"
-            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="new-form-title" className="text-base font-semibold text-[var(--sq-ink-950)]">
               {t("New Form")}
             </h2>
             <div className="mt-3 space-y-3">
-              <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
-                {t("Form Code")} *
-                <input
-                  dir="ltr"
-                  className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 font-mono text-sm"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.toUpperCase())}
-                  placeholder="FRM-001"
-                />
-              </label>
+              <p className="text-[11px] text-[var(--sq-ink-600)]">
+                {t("The form code is assigned when the form is created.")}
+              </p>
               <label className="block text-xs font-semibold text-[var(--sq-ink-700)]">
                 {t("Form Title (English)")} *
                 <input className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm" value={titleEn} onChange={(event) => setTitleEn(event.target.value)} />
@@ -228,22 +223,20 @@ function FormsScreen({ ctx }: { ctx: JourneyContext }) {
                 className="sq-btn-primary"
                 disabled={saving}
                 onClick={async () => {
-                  if (!code.trim() || !titleEn.trim()) {
-                    setError(t("Form code and English title are required."))
+                  if (!titleEn.trim()) {
+                    setError(t("An English title is required."))
                     return
                   }
                   setSaving(true)
                   setError(null)
                   try {
                     const created = await createForm({ accessToken: ctx.accessToken, tenantId: ctx.tenant?.id }, {
-                      code: code.trim().toUpperCase(),
                       titleEn: titleEn.trim(),
                       titleAr: titleAr.trim() || undefined,
                     })
                     window.location.assign(`/hse/forms/builder?formId=${created.id}`)
                   } catch (cause) {
-                    if (cause instanceof JourneyApiError && cause.code === "code_taken") setError(t("That form code is already used."))
-                    else setError(cause instanceof JourneyApiError ? cause.message : t("The form could not be created."))
+                    setError(cause instanceof JourneyApiError ? cause.message : t("The form could not be created."))
                   } finally {
                     setSaving(false)
                   }

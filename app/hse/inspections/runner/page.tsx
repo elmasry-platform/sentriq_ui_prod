@@ -157,7 +157,7 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
 
   return (
     <div className="space-y-3 pb-24">
-      <header className="sticky top-14 z-20 -mx-3 border-b border-[var(--sq-border)] bg-[var(--sq-canvas)]/95 px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5">
+      <header className="sticky top-14 z-20 -mx-3 border-b border-[var(--sq-border)] bg-[var(--sq-canvas)] px-3 py-2 sm:-mx-5 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-[var(--sq-ink-950)]">
@@ -209,14 +209,14 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
               <>
                   <button
                     type="button"
-                    className={`min-h-[50px] flex-1 rounded-[6px] border px-3 text-sm font-semibold ${response.value === "yes" ? "border-[var(--sq-success-border)] bg-[var(--sq-success-bg)] text-[var(--sq-success-ink)]" : "border-[var(--sq-border-strong)] bg-white"}`}
+                    className={`min-h-[50px] flex-1 rounded-[6px] border px-3 text-sm font-semibold ${response.value === "yes" ? "border-[var(--sq-success-border)] bg-[var(--sq-success-bg)] text-[var(--sq-success-ink)]" : "border-[var(--sq-border-strong)] bg-[var(--sq-surface)]"}`}
                     onClick={() => update(response.questionId, { value: "yes" })}
                   >
                     {t("Yes — Compliant")}
                   </button>
                   <button
                     type="button"
-                    className={`min-h-[50px] flex-1 rounded-[6px] border px-3 text-sm font-semibold ${response.value === "no" ? "border-[var(--sq-critical-border)] bg-[var(--sq-critical-bg)] text-[var(--sq-critical-ink)]" : "border-[var(--sq-border-strong)] bg-white"}`}
+                    className={`min-h-[50px] flex-1 rounded-[6px] border px-3 text-sm font-semibold ${response.value === "no" ? "border-[var(--sq-critical-border)] bg-[var(--sq-critical-bg)] text-[var(--sq-critical-ink)]" : "border-[var(--sq-border-strong)] bg-[var(--sq-surface)]"}`}
                     onClick={() => update(response.questionId, { value: "no" })}
                   >
                     {t("No — Non-Compliant")}
@@ -293,7 +293,7 @@ function RunnerScreen({ ctx }: { ctx: JourneyContext }) {
 
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--sq-border)] bg-white px-3 py-2 sm:px-5">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 sm:px-5">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-2">
           <p className="text-[11px] text-[var(--sq-ink-600)]">
             {saved ? (

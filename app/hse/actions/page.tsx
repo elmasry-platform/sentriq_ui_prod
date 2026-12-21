@@ -122,14 +122,14 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label={t("Corrective Actions Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-white p-1">
+        <div role="tablist" aria-label={t("Corrective Actions Register")} className="flex flex-wrap items-center gap-1 rounded-[6px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-1">
           {(Object.keys(TAB_LABEL) as Tab[]).map((key) => (
             <button
               key={key}
               type="button"
               role="tab"
               aria-selected={tab === key}
-              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
+              className={`rounded-[4px] px-2.5 py-1 text-xs font-semibold ${tab === key ? "bg-[var(--sq-navy-900)] text-white!" : "text-[var(--sq-ink-700)] hover:bg-[var(--sq-surface-subtle)]"}`}
               onClick={() => {
                 setCursors([])
                 setTab(key)
@@ -155,7 +155,7 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
 
         <input
           type="search"
-          className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-52 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search ID, title, assignee...")}
           aria-label={t("Search ID, title, assignee...")}
           value={query}
@@ -165,7 +165,7 @@ function ActionsScreen({ ctx }: { ctx: JourneyContext }) {
           }}
         />
         <select
-          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           aria-label={t("Site: All")}
           value={siteId}
           onChange={(event) => {

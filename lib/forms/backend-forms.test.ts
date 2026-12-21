@@ -97,13 +97,9 @@ test("compare: identical flag read, anything else is unreadable; version numbers
   assert.equal(url, "https://b.test/v1/forms/a/compare?from=1&to=2")
 })
 
-test("language switch must not re-read the open form: failText takes the language from a ref and has no deps (REVIEW 573 item 4); the browser run kept typed input after EN to AR", async () => {
-  const { readFileSync } = await import("node:fs")
-  const src = readFileSync(new URL("../../components/portal/forms-real.tsx", import.meta.url), "utf8")
-  assert.match(src, /langRef\.current\), \[\]\)/)
-  assert.doesNotMatch(src, /failText = useCallback\([^\n]*\[lang\]/)
-  assert.match(src, /export const LIST_LIMIT = 50/)
-})
+// The language-switch assertion that lived here read components/portal/forms-real.tsx, which is retired with the
+// legacy portal. Its subject no longer exists; the new register is app/hse/forms/page.tsx and nothing guards the same
+// invariant there yet.
 
 test("retire reason: 5 or more characters after trimming", () => {
   assert.equal(MIN_RETIRE_REASON, 5)

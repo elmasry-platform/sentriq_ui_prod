@@ -8,7 +8,7 @@ import { ArrowLeft } from "lucide-react"
 import { Chip } from "@/components/sentriq/journey/Badges"
 import { TechnicalLabel } from "@/components/sentriq/journey/TechnicalLabel"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
-import { JourneyShell, openCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
+import { JourneyShell, enterCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   addSuperadminException,
@@ -63,6 +63,20 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
   const [rationale, setRationale] = useState("")
   const [expires, setExpires] = useState("")
   const canManage = ctx.allows("managePlatformTenants")
+  const [entering, setEntering] = useState(false)
+
+  /** The entry is a recorded transition: the entry call runs first, then the frame lands inside with its name. */
+  const openWorkspace = async () => {
+    if (!company) return
+    setEntering(true)
+    setError(null)
+    try {
+      await enterCompanyWorkspace(company.id, { accessToken: ctx.accessToken })
+    } catch (cause) {
+      setError(describeError(cause, t("The company could not load")))
+      setEntering(false)
+    }
+  }
 
   useEffect(() => {
     if (!companyId) return
@@ -120,7 +134,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
             {t("Primary Superadmin")}: <Bdi>{company.primarySuperadminEmail ?? "—"}</Bdi>
           </p>
         </div>
-        <button type="button" className="sq-btn-primary" onClick={() => openCompanyWorkspace(company.id)}>
+        <button type="button" className="sq-btn-primary" disabled={entering} onClick={() => void openWorkspace()}>
           {t("Open Company Workspace")}
         </button>
       </div>
@@ -275,7 +289,7 @@ function CompanyScreen({ ctx }: { ctx: JourneyContext }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="exception-title"
-            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+            className="w-full max-w-md rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="exception-title" className="text-base font-semibold text-[var(--sq-ink-950)]">

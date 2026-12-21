@@ -6,11 +6,12 @@ import { Plus } from "lucide-react"
 
 import { Chip, StatusBadge } from "@/components/sentriq/journey/Badges"
 import { Bdi, Code } from "@/components/sentriq/journey/Bdi"
-import { JourneyShell, openCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
+import { JourneyShell, enterCompanyWorkspace, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
 import { EmptyState, ErrorState, LoadingState } from "@/components/sentriq/states"
 import {
   JourneyApiError,
   listPlatformCompanies,
+  newIdempotencyKey,
   provisionCompany,
   setCompanyStatus,
   type PlatformCompany,
@@ -47,7 +48,24 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [entering, setEntering] = useState<string | null>(null)
   const canManage = ctx.allows("managePlatformTenants")
+
+  /**
+   * Opening a company workspace is a recorded entry, not a silent switch: the entry call is made first so the
+   * database writes the audit event and answers the company it entered, and the frame then lands inside with that
+   * name and code. If the entry is refused the operator stays on this screen and reads why.
+   */
+  const openWorkspace = async (companyId: string) => {
+    setEntering(companyId)
+    setError(null)
+    try {
+      await enterCompanyWorkspace(companyId, { accessToken: ctx.accessToken })
+    } catch (cause) {
+      setError(describeError(cause, t("The company could not load")))
+      setEntering(null)
+    }
+  }
 
   useEffect(() => {
     let active = true
@@ -70,7 +88,7 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <input
           type="search"
-          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-white px-2 py-1.5 text-sm"
+          className="w-64 rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
           placeholder={t("Search companies...")}
           aria-label={t("Search companies...")}
           value={query}
@@ -134,7 +152,12 @@ function CompaniesScreen({ ctx }: { ctx: JourneyContext }) {
                         <Link href={`/platform/companies/detail?companyId=${company.id}`} className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline">
                           {t("Manage Modules")}
                         </Link>
-                        <button type="button" className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline" onClick={() => openCompanyWorkspace(company.id)}>
+                        <button
+                          type="button"
+                          className="text-xs font-semibold text-[var(--sq-blue-700)] hover:underline"
+                          disabled={entering === company.id}
+                          onClick={() => void openWorkspace(company.id)}
+                        >
                           {t("Open Workspace")}
                         </button>
                         {canManage ? (
@@ -182,6 +205,9 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
   const [superadminEmail, setSuperadminEmail] = useState("")
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // One key per provisioning attempt: a retry after a failure reuses it, so a network retry cannot
+  // provision the same company twice. A successful provision closes the dialog, so the next one is fresh.
+  const [provisionKey, setProvisionKey] = useState(() => newIdempotencyKey())
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -200,7 +226,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
     setError(null)
     try {
       await provisionCompany(
-        { accessToken: ctx.accessToken },
+        { accessToken: ctx.accessToken, idempotencyKey: provisionKey },
         {
           name: name.trim(),
           nameAr: nameAr.trim() || undefined,
@@ -211,6 +237,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
           superadminEmail: superadminEmail.trim(),
         },
       )
+      setProvisionKey(newIdempotencyKey())
       ctx.reload()
       onClose()
     } catch (cause) {
@@ -227,14 +254,14 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
         role="dialog"
         aria-modal="true"
         aria-labelledby="provision-title"
-        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-white p-4 shadow-xl"
+        className="w-full max-w-lg rounded-[8px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_rgba(14,16,19,0.14)]"
         onClick={(event) => event.stopPropagation()}
       >
         <h2 id="provision-title" className="text-base font-semibold text-[var(--sq-ink-950)]">
           {t("Provision New Tenant Company")}
         </h2>
         <p className="mt-1 text-xs text-[var(--sq-ink-600)]">
-          {t("Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and logs a simulated Superadmin invitation.")}
+          {t("Creates an isolated tenant boundary, grants default 1-year HSE Core availability, and issues the Superadmin invitation that appears in Platform Invitations.")}
         </p>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -268,7 +295,7 @@ function ProvisionDialog({ ctx, onClose }: { ctx: JourneyContext; onClose: () =>
             <input className="mt-1 w-full rounded-[5px] border border-[var(--sq-border-strong)] px-2 py-1.5 text-sm" value={superadminName} onChange={(event) => setSuperadminName(event.target.value)} />
           </label>
           <label className="block text-xs font-semibold text-[var(--sq-ink-700)] sm:col-span-2">
-            {t("Superadmin Email (Simulated Invite)")} *
+            {t("Superadmin Email")} *
             <input
               type="email"
               dir="ltr"

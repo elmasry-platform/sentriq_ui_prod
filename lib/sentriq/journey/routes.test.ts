@@ -86,12 +86,14 @@ test("every navigation entry points at a page that exists", () => {
   }
 })
 
-test("the sign-in review utility does not ship: /signin sends the visitor to the portal login", () => {
+test("the sign-in route is the real door: /signin renders the sign-in form and the retired portal is gone", () => {
   const source = readFileSync(join(app, "signin/page.tsx"), "utf8")
-  assert.match(source, /redirect\(/)
-  // The prototype's persona cards and tenant picker are rendered UI, so they would
-  // show up as markup: no element, no handler.
+  // The prototype's review utility (persona cards, tenant picker) must not ship, and neither does the legacy
+  // /portal/login this route used to hand over to.
   const markup = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")
-  assert.ok(!/<(button|select|input)\b/.test(markup), "the sign-in route renders controls instead of handing over")
   assert.ok(!/Persona/.test(markup), "the prototype's persona cards are still here")
+  assert.ok(!/redirect\(/.test(markup), "/signin still redirects instead of being the sign-in page")
+  assert.match(markup, /type="password"/, "the sign-in page has no password field")
+  assert.match(markup, /type="email"/, "the sign-in page has no email field")
+  assert.ok(!existsSync(join(app, "portal")), "the legacy /portal route tree is still in the app")
 })
