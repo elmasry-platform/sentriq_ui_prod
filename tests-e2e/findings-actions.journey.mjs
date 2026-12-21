@@ -117,6 +117,7 @@ async function supa(resource, query) {
 
 /** Waits for the portal shell to stop resolving, then for the page's own content. A page that never renders fails here. */
 async function openPortal(path, ready) {
+  if (page.url().startsWith(BASE)) await page.evaluate((id) => window.sessionStorage.setItem("sentriq-journey-tenant", id), TENANT)
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" })
   await page.getByRole("status", { name: /Checking your session|Resolving your access/i }).waitFor({ state: "hidden", timeout: 45000 })
   await ready()
@@ -167,6 +168,7 @@ try {
   assert.ok(row, `the signed-in account has no active membership of company A (${TENANT}); it belongs to ${JSON.stringify((mine.json ?? []).map((m) => m.workspaceId))}`)
   tenantId = row.workspaceId
   membershipId = row.membershipId
+  await page.evaluate((id) => window.sessionStorage.setItem("sentriq-journey-tenant", id), TENANT)
   evidence.identity = { tenantId, membershipId, role: row.role, displayName: row.displayName }
   evidence.steps.push("identity")
 
@@ -566,26 +568,26 @@ try {
   assert.ok(await rowToOpen.count() >= 1, "the actions table shows no row for the action this journey created")
   const actionRowText = await rowToOpen.innerText()
   evidence.ui.actionsList = { row: actionRowText.replace(/\s+/g, " ").slice(0, 200) }
-  const openButton = rowToOpen.getByRole("button").first()
-  if (await openButton.count()) {
-    await openButton.click().catch(() => { })
-    await page.getByText("History").first().waitFor({ timeout: 20000 }).catch(() => { })
+  const openLink = rowToOpen.getByRole("link").first()
+  if (await openLink.count()) {
+    await openLink.click().catch(() => { })
+    await page.getByText(/Audit history & lifecycle log|History/i).first().waitFor({ timeout: 20000 }).catch(() => { })
     await shot(page, "03-action-detail-en")
     const detailText = await page.locator("body").innerText()
-    assert.ok(detailText.includes("History"), "the action detail shows no History section")
+    assert.ok(/Audit history & lifecycle log|History/i.test(detailText), "the action detail shows no History section")
     evidence.ui.actionDetail = { hasHistory: true, mentionsActor: detailText.includes(String(evidence.action.actorName ?? "")) }
   }
 
   step = "scenario 6: /hse/overview renders the counts"
-  await openPortal("/hse/overview", async () => { await page.getByText("Findings", { exact: true }).first().waitFor({ timeout: 45000 }) })
+  await openPortal("/hse/overview", async () => { await page.getByRole("heading", { name: /HSE overview/i }).first().waitFor({ timeout: 45000 }) })
   await shot(page, "04-dashboard-en")
   const dashText = await page.locator("body").innerText()
-  assert.ok(/Findings/.test(dashText) && /Corrective actions/.test(dashText), "the dashboard does not render the findings and actions counts")
+  assert.ok(/Open findings/i.test(dashText) && /Overdue actions/i.test(dashText), "the dashboard does not render the findings and actions counts")
   evidence.ui.dashboard = { text: dashText.replace(/\s+/g, " ").slice(0, 300) }
 
   step = "scenario 6: Arabic switches the portal to RTL and the screens stay readable"
   await openPortal("/hse/findings", async () => { await page.getByRole("table").or(page.getByText("No findings yet")).first().waitFor({ timeout: 45000 }) })
-  await page.getByRole("button", { name: /Switch to Arabic/i }).first().click()
+  await page.getByRole("button", { name: /Switch to Arabic|العربية/i }).first().click()
   await page.waitForFunction(() => document.documentElement.dir === "rtl" && document.documentElement.lang === "ar", null, { timeout: 20000 })
   await page.getByText("الملاحظات").first().waitFor({ timeout: 20000 })
   await shot(page, "05-findings-ar")

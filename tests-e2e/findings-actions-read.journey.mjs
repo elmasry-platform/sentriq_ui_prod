@@ -44,7 +44,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const evidence = { sessions: {}, unauthenticated: [], isolation: {}, permission: {}, findings: {}, dashboard: {}, reports: {}, ui: {}, localization: {} }
 
 /** One real signed-in session: its own context, its own token, its own page. */
-async function openSession(label, stateVar, emailVar, passwordVar) {
+async function openSession(label, stateVar, emailVar, passwordVar, tenantId) {
   const statePath = process.env[stateVar]
   const email = process.env[emailVar], password = process.env[passwordVar]
   if (!statePath && !(email && password)) {
@@ -93,6 +93,7 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
     { timeout: 60000 },
   )
   await page.waitForLoadState("domcontentloaded")
+  if (tenantId) await page.evaluate((id) => window.sessionStorage.setItem("sentriq-journey-tenant", id), tenantId)
   const token = await page.evaluate(() => { const k = Object.keys(localStorage).find((x) => x.startsWith("sb-") && x.endsWith("-auth-token")); return k ? JSON.parse(localStorage.getItem(k)).access_token : "" })
   assert.ok(token, `${label}: no session token after opening the portal`)
   const call = async (method, path, body, opts = {}) => {
@@ -119,6 +120,7 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
   }
   /** Waits for the portal shell to stop resolving, then for the page's own content. No fixed delay, no swallowed wait. */
   const open = async (path, ready) => {
+    if (tenantId && page.url().startsWith(BASE)) await page.evaluate((id) => window.sessionStorage.setItem("sentriq-journey-tenant", id), tenantId)
     await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" })
     await page.getByRole("status", { name: /Checking your session|Resolving your access/i }).waitFor({ state: "hidden", timeout: 45000 })
     await ready()
@@ -129,9 +131,9 @@ async function openSession(label, stateVar, emailVar, passwordVar) {
 let step = "start"
 try {
   step = "open three real sessions: company A, company B, and a restricted account of company A"
-  const A = await openSession("company A", "E2E_STORAGE_STATE", "E2E_EMAIL", "E2E_PASSWORD")
-  const B = await openSession("company B", "E2E_B_STORAGE_STATE", "E2E_B_EMAIL", "E2E_B_PASSWORD")
-  const R = await openSession("restricted", "E2E_RESTRICTED_STORAGE_STATE", "E2E_RESTRICTED_EMAIL", "E2E_RESTRICTED_PASSWORD")
+  const A = await openSession("company A", "E2E_STORAGE_STATE", "E2E_EMAIL", "E2E_PASSWORD", TENANT_A)
+  const B = await openSession("company B", "E2E_B_STORAGE_STATE", "E2E_B_EMAIL", "E2E_B_PASSWORD", TENANT_B)
+  const R = await openSession("restricted", "E2E_RESTRICTED_STORAGE_STATE", "E2E_RESTRICTED_EMAIL", "E2E_RESTRICTED_PASSWORD", TENANT_A)
   evidence.sessions = { a: "company A", b: "company B", restricted: "company A without hse.actions.manage" }
 
   step = "each session really is the company it claims"
@@ -278,7 +280,11 @@ try {
   evidence.reports = { findings: rfRows.length, actions: raRows.length, csvRows, foreignSiteFilter: 0 }
 
   step = "scenario 6: the findings register renders the configured finding in English"
-  await A.open("/hse/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
+  await A.open("/hse/findings", async () => {
+    await A.page.getByRole("tablist").first().waitFor({ timeout: 45000 })
+    await A.page.getByRole("tab", { name: /^All\b/i }).first().click()
+    await A.page.getByRole("table").first().waitFor({ timeout: 45000 })
+  })
   await shot(A.page, "01-findings-en")
   const fTable = await A.page.getByRole("table").first().innerText()
   assert.ok(fTable.includes(one.title), `the findings table does not show the finding "${one.title}"`)
@@ -290,27 +296,35 @@ try {
   const aText = await A.page.locator("body").innerText()
   assert.ok(aText.includes(detail.json.title ?? ""), `the actions table does not show the action "${detail.json.title}"`)
   const row = A.page.getByRole("row").filter({ hasText: detail.json.title ?? "" }).first()
-  await row.getByRole("button").first().click()
-  await A.page.getByText("History").first().waitFor({ timeout: 20000 })
+  await row.getByRole("link").first().click()
+  await A.page.getByText(/Audit history & lifecycle log|History/i).first().waitFor({ timeout: 20000 })
   await shot(A.page, "03-action-detail-en")
   const dText = await A.page.locator("body").innerText()
-  assert.ok(dText.includes("History"), "the action detail shows no History section")
+  assert.ok(/Audit history & lifecycle log|History/i.test(dText), "the action detail shows no History section")
   evidence.ui.actionDetail = { hasHistory: true, text: dText.replace(/\s+/g, " ").slice(0, 240) }
 
   step = "scenario 6: the dashboard renders the same totals the API returned"
+  const hseOv = await A.call("GET", `/v1/dashboard/hse-overview?tenantId=${TENANT_A}`)
+  assert.equal(hseOv.status, 200, `GET /v1/dashboard/hse-overview returned ${hseOv.status}`)
+  const openFindingsStr = String(hseOv.json.findings.open).padStart(2, "0")
+  const overdueActionsStr = String(hseOv.json.actions.overdue).padStart(2, "0")
   await A.open("/hse/overview", async () => {
-    await A.page.getByText("What the inspections have found so far", { exact: false }).first().waitFor({ timeout: 45000 })
-    await A.page.waitForFunction((n) => document.body.innerText.includes(String(n)), String(s.findingsTotal), { timeout: 45000 })
+    await A.page.getByRole("heading", { name: /HSE overview/i }).first().waitFor({ timeout: 45000 })
+    await A.page.waitForFunction((n) => document.body.innerText.includes(String(n)), openFindingsStr, { timeout: 45000 })
   })
   await shot(A.page, "04-dashboard-en")
   const dText2 = await A.page.locator("body").innerText()
-  assert.ok(dText2.includes(String(s.findingsTotal)), `the dashboard screen does not show findingsTotal ${s.findingsTotal}`)
-  assert.ok(dText2.includes(String(s.actionsTotal)), `the dashboard screen does not show actionsTotal ${s.actionsTotal}`)
-  evidence.ui.dashboard = { showsFindingsTotal: true, showsActionsTotal: true }
+  assert.ok(dText2.includes(openFindingsStr), `the dashboard screen does not show open findings ${openFindingsStr}`)
+  assert.ok(dText2.includes(overdueActionsStr), `the dashboard screen does not show overdue actions ${overdueActionsStr}`)
+  evidence.ui.dashboard = { showsOpenFindings: true, showsOverdueActions: true }
 
   step = "scenario 6: Arabic and RTL on the findings and actions screens"
-  await A.open("/hse/findings", async () => { await A.page.getByRole("table").first().waitFor({ timeout: 45000 }) })
-  await A.page.getByRole("button", { name: /Switch to Arabic/i }).first().click()
+  await A.open("/hse/findings", async () => {
+    await A.page.getByRole("tablist").first().waitFor({ timeout: 45000 })
+    await A.page.getByRole("tab", { name: /^All\b/i }).first().click()
+    await A.page.getByRole("table").first().waitFor({ timeout: 45000 })
+  })
+  await A.page.getByRole("button", { name: /Switch to Arabic|العربية/i }).first().click()
   await A.page.waitForFunction(() => document.documentElement.dir === "rtl", null, { timeout: 20000 })
   await A.page.getByText("الملاحظات").first().waitFor({ timeout: 20000 })
   await shot(A.page, "05-findings-ar")
