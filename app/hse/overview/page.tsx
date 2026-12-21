@@ -1,17 +1,9 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import React, { useEffect, useMemo, useState } from "react"
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Plus } from "lucide-react"
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
 
 import { Bdi } from "@/components/sentriq/journey/Bdi"
 import { JourneyShell, type JourneyContext } from "@/components/sentriq/journey/JourneyShell"
@@ -25,6 +17,11 @@ import {
 } from "@/lib/sentriq/journey/api"
 import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { formatEliteTimestamp } from "@/lib/sentriq/journey/elite-format"
+
+const RaisedVsClosedChart = dynamic(
+  () => import("@/components/sentriq/journey/OverviewCharts").then((m) => m.RaisedVsClosedChart),
+  { ssr: false },
+)
 
 export default function HseOverviewPage() {
   return (
@@ -411,36 +408,7 @@ function HseOverviewScreen({ ctx }: { ctx: JourneyContext }) {
               </div>
 
               <div className="mt-4 h-44" role="img" aria-label={t("Line chart of findings raised versus closed")}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={charts.raisedVsClosed} margin={{ top: 8, right: 12, bottom: 0, left: -24 }}>
-                    <CartesianGrid stroke="#E5E0D5" strokeDasharray="2 3" vertical={false} />
-                    <XAxis
-                      dataKey="weekStart"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fontSize: 10, fill: "#7A756A" }}
-                      tickFormatter={(value: string) => value.slice(5)}
-                    />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: "#7A756A" }} allowDecimals={false} />
-                    <Tooltip />
-                    <Line
-                      type="linear"
-                      dataKey="raised"
-                      name={t("Raised")}
-                      stroke="#D9461F"
-                      strokeWidth={1.8}
-                      dot={{ r: 3, fill: "#D9461F", stroke: "#FAF8F4", strokeWidth: 1.2 }}
-                    />
-                    <Line
-                      type="linear"
-                      dataKey="closed"
-                      name={t("Closed")}
-                      stroke="#14171D"
-                      strokeWidth={1.8}
-                      dot={{ r: 3, fill: "#14171D", stroke: "#FAF8F4", strokeWidth: 1.2 }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+                <RaisedVsClosedChart data={charts.raisedVsClosed} />
               </div>
             </div>
 
