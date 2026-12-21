@@ -23,10 +23,16 @@ export function PermissionDenied({ title, reason, backHref, backLabel }: { title
 const statusIcons = { approved: CheckCircle2, closed: CheckCircle2, returned: AlertTriangle, overdue: AlertTriangle, in_review: Clock3, submitted: Clock3, closure_requested: ShieldCheck } as const
 export type BadgeStatus = string
 
-/** Status chips always carry an icon and a text label: color is never the only signal. */
-export function StatusBadge({ status, label }: { status: BadgeStatus; label: string }) {
-  const Icon = (statusIcons as Record<string, typeof ClipboardCheck>)[status] ?? ClipboardCheck
-  return <span className={`ux-badge ux-badge-${status.replaceAll("_", "-")}`}><Icon size={14} aria-hidden="true" />{label}</span>
+/**
+ * Status chips always carry an icon and a text label: color is never the only signal.
+ *
+ * A row whose status the server has not filled yet renders the neutral chip rather than throwing: a chip is one
+ * field of one row, and it must never be able to take a page down.
+ */
+export function StatusBadge({ status, label }: { status: BadgeStatus | null | undefined; label: string }) {
+  const key = status ?? ""
+  const Icon = (statusIcons as Record<string, typeof ClipboardCheck>)[key] ?? ClipboardCheck
+  return <span className={`ux-badge ux-badge-${key.replaceAll("_", "-") || "unknown"}`}><Icon size={14} aria-hidden="true" />{label}</span>
 }
 
 export function PriorityBadge({ priority, label }: { priority: string; label: string }) {

@@ -198,3 +198,31 @@ test("codeFromHttp and client map codeless 400/403/404 to validation_failed, FOR
   assert.ok(!r404.ok && r404.kind === "rejected" && r404.code === "NOT_FOUND")
 })
 
+
+test("GET /v1/sites is a page: {items, nextCursor}, never a bare array", async () => {
+  const m = mk([{ status: 200, body: { items: [{ id: "s1", name: "Plant", code: "P-1", status: "active" }], nextCursor: "c2" } }])
+  const r = await m.client.listSites("t")
+  assert.ok(r.ok)
+  assert.deepEqual(r.data.items.map((s) => s.id), ["s1"])
+  assert.equal(r.data.nextCursor, "c2")
+  assert.match(m.calls[0].url, /\/v1\/sites\?tenantId=t$/)
+})
+test("listAllSites follows nextCursor verbatim until the last page", async () => {
+  const m = mk([
+    { status: 200, body: { items: [{ id: "s1", name: "A", code: "A", status: "active" }], nextCursor: "cur/2+=" } },
+    { status: 200, body: { items: [{ id: "s2", name: "B", code: "B", status: "active" }], nextCursor: null } },
+  ])
+  const r = await m.client.listAllSites("t")
+  assert.ok(r.ok)
+  assert.deepEqual(r.data.map((s) => s.id), ["s1", "s2"])
+  assert.match(m.calls[1].url, /cursor=cur%2F2%2B%3D/)
+})
+test("listAllSites keeps the sites it read when a later page fails", async () => {
+  const m = mk([
+    { status: 200, body: { items: [{ id: "s1", name: "A", code: "A", status: "active" }], nextCursor: "c2" } },
+    { status: 500, body: { code: "internal" } },
+  ])
+  const r = await m.client.listAllSites("t")
+  assert.ok(r.ok)
+  assert.deepEqual(r.data.map((s) => s.id), ["s1"])
+})
