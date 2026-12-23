@@ -15,6 +15,8 @@ import {
 } from "lucide-react"
 
 import { LoadingState, ErrorState, PermissionDenied } from "@/components/sentriq/states"
+import { SuspendedCompany } from "@/components/sentriq/journey/SuspendedCompany"
+import { isCompanySuspended, isSuspendedRefusal } from "@/lib/sentriq/journey/suspended"
 import { cachedCapabilities, forgetCapabilities } from "@/lib/sentriq/journey/capability-cache"
 import { readSessionFacts, sessionFactsAreFresh, writeSessionFacts } from "@/lib/sentriq/journey/session-cache"
 import { can, mayWrite, type CapabilityEnvelope } from "@/lib/sentriq/journey/capabilities"
@@ -405,6 +407,14 @@ function JourneyShellInner({
         />
       </div>
     )
+  }
+
+  // A suspended company closes the workspace: the member is signed in, the company is not open. The company row stays
+  // readable by its own members (202612200021) exactly so this screen can name it instead of showing empty lists, and
+  // the backend answers company_suspended on every company-scoped call behind it. The control plane is not gated here:
+  // an operator manages a suspended company from the console, which is how it gets re-enabled.
+  if (isSuspendedRefusal(error) || (workspace !== "platform" && isCompanySuspended(tenant))) {
+    return <SuspendedCompany tenant={tenant} platformEntry={entry.platform} />
   }
 
   if (error || !me) {
