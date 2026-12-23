@@ -6,6 +6,8 @@ import {
   isSuspendedRefusal,
   suspendedNoticeFor,
   suspendedWayOut,
+  CLOSED_NOTICE,
+  CLOSED_NOTICE_AR,
   SUSPENDED_NOTICE,
   SUSPENDED_NOTICE_AR,
 } from "./suspended.ts"
@@ -25,6 +27,13 @@ test("the notice follows the page language, and an active company gets none", ()
   assert.deepEqual(suspendedNoticeFor({ status: "suspended" }, "ar"), SUSPENDED_NOTICE_AR)
   assert.equal(suspendedNoticeFor({ status: "active" }, "ar"), null)
   assert.equal(suspendedNoticeFor(null, "en"), null)
+})
+
+test("a closed company is not promised a re-enable: it gets its own sentence, in both languages", () => {
+  assert.deepEqual(suspendedNoticeFor({ status: "closed" }, "en"), CLOSED_NOTICE)
+  assert.deepEqual(suspendedNoticeFor({ status: "closed" }, "ar"), CLOSED_NOTICE_AR)
+  assert.notDeepEqual(CLOSED_NOTICE, SUSPENDED_NOTICE)
+  assert.notDeepEqual(CLOSED_NOTICE_AR, SUSPENDED_NOTICE_AR)
 })
 
 test("only the API's own refusal code counts as a suspension", () => {
