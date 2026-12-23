@@ -104,6 +104,21 @@ export function allows(envelope: CapabilityEnvelope | null | undefined, key: str
 }
 
 /**
+ * May the person use this capability for the chosen site? A `site` row names the sites it reaches, so one site never
+ * stands for all of them. No chosen site is allowed: the server narrows that answer to the authorized sites.
+ */
+export function allowsForSite(
+  envelope: CapabilityEnvelope | null | undefined,
+  key: string | null | undefined,
+  siteId: string | null | undefined,
+): boolean {
+  if (!allows(envelope, key)) return false
+  const row = envelope?.items.find((item) => item?.capabilityKey === key)
+  if (row?.scopeType !== "site" || !siteId) return true
+  return (row.scopeDetail ?? "").split(",").includes(siteId)
+}
+
+/**
  * May the acting person act on this site? A delegated company admin is limited
  * to the sites in their envelope; a person with no delegation list is not
  * limited by this function (their company membership is the limit, enforced
@@ -150,7 +165,8 @@ export const CAPABILITY = {
   advanceAssignedAction: "hse.actions.update_assigned",
   verifyActionClosure: "hse.actions.close_review",
   verifyCriticalClosure: "hse.actions.close_review.critical",
-  exportReports: "export",
+  // HSE reports. `export` is the People-records export and is a different permission.
+  exportReports: "hse.reports.read",
   viewHseOverview: "hse.dashboard.read",
 } as const satisfies Record<string, string | null>
 
