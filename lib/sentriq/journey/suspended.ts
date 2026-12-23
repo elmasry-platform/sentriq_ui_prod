@@ -9,16 +9,30 @@
  *
  * This is the screen and the error. It is not the denial: the denial is the database's, in the permission helpers
  * every company-scoped read and write already goes through, and it holds whether or not this screen ever renders.
+ *
+ * Two states, two sentences. `suspended` is the one a platform operator can undo, and the copy says so. `closed` is
+ * not the same thing, and telling a closed company's member that someone "has to re-enable it" would be a promise
+ * nobody made.
  */
 export const SUSPENDED_NOTICE = {
   title: "This company is suspended",
   reason: "A platform operator has to re-enable it before anyone can work in it.",
 } as const
 
-/** The same two lines in Arabic, the wording the API's own `company_suspended` envelope carries. */
+export const CLOSED_NOTICE = {
+  title: "This company is closed",
+  reason: "The company has been closed. Contact the platform operator if this is a mistake.",
+} as const
+
+/** The same four lines in Arabic, the wording the API's own envelopes carry. */
 export const SUSPENDED_NOTICE_AR = {
   title: "هذه الشركة موقوفة",
   reason: "يجب أن يعيد مشغّل المنصة تفعيلها قبل أن يعمل فيها أحد.",
+} as const
+
+export const CLOSED_NOTICE_AR = {
+  title: "هذه الشركة مغلقة",
+  reason: "تم إغلاق هذه الشركة. تواصل مع مشغّل المنصة إذا كان هذا خطأً.",
 } as const
 
 export interface TenantLike {
@@ -38,7 +52,9 @@ export function suspendedNoticeFor(
   lang: "en" | "ar",
 ): { title: string; reason: string } | null {
   if (!isCompanySuspended(tenant)) return null
-  return lang === "ar" ? { ...SUSPENDED_NOTICE_AR } : { ...SUSPENDED_NOTICE }
+  const closed = tenant?.status === "closed"
+  if (lang === "ar") return { ...(closed ? CLOSED_NOTICE_AR : SUSPENDED_NOTICE_AR) }
+  return { ...(closed ? CLOSED_NOTICE : SUSPENDED_NOTICE) }
 }
 
 /** True when a call was refused because the company is suspended, whatever else the error says. */
