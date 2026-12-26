@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { CAPABILITY, allows, can, canByName, siteInDelegation } from "./capabilities.ts"
+import { CAPABILITY, allows, allowsForSite, can, canByName, siteInDelegation } from "./capabilities.ts"
 import type { CapabilityEnvelope } from "./capabilities.ts"
 import { actionLifecycleIndex, findingBucket, inspectionBucket, statusLabel } from "./status.ts"
 
@@ -48,7 +48,7 @@ test("journey capabilities use the dotted keys the database published, never CON
   assert.equal(CAPABILITY.publishForms, "hse.forms.approve")
   assert.equal(CAPABILITY.startInspection, "hse.inspections.create")
   assert.equal(CAPABILITY.verifyCriticalClosure, "hse.actions.close_review.critical")
-  assert.equal(CAPABILITY.exportReports, "export")
+  assert.equal(CAPABILITY.exportReports, "hse.reports.read")
   for (const key of Object.values(CAPABILITY)) assert.ok(key && key.length > 0)
   // The flat CONTRACT spellings are not capabilities in this product.
   assert.equal(allows(envelope, "publish_forms"), false)
@@ -119,4 +119,19 @@ test("the action lifecycle strip positions every stored status", () => {
   assert.equal(actionLifecycleIndex("closure_requested"), 2)
   assert.equal(actionLifecycleIndex("closed"), 3)
   assert.equal(actionLifecycleIndex("resolved"), -1)
+})
+
+test("the People export key never opens an HSE report export", () => {
+  const people: CapabilityEnvelope = { items: [{ capabilityKey: "export", effective: "allowed", reasonKey: "explicit_allow" }] }
+  assert.equal(canByName(people, "exportReports").allowed, false)
+  assert.equal(allowsForSite(people, CAPABILITY.exportReports, null), false)
+})
+
+test("a site-scoped report grant covers its own sites and no other", () => {
+  const scoped: CapabilityEnvelope = {
+    items: [{ capabilityKey: "hse.reports.read", effective: "allowed", reasonKey: "site_scoped_allow", scopeType: "site", scopeDetail: "site-a,site-c" }],
+  }
+  assert.equal(allowsForSite(scoped, CAPABILITY.exportReports, null), true)
+  assert.equal(allowsForSite(scoped, CAPABILITY.exportReports, "site-a"), true)
+  assert.equal(allowsForSite(scoped, CAPABILITY.exportReports, "site-b"), false)
 })

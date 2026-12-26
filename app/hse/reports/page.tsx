@@ -21,6 +21,7 @@ import {
 import { cachedCompanyHomeDashboard } from "@/lib/sentriq/journey/dashboard-cache"
 import { useJourneyLang, useJourneyT } from "@/lib/sentriq/journey/i18n"
 import { useJourneyHead } from "@/lib/sentriq/journey/i18n"
+import { allowsForSite, CAPABILITY } from "@/lib/sentriq/journey/capabilities"
 
 /**
  * S22 — HSE operational reports and CSV export.
@@ -58,6 +59,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
   const [exported, setExported] = useState<{ rows: number; fileName: string } | null>(null)
 
   useEffect(() => {
@@ -71,7 +73,12 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
       listSites({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id, query: { limit: 100 } }),
       getReportDefinitions({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
       cachedCompanyHomeDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
-      getHseOverviewDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }),
+      // Only the reference date comes from the overview, and it needs its own permission: a refusal there must not
+      // close the reports screen to someone who may export.
+      getHseOverviewDashboard({ accessToken: ctx.accessToken, tenantId: ctx.tenant.id }).catch((cause) => {
+        if (cause instanceof JourneyApiError && cause.status === 403) return null
+        throw cause
+      }),
     ])
       .then(([sitePage, definitionPage, homeResult, overviewResult]) => {
         if (!active) return
@@ -94,6 +101,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
   if (error) return <ErrorState title={t("The reports screen could not load")} onRetry={ctx.reload} retryLabel={t("Try again")} />
 
   const rollups = (home?.siteRollups ?? []).filter((row) => !siteId || row.siteId === siteId)
+  const mayExport = allowsForSite(ctx.capabilities, CAPABILITY.exportReports, siteId)
 
   return (
     <div className="space-y-4">
@@ -106,6 +114,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
             onChange={(event) => {
               setDataset(event.target.value as ReportDataset)
               setExported(null)
+              setExportError(null)
             }}
           >
             {DATASETS.map((entry) => (
@@ -120,7 +129,11 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
           <select
             className="rounded-[5px] border border-[var(--sq-border-strong)] bg-[var(--sq-surface)] px-2 py-1.5 text-sm"
             value={siteId}
-            onChange={(event) => setSiteId(event.target.value)}
+            onChange={(event) => {
+              setSiteId(event.target.value)
+              setExportError(null)
+              setExported(null)
+            }}
           >
             <option value="">{t("Site: All")}</option>
             {sites.map((site) => (
@@ -133,11 +146,12 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
         <button
           type="button"
           className="sq-btn-primary"
-          disabled={exporting || !ctx.allows("exportReports")}
+          disabled={exporting || !mayExport}
           onClick={async () => {
-            if (!ctx.tenant) return
+            if (!ctx.tenant || !mayExport) return
             setExporting(true)
-            setError(null)
+            setExportError(null)
+            setExported(null)
             try {
               const file = await downloadReportCsv(dataset, {
                 accessToken: ctx.accessToken,
@@ -158,7 +172,13 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
               const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "")
               setExported({ rows: Math.max(0, lines.length - 1), fileName: file.fileName })
             } catch (cause) {
-              setError(cause instanceof JourneyApiError ? cause.message : t("The export failed."))
+              setExportError(
+                cause instanceof JourneyApiError && cause.status === 403
+                  ? t("Your access envelope does not allow exporting.")
+                  : cause instanceof JourneyApiError
+                    ? cause.message
+                    : t("The export failed."),
+              )
             } finally {
               setExporting(false)
             }
@@ -167,7 +187,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
           <Download className="h-4 w-4" aria-hidden="true" />
           {exporting ? t("Exporting") : t("Export CSV (Tenant-Scoped)")}
         </button>
-        {!ctx.allows("exportReports") ? (
+        {!mayExport ? (
           <span className="text-[11px] text-[var(--sq-ink-600)]">{t("Your access envelope does not allow exporting.")}</span>
         ) : null}
       </div>
@@ -177,7 +197,7 @@ function ReportsScreen({ ctx }: { ctx: JourneyContext }) {
           {exported.rows} {t("records")} · <Bdi>{exported.fileName}</Bdi>
         </p>
       ) : null}
-      {error ? <p className="text-xs text-[var(--sq-critical-ink)]">{error}</p> : null}
+      {exportError ? <p className="text-xs text-[var(--sq-critical-ink)]">{exportError}</p> : null}
 
       <section className="sq-panel p-4">
         <h2 className="text-sm font-semibold text-[var(--sq-ink-950)]">{t("Metric definitions")}</h2>
