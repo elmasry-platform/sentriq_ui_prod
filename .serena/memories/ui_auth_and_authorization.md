@@ -1,13 +1,11 @@
-# Frontend Auth, MFA & Live Authorization (`sentriq_ui_prod`)
+# Frontend Auth, Env Guard & Capability Envelope (`sentriq_ui_prod`, 2026-12-26)
 
-- **Authentication & Identity (`lib/portal/identity.ts`, `lib/portal/mfa.ts`)**:
-  - Signs in via Supabase Auth, exchanges/checks bearer JWT, checks active membership via `v_memberships` (PR #30 `fix/own-membership-visible` fixes false "No members visible" when caller is the only company member), and inspects TOTP MFA factors / AAL level without enabling enforced platform AAL2 prematurely (blocked by Owner B1).
-- **Live Permission Gates (`lib/portal/actions-gate.ts`, fixed in PR #31 for `F-UI-01`)**:
-  - Previously `mayCreateAction(role)` & `mayCloseAction(role)` hardcoded `role === "superadmin"`, hiding actions from delegated Sub-owners/employees and falsely showing buttons to explicitly denied Superadmins.
-  - Current design queries live `/v1/authorize`:
-    - `resolveActionCreateAccess(authorize, token, tenantId, siteIds)` checks `("hse.actions.manage", "write", siteId)` per site, failing closed (`false`) on error.
-    - `resolveActionCloseAccess(authorize, token, tenantId, siteId)` checks `("hse.actions.close_review", "write", siteId)` with fallback to `("hse.actions.manage", "write", siteId)`, matching DB `private.guard_action_update()`.
-    - Both Close and Return buttons in `components/portal/actions-real.tsx` use live `mayClose`; assignee buttons use `mayWorkActionByOwner(ownerMembershipId, membershipId, ownerId, userId)`.
-- **Access Editor Coverage (`components/portal/members.tsx`, fixed in PR #31 for `F-UI-02`)**:
-  - Includes `hse.findings` (`hse.findings.read`, `hse.findings.manage`) and all four `hse.actions` keys (`read`, `manage`, `update_assigned`, `close_review`), with matched EN & AR copy in `lib/portal/copy.ts`.
-- **Content Security Headers**: `lib/security/headers.test.ts` verifies strict `connect-src` derivation from configured Supabase & Backend URLs when set.
+- **Build-Time Env Guard (`lib/portal/env-check.mjs`, enforced by `next.config.mjs`)**: Fails build if any `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, or `NEXT_PUBLIC_BACKEND_URL` is blank — AND refuses a JWT whose payload `role === "service_role"` so privileged keys can never ship to the browser.
+- **Capability Envelope (`lib/sentriq/journey/capabilities.ts`)**:
+  - Reads live `/v1/me/capabilities` (18 keys on `main`; 19 keys with `hse.reports.read` once Backend `#71` deploys).
+  - SEC-06 PR `#95` replaces People `export` with `hse.reports.read` for `CAPABILITY.exportReports` and introduces `allowsForSite(envelope, key, siteId)` (a `site` row only unlocks its listed site UUIDs; unfiltered selection defers narrowing to the server).
+- **Suspended Company UX (PR `#94`)**:
+  - `lib/sentriq/journey/suspended.ts` distinguishes positive server-reported suspension from missing/unknown status so members see a clear suspended-company screen instead of empty registers. Enforcement remains DB RLS (`sentriq#111`) + Backend `SupabaseAuthGuard` (`sentriq_backend#72`).
+- **Platform Console Read-Only Entry**: Platform Owners/Subowners enter companies through `POST /v1/platform/companies/:id/enter`, gated on active operator capability envelope (`platform.*` keys) rather than company membership.
+- **AAL2 / MFA Policy Lock (`B1`)**: `require_aal2` stays disabled until operators enroll MFA factors.
+- **No-Mock Guard**: `lib/no-mock.test.ts` ensures zero mock services, zero browser data stores (only language choice in `localStorage`), and zero `/app` or `/demo` routes.

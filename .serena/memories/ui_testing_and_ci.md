@@ -1,12 +1,16 @@
-# Frontend Testing, CI & Staging Deployment (`sentriq_ui_prod`)
+# Frontend Testing, CI & Staging Deployment (`sentriq_ui_prod`, 2026-12-26)
 
 - **Local Verification Commands**:
+  - `rm -rf .next out` (when switching branches)
   - `pnpm typecheck` (`tsc --noEmit`)
-  - `pnpm test` (`node --experimental-strip-types --test ...` across all 30 registered `*.test.ts` suites; do NOT inject placeholder `NEXT_PUBLIC_*` env vars into `pnpm test` because `lib/security/headers.test.ts` expects those unset or real URLs — 1 `connect-src` subtest skips cleanly when unset).
-  - `NEXT_PUBLIC_SUPABASE_URL=https://example.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder NEXT_PUBLIC_BACKEND_URL=https://example.invalid pnpm build` (Next.js static export into `out/`).
-- **CI Workflow (`.github/workflows/ci.yml`)**:
-  - `checks` job: runs `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, `pnpm audit --prod --audit-level=high`, and `pnpm build` (placeholder env vars).
-  - `journey` job (`needs: checks`): runs `tests-e2e/forms-builder.journey.mjs` against a real staging backend ONLY when `E2E_EMAIL`, `E2E_PASSWORD`, `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_BACKEND_URL` secrets exist. When absent, emits an explicit `::notice::` annotation (added for `F-UI-03`) rather than silently appearing as executed E2E.
-- **Deployment Workflow (`.github/workflows/deploy-staging.yml`)**:
-  - Automatically deploys to Cloudflare Pages (`sentriq-staging-ui`) on every push to `main`. NEVER merge unapproved PRs into `main`.
-- **Integration**: PR #31 includes #29, #30 and #32 (CI notice for the skipped journey E2E, `photoRefs: Uuid[]`, `.serena/`). Dependabot #19-#23 were merged 2026-12-08 (`ded7784`); #33-#38 are open Dependabot bumps. Journey E2E is skipped unless `E2E_*` secrets are set; CI prints a notice when it is skipped.
+  - `pnpm test` (`node --experimental-strip-types --test ...`; leave `NEXT_PUBLIC_*` unset so `lib/security/headers.test.ts` skips its single env-dependent `connect-src` subtest cleanly)
+  - `NEXT_PUBLIC_SUPABASE_URL=https://example.invalid NEXT_PUBLIC_SUPABASE_ANON_KEY=ci-placeholder NEXT_PUBLIC_BACKEND_URL=https://example.invalid pnpm build` (exports 38 static routes into `out/`). Remove untracked `public/version.json` afterward.
+- **Verified Counts (2026-12-26)**:
+  - `main` (`205762e`): `262/263` passed (`1` skipped, `0` failed).
+  - SEC-06 PR `#95` (`d7c5d418`): `264/265` passed (`1` skipped, `0` failed), 38 static routes built.
+  - Combined V1 merge (`main` + `#93` + `#94` + `#95`): `269/270` passed (`1` skipped, `0` failed), 38 static routes built.
+  - `pnpm audit --prod --audit-level=high`: **0 high/critical** (2 moderate advisories, deferred Post-V1).
+- **CI Workflows**:
+  - `.github/workflows/ci.yml`: `checks` job (typecheck, test, audit, build) + secret-gated `journey` job (emits notice when `E2E_*` secrets are absent). Note: open PR `#39` deliberately fails when secrets are missing.
+  - `.github/workflows/deploy-staging.yml`: runs on `push` to `main` (builds with staging public env); Cloudflare Pages GitHub integration deploys `sentriq-staging-ui` (`https://sentriq-staging-ui.pages.dev`).
+  - Open PR `#93` (`ci/deploy-guard`) adds `.github/workflows/main-is-live.yml` verifying `/version.json` matches `main`.
