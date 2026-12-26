@@ -1,10 +1,9 @@
-# Frontend API Integration & Typed Contracts (`sentriq_ui_prod`)
+# Frontend API Integration & Typed Contracts (`sentriq_ui_prod`, 2026-12-26)
 
-- **Supabase Direct Calls (`lib/portal/api.ts`)**: `select(view, query, token)` and `rpc(fn, args, token)` query the Supabase `api` schema directly (`Accept-Profile: api` / `Content-Profile: api`, 20s `PORTAL_TIMEOUT_MS` abort timer, offline/timeout differentiation).
-- **NestJS Backend Calls (`lib/portal/api.ts`, `lib/server/client.ts`)**:
-  - Authorization & capabilities: `getCapabilities`, `authorize(accessToken, tenantId, permissionKey, action, siteId?)`.
-  - Forms & Inspections: `listForms`, `getForm`, `createForm`, `updateForm`, `publishForm`, `listInspections`, `getInspection`, `syncInspections`, `reviewInspection`, `resubmitInspection`, `reassignInspection`.
-  - Findings & Actions (PR #31 `feat/findings-and-actions-ui`, depends on Backend PR #22 & DB PR #45): `getFindings`, `createAction`, `getActions`, `updateAction`, `getActionUpdates`, `addActionComment`.
-  - Sites directory (PR #29 `feat/site-names`, depends on Backend PR #21): queries `GET /v1/sites?tenantId=` so member/inspector screens render human-readable site names instead of raw UUIDs.
-- **Retry & Timeout Discipline (`lib/server/client.ts`)**: `503 busy_retry` honors capped `Retry-After` (<= 60s) with single retry; `429 retry_later` & `409` conflicts never auto-retry; write timeouts/network failures expose `outcomeUnknown: true`, `retrySafe: false` (except batched sync with `clientOpId`).
-- **Contract Alignment (`lib/server/contract-types.ts`)**: `SyncFinding.photoRefs` and `InspectionFinding.photoRefs` are typed as `Uuid[]` (matching Backend PR #15 `F-BE-04` and DB `api.v_evidence`), not free-form strings.
+- **Primary Journey Client (`lib/sentriq/journey/api.ts`)**:
+  - Calls NestJS Backend (`NEXT_PUBLIC_BACKEND_URL`) with bearer JWT and optional `X-Tenant-Id` / `tenantId`.
+  - Covers `/v1/me`, `/v1/me/tenants`, `/v1/me/capabilities`, `/v1/platform/*` (companies, enter, status, entitlements, exceptions, operators, invitations, link, audit), `/v1/sites`, `/v1/org-units`, `/v1/people`, `/v1/engagements`, `/v1/access-rules`, `/v1/company-invitations`, `/v1/company/entitlements`, `/v1/company/exceptions`, `/v1/library/templates`, `/v1/forms/*`, `/v1/inspections/*`, `/v1/findings/*`, `/v1/actions/*`, `/v1/dashboard/company-home`, `/v1/dashboard/hse-overview`, `/v1/reports/definitions`, and `/v1/reports/:dataset.csv`.
+  - Note: `app/invite/accept/page.tsx` calls Supabase RPC `accept_my_invitation` via `lib/portal/api.ts` (session-derived actor).
+- **Direct Supabase Helper (`lib/portal/api.ts`)**: `select`/`rpc` with `Accept-Profile: api` / `Content-Profile: api`, 20s abort timeout, offline/timeout differentiation.
+- **Retry & Timeout Discipline (`lib/server/client.ts`)**: `503 busy_retry` honors capped `Retry-After` (<= 60s) with single retry; `429`/`409` never auto-retry; write timeouts expose `outcomeUnknown: true`, `retrySafe: false` (except batched sync with `clientOpId`).
+- **Contract Alignment**: `photoRefs: Uuid[]` in `lib/server/contract-types.ts`; SEC-06 PR `#95` aligns `CAPABILITY.exportReports` with `hse.reports.read` emitted by Backend `#71`.

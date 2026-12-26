@@ -9,6 +9,7 @@ ignored_paths:
   - "**/.next/**"
   - "**/out/**"
 initial_prompt: |
-  Production frontend (`elmasry-platform/sentriq_ui_prod`, Next.js 16 static export).
+  Production frontend (`elmasry-platform/sentriq_ui_prod`, Next.js 16.4.6 static export).
   Read `mem:core` first. Never confuse with the demo `sentriq_ui` repository.
-  Merging into `main` triggers Cloudflare Pages staging deploy (`deploy-staging.yml`).
+  Merging into `main` triggers Cloudflare Pages staging deploy (`sentriq-staging-ui` / `deploy-staging.yml`).
+  Three production workspaces: `app/platform/*`, `app/company/*`, `app/hse/*` (plus `app/signin`, `app/invite/accept`).
